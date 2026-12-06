@@ -275,8 +275,9 @@ DASHBOARD_HTML = """<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PG Partition Lab — Live Telemetry</title>
   <style>
-    :root {
-      color-scheme: light dark;
+    :root,
+    :root[data-theme="light"] {
+      color-scheme: light;
       --bg: #f6f5f1;
       --card: #ffffff;
       --ink: #111111;
@@ -287,8 +288,21 @@ DASHBOARD_HTML = """<!doctype html>
       --amber: #b45309;
       --red: #b91c1c;
     }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0e0f11;
+      --card: #16181c;
+      --ink: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #3b3f47;
+      --grid: #24272d;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
         --bg: #0e0f11;
         --card: #16181c;
         --ink: #f3f4f6;
@@ -328,6 +342,17 @@ DASHBOARD_HTML = """<!doctype html>
       background: var(--bg);
     }
     .pill.live { border-color: var(--green); color: var(--green); font-weight: 700; }
+    .theme-btn {
+      cursor: pointer;
+      padding: 3px 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .theme-btn:hover { background: var(--ink); color: var(--card); }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     @media (max-width: 900px) {
@@ -403,6 +428,7 @@ DASHBOARD_HTML = """<!doctype html>
       <div class="meta">
         <span class="pill" id="writer-pill">WRITER: IDLE</span>
         <span class="pill" id="reader-pill">READER: IDLE</span>
+        <button class="theme-btn" id="theme-toggle" type="button" onclick="toggleTheme()">THEME: --</button>
       </div>
     </header>
 
@@ -454,6 +480,24 @@ DASHBOARD_HTML = """<!doctype html>
   </div>
 
   <script>
+    const THEME_KEY = "pg-lab-theme";
+    function currentTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "light" || saved === "dark") return saved;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const btn = document.getElementById("theme-toggle");
+      if (btn) btn.textContent = theme === "dark" ? "LIGHT MODE" : "DARK MODE";
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "dark" ? "light" : "dark";
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
+    }
+    applyTheme(currentTheme());
+
     const writeHist = [];
     const readHist = [];
     const MAX_PTS = 60;

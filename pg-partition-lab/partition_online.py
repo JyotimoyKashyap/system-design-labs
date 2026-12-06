@@ -57,9 +57,8 @@ def main() -> None:
                 cur.execute(
                     f"""
                     CREATE TABLE {part_name} PARTITION OF posts_part
-                    FOR VALUES FROM (%s) TO (%s);
-                    """,
-                    (day_start, day_end),
+                    FOR VALUES FROM ('{day_start.isoformat()}') TO ('{day_end.isoformat()}');
+                    """
                 )
 
             cur.execute("CREATE TABLE posts_part_default PARTITION OF posts_part DEFAULT;")

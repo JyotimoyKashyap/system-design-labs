@@ -95,3 +95,64 @@ Even with `idx_posts_created_at`, **169.4 ms out of 205.2 ms (82.6% of query tim
 1. `idx_posts_created_at` (`116 MB`) already exceeds `shared_buffers` (`64 MB`).
 2. `Heap Fetches: 12,775` hit scattered pages across the `2,275 MB` heap.
 3. Under concurrent random-timestamp writes (`insert_posts.py`), a `116+ MB` B-Tree index thrashes `64 MB` `shared_buffers` — setting up **Stage 3 (Range Partitioning by `created_at`)**.
+
+---
+
+## 4. Stage 2b — Write + Read Contention Before Partitioning (B-Tree Cache Cliff)
+
+Once `insert_posts.py` resumed alongside `read_posts.py` on the indexed monolithic table:
+
+- **At ~9.16M rows** (`2,813 MB` total):
+  - **Write batch latency:** **`24.33 – 29.32 ms`** (`~5,300 rows/s`), up from `12.5 – 15.0 ms` (`~25k–26k rows/s`) pre-index
+  - **Read latency:** **`484.16 – 545.61 ms`** (`1.9 qps`)
+  - **Index cache hit (`pg_statio_user_indexes`):**
+    - `posts_pkey` (monotonic `id`): **`99.21%`** (`9,492,325` hits / `76,026` reads)
+    - `idx_posts_created_at` (random 30-day `created_at`): **`52.94%`** (`795,377` hits / `706,932` reads)
+- **At ~11.20M rows** (`3,516 MB` total, right after `autovacuum` updated the Visibility Map at `15:06:08 UTC`):
+  - **Read latency dropped:** **`61.55 ms`** (`11.7 qps`, `91.65%`–`93%` overall hit ratio) as true Index-Only Scans skipped heap fetches
+  - **Write batch latency kept climbing:** **`35.14 ms`** (`4,856 rows/s`), `idx_posts_created_at` cache hit **`60.94%`** (`3.24M` disk reads)
+- **At ~13.09M rows** (`4,061 MB` total, 2 concurrent writers + reader + autovacuum):
+  - **Write batch latency:** **`33.45 ms`** (`11,206 rows/s`)
+  - **Read latency:** **`2,177.53 ms`** (`0.9 qps`), `79.1%` hit ratio
+
+---
+
+## 5. Stage 3 — Zero-Downtime Online Partitioning (`partition_online.py`)
+
+Migrated `posts` → `PARTITION BY RANGE (created_at)` (31 daily partitions `2026-12-01` .. `2026-12-31` + `posts_part_default`, `PRIMARY KEY (id, created_at)`) while reads and writes remained active.
+
+### Migration Cost (`pg_stat_statements`)
+- **Chunked backfill (`13,441,500` rows in `269` × 50k chunks):** `104,931.89 ms` cumulative DB time (`390.08 ms` avg per chunk) + `1,876.55 ms` cutover catch-up
+- **`CREATE INDEX idx_posts_part_created_at ON posts_part (created_at)` (32 partitions):** `17,282.50 ms` (~17.28s)
+- **`ANALYZE posts_part`:** `16,518.85 ms` (~16.52s)
+
+### Pre-Partition vs. Post-Partition Footprint (~13.8M – 14.2M Rows)
+- **Pre-partition (`posts_legacy_1796556316`, `13,833,976` rows):**
+  - `3,543 MB` heap + `535 MB` indexes = **`4,079 MB`** total
+- **Post-partition (`posts`, `14,191,452` rows across 32 partitions):**
+  - `3,630 MB` heap + `902 MB` indexes = **`4,533 MB`** total *(larger total index bytes because PK includes `(id, created_at)`)*
+  - **Single active day (`posts_part_2026_12_10`, `479,209` rows):** `122 MB` heap + `25 MB` PK + **`5,200 kB` (~5.1 MB) `created_at` index** *(fits ~12x inside `64 MB` `shared_buffers`)*
+  - **`posts_part_default`:** `0` rows (`0 bytes` heap)
+
+### Controlled `EXPLAIN (ANALYZE, BUFFERS)` — Pre- vs. Post-Partition (Same 6h Slice, Concurrent Load)
+Query on `2026-12-10 00:00:00+00` to `2026-12-10 06:00:00+00`:
+
+| Metric | Pre-Partition (`posts_legacy_1796556316`, ~13.8M rows) | Post-Partition (`posts`, ~14.2M rows, 32 parts) | Improvement |
+| --- | --- | --- | --- |
+| **Plan** | `Index Only Scan` on global `idx_posts_legacy_1796556316_created_at` (`115,575` rows) | `Index Only Scan` on **`posts_part_2026_12_10_created_at_idx`** (`119,458` rows — **31/32 partitions pruned**) | Full partition pruning |
+| **Execution Time** | **`1,557.781 ms`** | **`31.549 ms`** | **49.4x faster** |
+| **Planning Time** | `1.022 ms` | `1.891 ms` | +0.87 ms overhead |
+| **Total Buffers Touched** | `102,969` (`96,138` hit + `6,831` read) | **`1,685`** (`1,330` hit + `355` read) | **61.1x fewer buffers** |
+| **Disk Read I/O Time** | **`1,292.782 ms`** | **`15.284 ms`** | **84.6x less read I/O** |
+| **Heap Fetches** | `6,751` | `1,526` | 4.4x fewer |
+
+### Live `/stream` Snapshot Post-Partition (Concurrent Uniform 30-Day Writes + Reads)
+- **Read throughput & latency:** `3.8 – 7.6 qps`, **`112.35 – 236.50 ms`** avg under heavy concurrent writes (down from **`2,177.53 ms`** @ `0.9 qps` at ~13.09M rows pre-partition)
+- **Write throughput & latency (uniform 30-day random timestamps):** `3,336 – 6,184 rows/s`, **`27.59 – 37.61 ms`** avg (`59.9k – 88.7k blks_read/s`, `17.6% – 41.4%` instantaneous hit ratio during contention)
+  - *Note:* Because `insert_posts.py` still sprays timestamps uniformly across all 30 days, all 31 partition indexes (~`902 MB` total indexes) remain active simultaneously in `64 MB` `shared_buffers`. Skewing writes to a hot "today" partition isolates writes to a single `~5.1 MB` `created_at` index + `~25 MB` PK.
+
+### Live `/stream` Snapshot Post-Partition (Read-Only at ~15.20M Rows, Writer Paused)
+- **Table size:** `15,204,552` rows (`~4.71 GiB` total; all 32 `created_at` indexes = **`152 MB`**)
+- **Read throughput & latency:** **`24.6 – 37.8 ms`** avg at **`16.3 – 20.3 qps`** (compared to `166.28 ms` @ `4.8 qps` read-only at 8.81M rows pre-partition — **~4.5x–6.7x faster at nearly 2x the rows**)
+- **Buffer cache hit ratio:** **`65.5% – 80.6%`** live 1s (`85.4% – 87.4%` cumulative), oscillating because uniform 30-day random reads rotate `152 MB` of `created_at` indexes through `64 MB` `shared_buffers`
+
