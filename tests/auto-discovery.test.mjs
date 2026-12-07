@@ -191,6 +191,10 @@ test("Auto-Discovery: LLD demo registry exports lldDemoRegistry and resolves reg
     content.includes("'search-auto-complete':"),
     "LLD demo 'search-auto-complete' must be registered in lldDemoRegistry"
   );
+  assert.ok(
+    content.includes("'api-rate-limiter':"),
+    "LLD demo 'api-rate-limiter' must be registered in lldDemoRegistry"
+  );
 
   // Verify all lazy import paths exist on disk
   const importMatches = [...content.matchAll(/import\('([^']+)'\)/g)];
