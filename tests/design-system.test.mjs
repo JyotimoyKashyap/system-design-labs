@@ -496,3 +496,22 @@ test("Codebase Linter: Markdown prose hyperlink styling adheres to Paper Brutali
   );
 });
 
+test("Auto-Discovery: Inline LLD demo shell, registry, and layout slot are properly configured", () => {
+  const demoRegistryPath = path.join(webSrcDir, "lld-demos/registry.ts");
+  assert.ok(fs.existsSync(demoRegistryPath), "apps/web/src/lld-demos/registry.ts must exist");
+
+  const shellPath = path.join(webSrcDir, "components/LldDemoShell.tsx");
+  assert.ok(fs.existsSync(shellPath), "LldDemoShell.tsx must exist");
+
+  const dynamicDemoPath = path.join(webSrcDir, "components/DynamicLldDemo.tsx");
+  assert.ok(fs.existsSync(dynamicDemoPath), "DynamicLldDemo.tsx must exist");
+
+  const contentLayoutPath = path.join(webSrcDir, "layouts/ContentLayout.astro");
+  const layoutContent = fs.readFileSync(contentLayoutPath, "utf8");
+  assert.match(layoutContent, /<slot name="demo"\s*\/>/, "ContentLayout.astro must expose named slot 'demo'");
+
+  const lldSlugPath = path.join(webSrcDir, "pages/lld/[slug].astro");
+  const lldSlugContent = fs.readFileSync(lldSlugPath, "utf8");
+  assert.match(lldSlugContent, /<DynamicLldDemo/i, "lld/[slug].astro must mount <DynamicLldDemo />");
+});
+
