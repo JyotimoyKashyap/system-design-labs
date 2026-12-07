@@ -183,6 +183,10 @@ test("Auto-Discovery: LLD demo registry exports lldDemoRegistry and resolves reg
     content.includes("'book-my-show-design':"),
     "Pilot LLD demo 'book-my-show-design' must be registered in lldDemoRegistry"
   );
+  assert.ok(
+    content.includes("'bloom-filter-design':"),
+    "LLD demo 'bloom-filter-design' must be registered in lldDemoRegistry"
+  );
 
   // Verify all lazy import paths exist on disk
   const importMatches = [...content.matchAll(/import\('([^']+)'\)/g)];
