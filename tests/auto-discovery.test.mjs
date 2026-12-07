@@ -165,3 +165,65 @@ test("Auto-Discovery: New root directory dynamically registers visualizer, notes
     autoDiscoverAndSync();
   }
 });
+
+// ============================================================================
+// 3. INLINE LLD DEMO REGISTRY & AUTO-DISCOVERY
+// ============================================================================
+
+test("Auto-Discovery: LLD demo registry exports lldDemoRegistry and resolves registered demos", () => {
+  const lldDemosDir = path.resolve(webSrcDir, "lld-demos");
+  const registryPath = path.join(lldDemosDir, "registry.ts");
+  assert.ok(fs.existsSync(registryPath), "apps/web/src/lld-demos/registry.ts must exist");
+
+  const content = fs.readFileSync(registryPath, "utf8");
+  assert.match(content, /export const lldDemoRegistry/i, "Must export lldDemoRegistry");
+  assert.match(content, /export function hasLldDemo/i, "Must export hasLldDemo");
+  assert.match(content, /export const registeredLldDemoSlugs/i, "Must export registeredLldDemoSlugs");
+  assert.ok(
+    content.includes("'book-my-show-design':"),
+    "Pilot LLD demo 'book-my-show-design' must be registered in lldDemoRegistry"
+  );
+
+  // Verify all lazy import paths exist on disk
+  const importMatches = [...content.matchAll(/import\('([^']+)'\)/g)];
+  assert.ok(importMatches.length >= 1, "At least one LLD demo must be lazily registered");
+
+  for (const [, relImportPath] of importMatches) {
+    let resolved = path.resolve(lldDemosDir, relImportPath);
+    if (!fs.existsSync(resolved)) {
+      if (fs.existsSync(resolved + ".tsx")) resolved += ".tsx";
+      else if (fs.existsSync(resolved + ".jsx")) resolved += ".jsx";
+      else if (fs.existsSync(path.join(resolved, "index.tsx"))) resolved = path.join(resolved, "index.tsx");
+    }
+    assert.ok(
+      fs.existsSync(resolved),
+      `Lazy LLD demo import '${relImportPath}' does not exist on disk`
+    );
+  }
+});
+
+test("Auto-Discovery: Dropping a new *Demo.tsx in apps/web/src/lld-demos/<slug>/ registers it automatically", () => {
+  const testSlug = "tmp-lld-demo-check";
+  const lldDemosDir = path.resolve(webSrcDir, "lld-demos");
+  const testDemoDir = path.join(lldDemosDir, testSlug);
+
+  try {
+    fs.mkdirSync(testDemoDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(testDemoDir, "TmpCheckDemo.tsx"),
+      `import React from 'react'; export default function TmpCheckDemo() { return <div>Demo</div>; }`,
+      "utf8"
+    );
+
+    autoDiscoverAndSync();
+
+    const registryContent = fs.readFileSync(path.join(lldDemosDir, "registry.ts"), "utf8");
+    assert.ok(
+      registryContent.includes(`'${testSlug}':`),
+      "Temporary LLD demo must be registered automatically in lldDemoRegistry"
+    );
+  } finally {
+    fs.rmSync(testDemoDir, { recursive: true, force: true });
+    autoDiscoverAndSync();
+  }
+});
