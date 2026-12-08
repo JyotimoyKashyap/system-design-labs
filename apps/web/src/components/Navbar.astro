@@ -1,6 +1,6 @@
 ---
-import { buttonVariants, navLinkVariants, brandMarkVariants } from '@repo/ui';
-import TextField from './TextField.astro';
+import { buttonVariants, navLinkVariants } from '@repo/ui';
+import BrandMark from './BrandMark.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { url } from '../utils/url';
 
@@ -25,19 +25,9 @@ const isActive = (href: string) => {
 
 <header class="sticky top-0 z-50 bg-[var(--bg-canvas)]/95 backdrop-blur-sm border-b border-[var(--border-subtle)]">
   <div class="max-w-[1520px] mx-auto px-4 sm:px-8 xl:px-12 h-16 flex items-center justify-between gap-4">
-    <!-- Left: Monograph Mark & Wordmark -->
-    <a href={url('/')} class="group flex items-center gap-3 text-[var(--ink-primary)] no-underline">
-      <div class={brandMarkVariants('md')}>
-        J
-      </div>
-      <div class="flex flex-col">
-        <TextField type="heading" size="sm" as="span" class="leading-none">
-          Jyotimoy Kashyap
-        </TextField>
-        <TextField type="label" size="sm" class="mt-1 tracking-[0.12em]">
-          Systems &amp; Architecture
-        </TextField>
-      </div>
+    <!-- Left: Vertical Spine & Editorial Ink Fade Wordmark -->
+    <a href={url('/')} class="group text-[var(--ink-primary)] no-underline">
+      <BrandMark size="md" showSubtitle={true} />
     </a>
 
     <!-- Right Actions & Navigation -->

@@ -353,10 +353,19 @@ export function navLinkVariants(className?: string): string {
 }
 
 export function brandMarkVariants(size: "sm" | "md" = "md", className?: string): string {
-  const dims = size === "sm" ? "w-7 h-7 text-sm" : "w-8 h-8 text-base";
+  const dims = size === "sm" ? "w-1.5 h-6" : "w-2 h-8";
   return cn(
-    "rounded-none bg-[var(--ink-primary)] text-[var(--bg-canvas)] border border-[var(--ink-primary)] font-display italic font-medium flex items-center justify-center shrink-0 transition-colors",
+    "rounded-none shrink-0 block bg-[linear-gradient(180deg,#2F5D8C_0%,#2E6F57_45%,#C2593F_80%,#E5B469_100%)]",
     dims,
+    className
+  );
+}
+
+export function brandWordmarkVariants(size: "sm" | "md" = "md", className?: string): string {
+  const sizeClass = size === "sm" ? "text-base" : "text-lg sm:text-xl";
+  return cn(
+    "font-display font-medium uppercase tracking-[-0.015em] leading-none bg-[linear-gradient(90deg,var(--ink-muted)_0%,var(--ink-primary)_48%,var(--accent)_100%)] bg-clip-text text-transparent select-none",
+    sizeClass,
     className
   );
 }

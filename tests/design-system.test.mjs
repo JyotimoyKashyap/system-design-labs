@@ -15,6 +15,7 @@ import {
   filterTabVariants,
   navLinkVariants,
   brandMarkVariants,
+  brandWordmarkVariants,
   calloutVariants,
   metricPanelVariants,
   textVariants,
@@ -144,8 +145,12 @@ test("badgeVariants, inputVariants, navLinkVariants, and filterTabVariants confo
   assert.match(nav, /data-\[active=true\]/, "navLinkVariants must style active link declaratively");
 
   const mark = brandMarkVariants("md");
-  assert.match(mark, /font-display/, "Brand mark must use Newsreader display font");
+  assert.match(mark, /linear-gradient/, "Brand mark must render atmospheric Vertical Spine gradient");
   assert.match(mark, /rounded-none/, "Brand mark must enforce rounded-none");
+
+  const wordmark = brandWordmarkVariants("md");
+  assert.match(wordmark, /font-display/, "Brand wordmark must use Newsreader display font");
+  assert.match(wordmark, /bg-clip-text/, "Brand wordmark must render Editorial Ink Fade gradient");
 });
 
 test("textVariants & TextField: Centralizes all 6 typography roles (heading, subheading, body, label, small, code)", () => {

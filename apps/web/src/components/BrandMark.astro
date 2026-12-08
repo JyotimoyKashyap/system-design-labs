@@ -1,0 +1,25 @@
+---
+import { brandMarkVariants, brandWordmarkVariants } from '@repo/ui';
+import TextField from './TextField.astro';
+
+interface Props {
+  size?: 'sm' | 'md';
+  showSubtitle?: boolean;
+}
+
+const { size = 'md', showSubtitle = false } = Astro.props;
+---
+
+<div class="flex items-center gap-3">
+  <span class={brandMarkVariants(size)} aria-hidden="true"></span>
+  <div class="flex flex-col">
+    <span class={brandWordmarkVariants(size)}>
+      Jyotimoy Kashyap
+    </span>
+    {showSubtitle && (
+      <TextField type="label" size="sm" class="mt-1 tracking-[0.14em]">
+        Systems &amp; Architecture
+      </TextField>
+    )}
+  </div>
+</div>

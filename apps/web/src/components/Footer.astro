@@ -1,5 +1,6 @@
 ---
-import { brandMarkVariants, textVariants } from '@repo/ui';
+import { textVariants } from '@repo/ui';
+import BrandMark from './BrandMark.astro';
 import TextField from './TextField.astro';
 import { url } from '../utils/url';
 
@@ -11,14 +12,7 @@ const currentYear = new Date().getFullYear();
     <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
       <!-- Col 1: Bio / Manifesto -->
       <div class="md:col-span-2 space-y-4">
-        <div class="flex items-center gap-2.5">
-          <div class={brandMarkVariants('sm')}>
-            J
-          </div>
-          <TextField type="heading" size="sm" as="span" class="leading-none">
-            Jyotimoy Kashyap
-          </TextField>
-        </div>
+        <BrandMark size="sm" />
         <TextField type="body" size="sm" tone="muted" class="max-w-md">
           Software engineer exploring distributed systems, low-level design, and high-performance backend architecture. Building open-source visualizers and practical mental models for complex systems.
         </TextField>
