@@ -1,343 +1,259 @@
-import * as React from "react"
-import { Button, buttonVariants } from "./ui/Button"
-import { Badge } from "./ui/Badge"
-import { Card, CardHeader, CardTitle, CardContent } from "./ui/Card"
-import { colors, darkColors, shadows, typography } from "../tokens"
+import * as React from "react";
+import { Button } from "./ui/Button";
+import { Badge } from "./ui/Badge";
+import { Card } from "./ui/Card";
+import { Panel } from "./ui/Panel";
+import { Input } from "./ui/Input";
+import { Callout } from "./ui/Callout";
+import { SegmentedControl } from "./ui/SegmentedControl";
+import { MetricPanel } from "./ui/MetricPanel";
+import { TextField } from "./ui/TextField";
+import { colors, darkColors } from "../tokens";
 
 export function DesignShowcase() {
   const [clickedButton, setClickedButton] = React.useState<string | null>(null);
+  const [segmentValue, setSegmentValue] = React.useState<"light" | "graphite" | "specs">("light");
 
   const handleButtonClick = (name: string) => {
     setClickedButton(name);
     setTimeout(() => setClickedButton(null), 1500);
   };
 
+  const lightSwatches = [
+    { name: "Warm Paper", hex: colors.background, desc: "Canvas Ground" },
+    { name: "Pure Sheet", hex: colors.surface, desc: "Card Surface" },
+    { name: "Surface Alt", hex: colors.surfaceAlt, desc: "Toolbars & Headers" },
+    { name: "Code Well", hex: colors.code, desc: "Shiki Code Blocks" },
+    { name: "Ink Primary", hex: colors.ink, desc: "Headings & CTAs" },
+    { name: "Terracotta", hex: colors.accent.terracotta, desc: "Editorial Accent" },
+  ];
+
+  const darkSwatches = [
+    { name: "Warm Graphite", hex: darkColors.background, desc: "Dark Canvas Base" },
+    { name: "Elevated Surface", hex: darkColors.surface, desc: "Card & Spec Panels" },
+    { name: "Graphite Alt", hex: darkColors.surfaceAlt, desc: "Muted Controls" },
+    { name: "Dark Code", hex: darkColors.code, desc: "Code Block Ground" },
+    { name: "Warm Ivory", hex: darkColors.ink, desc: "Primary Ink" },
+    { name: "Ember Clay", hex: darkColors.accent.terracotta, desc: "Dark Mode Accent" },
+  ];
+
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-16 pb-20">
+    <div className="w-full space-y-16 pb-20">
       {/* Header Banner */}
-      <section className="bg-white dark:bg-stone-900 border-3 border-stone-900 dark:border-stone-700 p-8 sm:p-12 shadow-[8px_8px_0px_0px_rgba(28,25,23,1)] dark:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
-        <div className="flex items-center gap-2 font-mono text-xs font-bold text-orange-600 dark:text-orange-500 uppercase tracking-widest mb-3">
-          <span>DESIGN SYSTEM</span>
-          <span>•</span>
-          <span>SINGLE SOURCE OF TRUTH</span>
-        </div>
-        <h1 className="font-silkscreen not-italic text-3xl sm:text-5xl text-stone-900 dark:text-stone-100 mb-4 leading-tight">
-          Paper Brutalist Standards
-        </h1>
-        <p className="text-stone-600 dark:text-stone-300 font-sans text-base sm:text-lg max-w-3xl leading-relaxed">
-          This living style guide defines the universal tokens, button variants, card geometry, and typography 
-          used across the portfolio, blog, and all distributed systems visualizers in both Light and Dark modes.
-        </p>
-      </section>
+      <header className="pb-8 border-b border-[var(--border-subtle)]">
+        <TextField type="label" tone="accent" className="block mb-3">
+          Design System &middot; Single Source of Truth
+        </TextField>
+        <TextField type="heading" size="hero" className="mb-4 leading-tight">
+          Editorial Monograph Standards
+        </TextField>
+        <TextField type="subheading" className="max-w-3xl">
+          Living style guide defining universal Warm Paper &amp; Warm Graphite tokens, 0px geometry, Ink Primary controls, and centralized TextField typography roles.
+        </TextField>
+      </header>
 
       {/* 1. Color Palette Tokens */}
       <section className="space-y-6">
-        <div className="border-b-3 border-stone-900 dark:border-stone-800 pb-3">
-          <h2 className="font-silkscreen not-italic text-2xl text-stone-900 dark:text-stone-100">
-            01. Brand Color Palette (Light &amp; Dark)
-          </h2>
-          <p className="text-stone-600 dark:text-stone-400 font-sans text-sm mt-1">
-            Managed centrally in <code>packages/ui/src/tokens.ts</code>
-          </p>
+        <div className="border-b border-[var(--border-subtle)] pb-3">
+          <TextField type="heading" size="md">
+            01. Color Palette (Warm Paper &amp; Warm Graphite)
+          </TextField>
+          <TextField type="body" size="sm" tone="muted" className="mt-1">
+            Managed centrally in <code>packages/ui/src/tokens.css</code> &amp; <code>tokens.ts</code>
+          </TextField>
         </div>
 
-        {/* Light Theme Tokens */}
         <div>
-          <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-3">
-            Light Mode Tokens
-          </h3>
+          <TextField type="label" as="h3" className="mb-3 block">
+            Light Mode Tokens (Warm Paper)
+          </TextField>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            <div className="border-2 border-stone-900 dark:border-stone-700 p-4 bg-white dark:bg-stone-900 shadow-[4px_4px_0px_0px_rgba(28,25,23,1)] dark:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-              <div className="h-16 w-full border-2 border-stone-900 dark:border-stone-700 mb-3 bg-[#FF6B6B]"></div>
-              <h4 className="font-mono font-bold text-xs text-stone-900 dark:text-stone-100 uppercase">Primary</h4>
-              <p className="font-mono text-[11px] text-stone-500 dark:text-stone-400">#FF6B6B</p>
-              <p className="font-sans text-xs text-stone-700 dark:text-stone-300 mt-1">Launch App / CTAs</p>
-            </div>
-
-            <div className="border-2 border-stone-900 dark:border-stone-700 p-4 bg-white dark:bg-stone-900 shadow-[4px_4px_0px_0px_rgba(28,25,23,1)] dark:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-              <div className="h-16 w-full border-2 border-stone-900 dark:border-stone-700 mb-3 bg-[#4ECDC4]"></div>
-              <h4 className="font-mono font-bold text-xs text-stone-900 dark:text-stone-100 uppercase">Secondary</h4>
-              <p className="font-mono text-[11px] text-stone-500 dark:text-stone-400">#4ECDC4</p>
-              <p className="font-sans text-xs text-stone-700 dark:text-stone-300 mt-1">Read Docs / Docs</p>
-            </div>
-
-            <div className="border-2 border-stone-900 dark:border-stone-700 p-4 bg-white dark:bg-stone-900 shadow-[4px_4px_0px_0px_rgba(28,25,23,1)] dark:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-              <div className="h-16 w-full border-2 border-stone-900 dark:border-stone-700 mb-3 bg-[#FBBF24]"></div>
-              <h4 className="font-mono font-bold text-xs text-stone-900 dark:text-stone-100 uppercase">Accent Amber</h4>
-              <p className="font-mono text-[11px] text-stone-500 dark:text-stone-400">#FBBF24</p>
-              <p className="font-sans text-xs text-stone-700 dark:text-stone-300 mt-1">Navbar CTA</p>
-            </div>
-
-            <div className="border-2 border-stone-900 dark:border-stone-700 p-4 bg-white dark:bg-stone-900 shadow-[4px_4px_0px_0px_rgba(28,25,23,1)] dark:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-              <div className="h-16 w-full border-2 border-stone-900 dark:border-stone-700 mb-3 bg-white"></div>
-              <h4 className="font-mono font-bold text-xs text-stone-900 dark:text-stone-100 uppercase">Paper Surface</h4>
-              <p className="font-mono text-[11px] text-stone-500 dark:text-stone-400">#FFFFFF</p>
-              <p className="font-sans text-xs text-stone-700 dark:text-stone-300 mt-1">Light Cards</p>
-            </div>
-
-            <div className="border-2 border-stone-900 dark:border-stone-700 p-4 bg-white dark:bg-stone-900 shadow-[4px_4px_0px_0px_rgba(28,25,23,1)] dark:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-              <div className="h-16 w-full border-2 border-stone-900 dark:border-stone-700 mb-3 bg-[#1C1917]"></div>
-              <h4 className="font-mono font-bold text-xs text-stone-900 dark:text-stone-100 uppercase">Dark Pitch</h4>
-              <p className="font-mono text-[11px] text-stone-500 dark:text-stone-400">#1C1917</p>
-              <p className="font-sans text-xs text-stone-700 dark:text-stone-300 mt-1">Borders / Ink</p>
-            </div>
-
-            <div className="border-2 border-stone-900 dark:border-stone-700 p-4 bg-white dark:bg-stone-900 shadow-[4px_4px_0px_0px_rgba(28,25,23,1)] dark:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-              <div className="h-16 w-full border-2 border-stone-900 dark:border-stone-700 mb-3 bg-[#FDFCFB]"></div>
-              <h4 className="font-mono font-bold text-xs text-stone-900 dark:text-stone-100 uppercase">Canvas</h4>
-              <p className="font-mono text-[11px] text-stone-500 dark:text-stone-400">#FDFCFB</p>
-              <p className="font-sans text-xs text-stone-700 dark:text-stone-300 mt-1">Warm Grid Base</p>
-            </div>
+            {lightSwatches.map((swatch) => (
+              <Panel key={swatch.name} variant="default" className="p-3.5">
+                <div
+                  className="h-14 w-full border border-[var(--border-subtle)] mb-3"
+                  style={{ backgroundColor: swatch.hex }}
+                />
+                <TextField type="label" tone="primary" as="h4" className="block">
+                  {swatch.name}
+                </TextField>
+                <TextField type="small" tone="muted" as="p" className="uppercase">
+                  {swatch.hex}
+                </TextField>
+                <TextField type="small" tone="subtle" as="p" className="mt-1">
+                  {swatch.desc}
+                </TextField>
+              </Panel>
+            ))}
           </div>
         </div>
 
-        {/* Dark Theme Tokens Specimen */}
-        <div className="pt-4">
-          <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-3">
-            Dark Mode Tokens (Dark Blueprint / Obsidian Paper)
-          </h3>
+        <div className="pt-2">
+          <TextField type="label" as="h3" className="mb-3 block">
+            Dark Mode Tokens (Warm Graphite)
+          </TextField>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            <div className="border-2 border-stone-900 dark:border-stone-700 p-4 bg-white dark:bg-stone-900 shadow-[4px_4px_0px_0px_rgba(28,25,23,1)] dark:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-              <div className="h-16 w-full border-2 border-stone-900 dark:border-stone-700 mb-3 bg-[#0c0a09]"></div>
-              <h4 className="font-mono font-bold text-xs text-stone-900 dark:text-stone-100 uppercase">Obsidian Canvas</h4>
-              <p className="font-mono text-[11px] text-stone-500 dark:text-stone-400">#0C0A09</p>
-              <p className="font-sans text-xs text-stone-700 dark:text-stone-300 mt-1">Dark Grid Base</p>
-            </div>
-
-            <div className="border-2 border-stone-900 dark:border-stone-700 p-4 bg-white dark:bg-stone-900 shadow-[4px_4px_0px_0px_rgba(28,25,23,1)] dark:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-              <div className="h-16 w-full border-2 border-stone-900 dark:border-stone-700 mb-3 bg-[#1c1917]"></div>
-              <h4 className="font-mono font-bold text-xs text-stone-900 dark:text-stone-100 uppercase">Card Surface</h4>
-              <p className="font-mono text-[11px] text-stone-500 dark:text-stone-400">#1C1917</p>
-              <p className="font-sans text-xs text-stone-700 dark:text-stone-300 mt-1">Stone 900 Surface</p>
-            </div>
-
-            <div className="border-2 border-stone-900 dark:border-stone-700 p-4 bg-white dark:bg-stone-900 shadow-[4px_4px_0px_0px_rgba(28,25,23,1)] dark:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-              <div className="h-16 w-full border-2 border-stone-900 dark:border-stone-700 mb-3 bg-[#292524]"></div>
-              <h4 className="font-mono font-bold text-xs text-stone-900 dark:text-stone-100 uppercase">Surface Muted</h4>
-              <p className="font-mono text-[11px] text-stone-500 dark:text-stone-400">#292524</p>
-              <p className="font-sans text-xs text-stone-700 dark:text-stone-300 mt-1">Stone 800 Inset</p>
-            </div>
-
-            <div className="border-2 border-stone-900 dark:border-stone-700 p-4 bg-white dark:bg-stone-900 shadow-[4px_4px_0px_0px_rgba(28,25,23,1)] dark:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-              <div className="h-16 w-full border-2 border-stone-900 dark:border-stone-700 mb-3 bg-[#fdfcfb]"></div>
-              <h4 className="font-mono font-bold text-xs text-stone-900 dark:text-stone-100 uppercase">Paper Ink</h4>
-              <p className="font-mono text-[11px] text-stone-500 dark:text-stone-400">#FDFCFB</p>
-              <p className="font-sans text-xs text-stone-700 dark:text-stone-300 mt-1">Primary Text</p>
-            </div>
-
-            <div className="border-2 border-stone-900 dark:border-stone-700 p-4 bg-white dark:bg-stone-900 shadow-[4px_4px_0px_0px_rgba(28,25,23,1)] dark:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-              <div className="h-16 w-full border-2 border-stone-900 dark:border-stone-700 mb-3 bg-[#44403c]"></div>
-              <h4 className="font-mono font-bold text-xs text-stone-900 dark:text-stone-100 uppercase">Dark Border</h4>
-              <p className="font-mono text-[11px] text-stone-500 dark:text-stone-400">#44403C</p>
-              <p className="font-sans text-xs text-stone-700 dark:text-stone-300 mt-1">Stone 700 Outline</p>
-            </div>
-
-            <div className="border-2 border-stone-900 dark:border-stone-700 p-4 bg-white dark:bg-stone-900 shadow-[4px_4px_0px_0px_rgba(28,25,23,1)] dark:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-              <div className="h-16 w-full border-2 border-stone-900 dark:border-stone-700 mb-3 bg-black"></div>
-              <h4 className="font-mono font-bold text-xs text-stone-900 dark:text-stone-100 uppercase">Black Shadow</h4>
-              <p className="font-mono text-[11px] text-stone-500 dark:text-stone-400">#000000</p>
-              <p className="font-sans text-xs text-stone-700 dark:text-stone-300 mt-1">Brutalist Depth</p>
-            </div>
+            {darkSwatches.map((swatch) => (
+              <Panel key={swatch.name} variant="default" className="p-3.5">
+                <div
+                  className="h-14 w-full border border-[var(--border-subtle)] mb-3"
+                  style={{ backgroundColor: swatch.hex }}
+                />
+                <TextField type="label" tone="primary" as="h4" className="block">
+                  {swatch.name}
+                </TextField>
+                <TextField type="small" tone="muted" as="p" className="uppercase">
+                  {swatch.hex}
+                </TextField>
+                <TextField type="small" tone="subtle" as="p" className="mt-1">
+                  {swatch.desc}
+                </TextField>
+              </Panel>
+            ))}
           </div>
         </div>
       </section>
 
-
-      {/* 2. Button Component Matrix */}
+      {/* 2. Button, Segmented Control & Metric Primitives */}
       <section className="space-y-6">
-        <div className="border-b-3 border-stone-900 dark:border-stone-800 pb-3 flex flex-wrap items-center justify-between gap-4">
+        <div className="border-b border-[var(--border-subtle)] pb-3 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="font-silkscreen not-italic text-2xl text-stone-900 dark:text-stone-100">
-              02. Button Component Matrix
-            </h2>
-            <p className="text-stone-600 dark:text-stone-400 font-sans text-sm mt-1">
-              Test hover lift, active press states, and contrast across all variants.
-            </p>
+            <TextField type="heading" size="md">
+              02. Action Hierarchy &amp; Controls
+            </TextField>
+            <TextField type="body" size="sm" tone="muted" className="mt-1">
+              Ink Primary for execution, Tonal Surface for secondary actions, Quiet Outline for utilities.
+            </TextField>
           </div>
-          {clickedButton && (
-            <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 border-2 border-emerald-500 px-3 py-1 animate-pulse">
-              Clicked: {clickedButton}
-            </span>
-          )}
+          {clickedButton && <Badge variant="success">Triggered: {clickedButton}</Badge>}
         </div>
 
-        {/* Variants Grid */}
-        <div className="bg-white dark:bg-stone-900 border-3 border-stone-900 dark:border-stone-700 p-6 sm:p-8 shadow-[8px_8px_0px_0px_rgba(28,25,23,1)] dark:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] space-y-6">
-          <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Variants (Default Size)</h3>
-          <div className="flex flex-wrap items-center gap-4">
-            <Button variant="primary" onClick={() => handleButtonClick('Primary')}>
-              Launch App (Primary)
+        <Card variant="default" className="p-6 sm:p-8 space-y-6">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="primary" onClick={() => handleButtonClick("Ink Primary")}>
+              Ink Primary
             </Button>
-            <Button variant="secondary" onClick={() => handleButtonClick('Secondary')}>
-              Read Docs (Secondary)
+            <Button variant="tonal" onClick={() => handleButtonClick("Soft Clay Tonal")}>
+              Soft Clay Tonal
             </Button>
-            <Button variant="tertiary" onClick={() => handleButtonClick('Tertiary / Default')}>
-              Tertiary / Default
+            <Button variant="secondary" onClick={() => handleButtonClick("Secondary")}>
+              Secondary Surface
             </Button>
-            <Button variant="dark" onClick={() => handleButtonClick('Dark')}>
-              Dark Variant
+            <Button variant="outline" onClick={() => handleButtonClick("Outline")}>
+              Quiet Outline
             </Button>
-            <Button variant="accent" onClick={() => handleButtonClick('Accent')}>
-              Accent Amber
+            <Button variant="accent" onClick={() => handleButtonClick("Accent")}>
+              Editorial Accent
             </Button>
-            <Button variant="outline" onClick={() => handleButtonClick('Outline')}>
-              Outline
+            <Button variant="danger" onClick={() => handleButtonClick("Danger")}>
+              Stop / Danger
             </Button>
           </div>
 
-          <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 pt-6 border-t border-stone-200 dark:border-stone-800">
-            Sizes (Small &rarr; Default &rarr; Large)
-          </h3>
-          <div className="flex flex-wrap items-center gap-4">
-            <Button size="sm" variant="secondary" onClick={() => handleButtonClick('Small')}>
-              Small Button (sm)
-            </Button>
-            <Button size="default" variant="primary" onClick={() => handleButtonClick('Default')}>
-              Default Button (default)
-            </Button>
-            <Button size="lg" variant="dark" onClick={() => handleButtonClick('Large')}>
-              Large Hero Action (lg)
-            </Button>
+          <div className="pt-5 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-4">
+            <SegmentedControl
+              label="Mode"
+              options={[
+                { id: "light", label: "Warm Paper" },
+                { id: "graphite", label: "Warm Graphite" },
+                { id: "specs", label: "Specs" },
+              ]}
+              value={segmentValue}
+              onChange={setSegmentValue}
+            />
+            <div className="w-full sm:w-72">
+              <Input inputSize="sm" placeholder="Monograph input field..." />
+            </div>
           </div>
-        </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+            <MetricPanel label="Corner Radius" value="0px" hint="Strict architectural edge" />
+            <MetricPanel label="Dark Surface" value="#232321" hint="Warm Graphite canvas" accent />
+            <MetricPanel label="Border Rule" value="1px" hint="--border-subtle hairline" />
+          </div>
+        </Card>
       </section>
 
-      {/* 3. Badge & Tag Matrix */}
+      {/* 3. Typography Specimen (TextField Roles) */}
       <section className="space-y-6">
-        <div className="border-b-3 border-stone-900 dark:border-stone-800 pb-3">
-          <h2 className="font-silkscreen not-italic text-2xl text-stone-900 dark:text-stone-100">
-            03. Badges &amp; Tag System
-          </h2>
-          <p className="text-stone-600 dark:text-stone-400 font-sans text-sm mt-1">
-            Sharp Paper Brutalist label tags with 2px solid drop shadows.
-          </p>
+        <div className="border-b border-[var(--border-subtle)] pb-3">
+          <TextField type="heading" size="md">
+            03. Centralized TextField Roles
+          </TextField>
+          <TextField type="body" size="sm" tone="muted" className="mt-1">
+            Six canonical typography roles managed centrally in <code>textVariants</code> &amp; <code>TextField</code>.
+          </TextField>
         </div>
 
-        <div className="bg-white dark:bg-stone-900 border-3 border-stone-900 dark:border-stone-700 p-6 sm:p-8 shadow-[8px_8px_0px_0px_rgba(28,25,23,1)] dark:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] flex flex-wrap gap-4">
-          <Badge variant="primary">Primary Tag</Badge>
-          <Badge variant="secondary">Secondary Tag</Badge>
-          <Badge variant="accent">Accent Tag</Badge>
-          <Badge variant="dark">Dark Tag</Badge>
-          <Badge variant="outline">Outline Tag</Badge>
-          <Badge variant="success">Active / Success</Badge>
-          <Badge variant="warning">Consensus / Warning</Badge>
-          <Badge variant="destructive">Dead / Danger</Badge>
-        </div>
-      </section>
-
-      {/* 4. Typography Specimen */}
-      <section className="space-y-6">
-        <div className="border-b-3 border-stone-900 dark:border-stone-800 pb-3">
-          <h2 className="font-silkscreen not-italic text-2xl text-stone-900 dark:text-stone-100">
-            04. Typography Hierarchy
-          </h2>
-          <p className="text-stone-600 dark:text-stone-400 font-sans text-sm mt-1">
-            Strict non-italic rules: Silkscreen display headers, Inter body copy, and Monospace technical specs.
-          </p>
-        </div>
-
-        <div className="bg-white dark:bg-stone-900 border-3 border-stone-900 dark:border-stone-700 p-6 sm:p-8 shadow-[8px_8px_0px_0px_rgba(28,25,23,1)] dark:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] space-y-6">
-          <div className="pb-4 border-b border-stone-200 dark:border-stone-800">
-            <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400 uppercase">Display Header (Silkscreen, 400, not-italic)</span>
-            <h3 className="font-silkscreen not-italic text-2xl sm:text-3xl text-stone-900 dark:text-stone-100 mt-1">
-              DISTRIBUTED SYSTEMS LABS
-            </h3>
+        <Card variant="default" className="p-6 sm:p-8 space-y-5">
+          <div className="pb-4 border-b border-[var(--border-subtle)]">
+            <TextField type="label" className="block mb-1">
+              heading (Display Serif)
+            </TextField>
+            <TextField type="heading" as="h3">
+              Distributed Systems Architecture &amp; Trade-Offs
+            </TextField>
           </div>
 
-          <div className="pb-4 border-b border-stone-200 dark:border-stone-800">
-            <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400 uppercase">Card Title (Sans-Serif, Black 900)</span>
-            <h4 className="font-sans font-black text-2xl text-stone-900 dark:text-stone-100 mt-1">
-              Raft Leader Election &amp; Consensus State Machine
-            </h4>
+          <div className="pb-4 border-b border-[var(--border-subtle)]">
+            <TextField type="label" className="block mb-1">
+              subheading (Deck / UI Headline)
+            </TextField>
+            <TextField type="subheading">
+              Interactive state machines paired with first-principles engineering walkthroughs.
+            </TextField>
           </div>
 
-          <div className="pb-4 border-b border-stone-200 dark:border-stone-800">
-            <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400 uppercase">Body Prose (Inter, Regular 400)</span>
-            <p className="font-sans text-stone-700 dark:text-stone-300 text-base leading-relaxed mt-1">
-              Step inside the algorithms. Test node additions, trigger network partitions, inject false positives, 
-              and watch distributed systems reach consensus in real time with zero hand-waving.
-            </p>
+          <div className="pb-4 border-b border-[var(--border-subtle)]">
+            <TextField type="label" className="block mb-1">
+              body (Prose Copy)
+            </TextField>
+            <TextField type="body" className="max-w-3xl">
+              Step inside the algorithms. Watch partitions heal, caches evict, and sliding-window rate limiters replenish tokens smoothly with zero distracting chrome.
+            </TextField>
+          </div>
+
+          <div className="pb-4 border-b border-[var(--border-subtle)] flex flex-wrap gap-8">
+            <div>
+              <TextField type="label" className="block mb-1">
+                label (Section Key / Eyebrow)
+              </TextField>
+              <TextField type="label" tone="accent">
+                LOW-LEVEL DESIGN &middot; SPECIFICATION
+              </TextField>
+            </div>
+            <div>
+              <TextField type="label" className="block mb-1">
+                small (Dense Metadata)
+              </TextField>
+              <TextField type="small">
+                Updated Dec 2026 &middot; 8 min read
+              </TextField>
+            </div>
           </div>
 
           <div>
-            <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400 uppercase">Technical Monospace (JetBrains Mono / Space Mono)</span>
-            <p className="font-mono text-xs font-bold text-stone-800 dark:text-stone-200 mt-1">
-              RPC_REQUEST_VOTE [term=4, candidateId=Node-2, lastLogIndex=12] &rarr; GRANTED
-            </p>
+            <TextField type="label" className="block mb-1">
+              code (Monospace Telemetry)
+            </TextField>
+            <TextField type="code" as="p">
+              RPC_REQUEST_VOTE [term=04, candidate=node-2, lastLogIndex=12] &rarr; GRANTED
+            </TextField>
           </div>
-        </div>
+        </Card>
       </section>
 
-      {/* 5. Card Geometry & Elevation */}
-      <section className="space-y-6">
-        <div className="border-b-3 border-stone-900 dark:border-stone-800 pb-3">
-          <h2 className="font-silkscreen not-italic text-2xl text-stone-900 dark:text-stone-100">
-            05. Card Geometry &amp; Elevation
-          </h2>
-          <p className="text-stone-600 dark:text-stone-400 font-sans text-sm mt-1">
-            Always <code>rounded-none</code>, 2px-3px solid brutalist borders, and hard offset drop shadows.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Interactive Card Example */}
-          <div className="bg-white dark:bg-stone-900 border-3 border-stone-900 dark:border-stone-700 p-6 sm:p-7 shadow-[8px_8px_0px_0px_rgba(28,25,23,1)] dark:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:-translate-x-1 hover:-translate-y-1 hover:shadow-[12px_12px_0px_0px_rgba(28,25,23,1)] dark:hover:shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] transition-all flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <Badge variant="primary">Interactive Simulation</Badge>
-                <span className="font-mono text-xs text-stone-500 dark:text-stone-400">Hover Me ↗</span>
-              </div>
-              <h3 className="font-sans font-black text-2xl text-stone-900 dark:text-stone-100 mb-3">
-                Interactive Card Variant
-              </h3>
-              <p className="text-stone-700 dark:text-stone-300 text-sm leading-relaxed mb-6 font-sans">
-                Features dynamic -1px translation and shadow expansion from 8px to 12px on hover. 
-                Used across all portfolio cards.
-              </p>
-            </div>
-            <div className="pt-4 border-t-2 border-stone-100 dark:border-stone-800 flex gap-3">
-              <Button variant="primary">Launch App</Button>
-              <Button variant="secondary">Read Docs</Button>
-            </div>
-          </div>
-
-          {/* Static Panel Example */}
-          <div className="bg-white dark:bg-stone-900 border-2 border-stone-900 dark:border-stone-700 p-6 sm:p-7 shadow-[4px_4px_0px_0px_rgba(28,25,23,1)] dark:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <Badge variant="dark">Static Panel</Badge>
-                <span className="font-mono text-xs text-stone-400">Fixed Elevation</span>
-              </div>
-              <h3 className="font-sans font-black text-2xl text-stone-900 dark:text-stone-100 mb-3">
-                Static Container / Panel
-              </h3>
-              <p className="text-stone-700 dark:text-stone-300 text-sm leading-relaxed mb-6 font-sans">
-                Stable Paper Brutalist container with 2px solid border and 4px offset shadow. 
-                Used for simulation sidebars and dashboard widgets.
-              </p>
-            </div>
-            <div className="pt-4 border-t-2 border-stone-100 dark:border-stone-800 flex gap-3">
-              <Button variant="tertiary">Action A</Button>
-              <Button variant="dark">Action B</Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. AI Agent Quick Reference */}
-      <section className="bg-amber-50 dark:bg-amber-950/30 border-3 border-stone-900 dark:border-stone-700 p-6 sm:p-8 shadow-[8px_8px_0px_0px_rgba(28,25,23,1)] dark:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
-        <h3 className="font-silkscreen not-italic text-xl text-stone-900 dark:text-stone-100 mb-2">
-          🤖 Rules for AI Agents &amp; Pair Programmers
-        </h3>
-        <ul className="list-disc list-inside space-y-2 text-stone-800 dark:text-stone-200 font-sans text-sm mt-3">
-          <li><strong>Never hardcode colors or button classes:</strong> Import <code>buttonVariants</code> or <code>Button</code> from <code>@repo/ui</code>.</li>
-          <li><strong>To update colors:</strong> Modify <code>packages/ui/src/tokens.ts</code>. All components and visualizers inherit from it.</li>
-          <li><strong>To update buttons:</strong> Modify <code>packages/ui/src/components/ui/Button.tsx</code>.</li>
-          <li><strong>Geometry Rule:</strong> <code>rounded-none</code> is unconditional across all buttons, cards, and panels.</li>
-          <li><strong>Preview Live:</strong> Visit <code>http://localhost:4321/design</code> to verify changes across the whole system.</li>
+      {/* 4. Engineering Rules Callout */}
+      <Callout tone="note" eyebrow="Single Source of Truth">
+        <ul className="list-disc list-inside space-y-1.5 text-[var(--ink-secondary)] font-sans text-sm">
+          <li>
+            <strong>Always use @repo/ui primitives:</strong> Import <code>TextField</code>, <code>textVariants</code>, <code>Button</code>, <code>Card</code>, <code>Panel</code>, <code>Callout</code>, <code>SegmentedControl</code>, and <code>MetricPanel</code>.
+          </li>
+          <li>
+            <strong>One-place font switching:</strong> Updating <code>--font-display</code>, <code>--font-sans</code>, <code>--font-mono</code>, or <code>textVariants</code> updates every page across the monorepo.
+          </li>
         </ul>
-      </section>
+      </Callout>
     </div>
   );
 }
-

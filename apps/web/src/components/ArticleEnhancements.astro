@@ -1,0 +1,269 @@
+---
+// Shared client runtime for Editorial & Spec layouts:
+// 1) Token-synced Mermaid renderer (light Warm Paper <-> dark Warm Graphite)
+// 2) Scroll-position spy + bounded outline rail auto-follow
+---
+
+<script>
+  import { getMermaidThemeConfig } from '@repo/ui/tokens';
+
+  let isRendering = false;
+  let pendingThemeChange = false;
+  let mermaidStarted = false;
+  let teardownScrollSpy: (() => void) | null = null;
+  let mermaidObserver: IntersectionObserver | null = null;
+
+  async function initMermaid() {
+    const mermaidNodes = document.querySelectorAll<HTMLElement>(
+      'pre[data-language="mermaid"], pre > code.language-mermaid, .language-mermaid'
+    );
+    for (let i = 0; i < mermaidNodes.length; i++) {
+      const node = mermaidNodes[i];
+      const pre = node.tagName.toLowerCase() === 'pre' ? node : node.closest('pre') || node;
+      if (pre.closest('.mermaid-wrapper')) continue;
+      const code = pre.textContent?.trim() || '';
+      if (!code) continue;
+
+      const wrapper = document.createElement('div');
+      wrapper.className =
+        'mermaid-wrapper my-8 p-4 sm:p-6 min-h-[140px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-center overflow-x-auto';
+      wrapper.dataset.mermaidCode = code;
+      wrapper.innerHTML =
+        '<span class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-subtle)]">Rendering diagram...</span>';
+      pre.replaceWith(wrapper);
+    }
+
+    const wrappers = document.querySelectorAll<HTMLElement>('.mermaid-wrapper[data-mermaid-code]');
+    if (wrappers.length === 0) return;
+
+    const triggerMermaid = () => {
+      if (mermaidStarted) return;
+      mermaidStarted = true;
+      if (mermaidObserver) {
+        mermaidObserver.disconnect();
+        mermaidObserver = null;
+      }
+      renderAllMermaids();
+    };
+
+    const hasInteractiveDemo = Boolean(document.getElementById('interactive-demo'));
+    if (!hasInteractiveDemo) {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(() => triggerMermaid(), { timeout: 250 });
+      } else {
+        window.setTimeout(triggerMermaid, 40);
+      }
+      return;
+    }
+
+    // Defer heavy Mermaid/ELK compilation until the interactive mini-lab finishes booting
+    // OR the user scrolls down near a diagram wrapper.
+    window.addEventListener('lld-demo:boot-complete', triggerMermaid, { once: true });
+
+    if ('IntersectionObserver' in window) {
+      mermaidObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            triggerMermaid();
+          }
+        },
+        { rootMargin: '350px 0px' }
+      );
+      wrappers.forEach((w) => mermaidObserver?.observe(w));
+    }
+
+    window.setTimeout(triggerMermaid, 6500);
+  }
+
+  async function renderAllMermaids() {
+    if (!mermaidStarted) return;
+    if (isRendering) {
+      pendingThemeChange = true;
+      return;
+    }
+    isRendering = true;
+
+    const wrappers = document.querySelectorAll<HTMLElement>('.mermaid-wrapper[data-mermaid-code]');
+    if (wrappers.length === 0) {
+      isRendering = false;
+      return;
+    }
+
+    try {
+      const { default: mermaid } = await import('mermaid');
+      const isDark = document.documentElement.classList.contains('dark');
+      mermaid.initialize(getMermaidThemeConfig(isDark));
+
+      for (let i = 0; i < wrappers.length; i++) {
+        const wrapper = wrappers[i];
+        const code = wrapper.dataset.mermaidCode;
+        if (!code) continue;
+
+        try {
+          const id = `mermaid-${Date.now()}-${i}-${Math.random().toString(36).substring(2, 7)}`;
+          const { svg } = await mermaid.render(id, code);
+          wrapper.innerHTML = svg;
+          // Yield to keep scroll & UI frames responsive across multi-diagram specs
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+        } catch (err) {
+          console.warn('Mermaid rendering skipped for block', i, err);
+        }
+      }
+    } catch (e) {
+      console.error('Failed to load or render mermaid diagrams', e);
+    } finally {
+      isRendering = false;
+      if (pendingThemeChange) {
+        pendingThemeChange = false;
+        renderAllMermaids();
+      }
+    }
+  }
+
+  function setupTocObserver() {
+    if (teardownScrollSpy) {
+      teardownScrollSpy();
+      teardownScrollSpy = null;
+    }
+
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    if (links.length === 0) return;
+
+    const rail = document.querySelector<HTMLElement>('[data-toc-rail]');
+    const uniqueSlugs = Array.from(
+      new Set(links.map((l) => l.dataset.tocLink).filter((s): s is string => Boolean(s)))
+    );
+    const targets = uniqueSlugs
+      .map((slug) => document.getElementById(slug))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (targets.length === 0) return;
+
+    let currentActiveSlug: string | null = null;
+    let rafId: number | null = null;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const keepActiveVisibleInRail = (slug: string) => {
+      if (!rail || rail.scrollHeight <= rail.clientHeight) return;
+      const desktopLinks = rail.querySelectorAll<HTMLAnchorElement>(`nav a[data-toc-link]`);
+      let activeLink: HTMLAnchorElement | null = null;
+      for (let i = 0; i < desktopLinks.length; i++) {
+        const candidate = desktopLinks[i];
+        if (candidate.dataset.tocLink === slug && candidate.offsetParent !== null) {
+          activeLink = candidate;
+          break;
+        }
+      }
+      if (!activeLink) return;
+
+      const railRect = rail.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      const padding = 28;
+      if (linkRect.top < railRect.top + padding || linkRect.bottom > railRect.bottom - padding) {
+        const targetTop =
+          rail.scrollTop + (linkRect.top - railRect.top) - rail.clientHeight * 0.35;
+        const clampedTop = Math.max(0, Math.min(targetTop, rail.scrollHeight - rail.clientHeight));
+        rail.scrollTo({
+          top: clampedTop,
+          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        });
+      }
+    };
+
+    const setActive = (slug: string) => {
+      if (currentActiveSlug === slug) return;
+      currentActiveSlug = slug;
+
+      links.forEach((link) => {
+        const isActive = link.dataset.tocLink === slug;
+        link.dataset.active = isActive ? 'true' : 'false';
+        if (isActive) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+
+      keepActiveVisibleInRail(slug);
+    };
+
+    const updateActiveHeading = () => {
+      rafId = null;
+      const thresholdY = 128;
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+
+      if (nearBottom) {
+        setActive(targets[targets.length - 1].id);
+        return;
+      }
+
+      let active = targets[0];
+      for (let i = 0; i < targets.length; i++) {
+        const rect = targets[i].getBoundingClientRect();
+        if (rect.top <= thresholdY) {
+          active = targets[i];
+        } else {
+          break;
+        }
+      }
+      setActive(active.id);
+    };
+
+    const onScrollOrResize = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateActiveHeading);
+    };
+
+    links.forEach((link) => {
+      link.addEventListener('click', () => {
+        if (link.dataset.tocLink) setActive(link.dataset.tocLink);
+      });
+    });
+
+    updateActiveHeading();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+
+    teardownScrollSpy = () => {
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+  }
+
+  let lastTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  const themeObserver = new MutationObserver(() => {
+    const currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    if (currentTheme !== lastTheme) {
+      lastTheme = currentTheme;
+      renderAllMermaids();
+    }
+  });
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+  window.addEventListener('theme-changed', () => {
+    const currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    if (currentTheme !== lastTheme) {
+      lastTheme = currentTheme;
+      renderAllMermaids();
+    }
+  });
+
+  function initArticleEnhancements() {
+    initMermaid();
+    setupTocObserver();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initArticleEnhancements);
+  } else {
+    initArticleEnhancements();
+  }
+  document.addEventListener('astro:page-load', initArticleEnhancements);
+</script>

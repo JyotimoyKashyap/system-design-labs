@@ -1,6 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
-import ContentLayout from '../../layouts/ContentLayout.astro';
+import SpecLayout from '../../layouts/SpecLayout.astro';
 import DynamicLldDemo from '../../components/DynamicLldDemo';
 import { hasLldDemo } from '../../lld-demos/registry';
 
@@ -13,29 +13,33 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const demoAvailable = hasLldDemo(entry.id);
 ---
 
-<ContentLayout
+<SpecLayout
   title={entry.data.title}
   description={entry.data.description}
   publishedAt={entry.data.publishedAt}
   category="Low-Level Design"
   tags={entry.data.designPatterns}
+  difficulty={entry.data.difficulty}
+  language={entry.data.language}
   githubRepo={entry.data.githubRepo}
+  hasDemo={demoAvailable}
   image={`/og/lld/${entry.id}.png`}
   backLink="/lld"
   backLabel="Back to All LLD"
+  headings={headings}
 >
   {demoAvailable && (
-    <div slot="demo" class="mb-10">
+    <div slot="demo">
       <DynamicLldDemo
-        client:only="react"
+        client:load
         slug={entry.id}
         title={entry.data.title}
       />
     </div>
   )}
   <Content />
-</ContentLayout>
+</SpecLayout>

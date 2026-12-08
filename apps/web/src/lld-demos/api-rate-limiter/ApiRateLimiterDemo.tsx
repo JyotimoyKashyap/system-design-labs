@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { badgeVariants, buttonVariants } from '@repo/ui';
+import { badgeVariants, Button, buttonVariants, filterTabVariants, Panel, tagVariants, TextField } from '@repo/ui';
 import { Activity, Clock, FastForward, ShieldAlert, ShieldCheck, Users, Zap } from 'lucide-react';
 import type { LldDemoComponentProps } from '../../components/LldDemoShell';
 import StrategyVisualizer, { type RequestPulse } from './StrategyVisualizer';
@@ -187,42 +187,38 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
       {/* Top Controls: Algorithm, Tier, Client */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-dashed border-stone-300 dark:border-stone-800">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mr-1">
+          <TextField type="label" className="mr-1">
             Strategy:
-          </span>
+          </TextField>
           {ALGORITHMS.map((alg) => (
-            <button
+            <Button
               key={alg.id}
               type="button"
               onClick={() => handleAlgorithmChange(alg.id)}
-              className={buttonVariants({
-                variant: algorithm === alg.id ? 'dark' : 'tertiary',
-                size: 'sm',
-                className: 'px-2.5 py-1 text-[11px]',
-              })}
+              data-active={algorithm === alg.id ? 'true' : 'false'}
+              aria-pressed={algorithm === alg.id}
+              className={filterTabVariants({ size: 'xs' })}
             >
               {alg.label}
-            </button>
+            </Button>
           ))}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mr-1">
+          <TextField type="label" className="mr-1">
             Tier:
-          </span>
+          </TextField>
           {TIERS.map((t) => (
-            <button
+            <Button
               key={t.id}
               type="button"
               onClick={() => handleTierChange(t.id)}
-              className={buttonVariants({
-                variant: tier === t.id ? 'accent' : 'tertiary',
-                size: 'sm',
-                className: 'px-2.5 py-1 text-[11px]',
-              })}
+              data-active={tier === t.id ? 'true' : 'false'}
+              aria-pressed={tier === t.id}
+              className={filterTabVariants({ size: 'xs' })}
             >
               {t.label}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -233,36 +229,34 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
         <div className="lg:col-span-6 space-y-4">
           {/* Active Client Switcher */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+            <TextField type="label" className="inline-flex items-center gap-1">
               <Users size={13} /> Caller:
-            </span>
+            </TextField>
             {DEMO_CLIENTS.map((c) => (
-              <button
+              <Button
                 key={c.id}
                 type="button"
                 onClick={() => handleClientSwitch(c.id)}
-                className={buttonVariants({
-                  variant: activeClientId === c.id ? 'secondary' : 'tertiary',
-                  size: 'sm',
-                  className: 'px-2.5 py-1 text-[11px]',
-                })}
+                data-active={activeClientId === c.id ? 'true' : 'false'}
+                aria-pressed={activeClientId === c.id}
+                className={filterTabVariants({ size: 'xs' })}
               >
                 {c.label}
-              </button>
+              </Button>
             ))}
           </div>
 
           {/* Live Quota / Token Meter */}
-          <div className="border-2 border-stone-900 dark:border-stone-700 bg-white dark:bg-stone-900 p-4 shadow-[4px_4px_0px_0px_rgba(28,25,23,1)] dark:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] space-y-3">
+          <Panel variant="default" className="p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-xs font-black uppercase tracking-wider text-stone-900 dark:text-stone-100">
+              <TextField type="label" tone="primary">
                 {algorithm === 'leaky-bucket'
                   ? 'Queue Headroom'
                   : algorithm === 'sliding-window'
                     ? 'Window Quota'
                     : 'Token Bucket'}
-              </span>
-              <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-stone-600 dark:text-stone-300">
+              </TextField>
+              <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[var(--ink-muted)]">
                 <Clock size={12} />
                 {activeSnapshot.nextRefillInMs > 0
                   ? `${algorithm === 'sliding-window' ? 'Slot frees' : 'Next refill'} in ${nextRefillSec}s`
@@ -277,10 +271,10 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
                 return (
                   <div
                     key={i}
-                    className={`h-7 border-2 rounded-none transition-all duration-150 ${
+                    className={`h-7 border rounded-none transition-all duration-150 ${
                       filled
-                        ? 'bg-[#4ECDC4] border-stone-900 shadow-[2px_2px_0px_0px_rgba(28,25,23,1)]'
-                        : 'bg-stone-100 dark:bg-stone-800 border-stone-300 dark:border-stone-700'
+                        ? 'bg-[var(--brand-emerald)]/85 border-[var(--brand-emerald)]'
+                        : 'bg-[var(--bg-surface-alt)] border-[var(--border-subtle)]'
                     }`}
                     title={filled ? 'Available unit' : 'Consumed unit'}
                   />
@@ -288,10 +282,10 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
               })}
             </div>
 
-            <div className="flex items-center justify-between font-mono text-xs text-stone-600 dark:text-stone-400">
+            <div className="flex items-center justify-between font-mono text-xs text-[var(--ink-muted)]">
               <span>
                 Remaining:{' '}
-                <strong className="text-stone-900 dark:text-stone-100">
+                <strong className="text-[var(--ink-primary)]">
                   {activeSnapshot.remaining} / {activeSnapshot.capacity}
                 </strong>
               </span>
@@ -300,68 +294,74 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
 
             {/* Action Buttons */}
             <div className="flex flex-wrap gap-2 pt-1">
-              <button
+              <Button
                 type="button"
+                variant="primary"
+                size="sm"
+                className="flex-1"
                 onClick={() => fireRequests(1)}
-                className={buttonVariants({ variant: 'primary', size: 'sm', className: 'flex-1' })}
               >
                 <Zap size={13} /> Send Request
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
+                className="px-3"
                 onClick={() => fireRequests(5)}
-                className={buttonVariants({ variant: 'accent', size: 'sm', className: 'px-3' })}
               >
                 Burst ×5
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="tertiary"
+                size="sm"
+                className="px-3"
                 onClick={handleAdvanceTime}
-                className={buttonVariants({ variant: 'tertiary', size: 'sm', className: 'px-3' })}
                 title="Advance virtual clock by 2.5 seconds"
               >
                 <FastForward size={13} /> +2.5s
-              </button>
+              </Button>
             </div>
-          </div>
+          </Panel>
 
           {/* Last HTTP Decision Headers */}
-          <div className="border-2 border-stone-900 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 p-3.5 font-mono text-xs space-y-2">
+          <Panel variant="muted" className="p-3.5 font-mono text-xs space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
                 Gateway Response
               </span>
               {lastDecision ? (
                 <span
                   className={badgeVariants({
                     variant: lastDecision.allowed ? 'success' : 'destructive',
-                    className: 'py-0.5 px-2 text-[10px]',
+                    size: 'xs',
                   })}
                 >
                   {lastDecision.httpStatus} {lastDecision.allowed ? 'OK' : 'TOO MANY REQUESTS'}
                 </span>
               ) : (
-                <span className="text-[11px] text-stone-400">Idle</span>
+                <span className="text-[11px] text-[var(--ink-subtle)]">Idle</span>
               )}
             </div>
 
             {lastDecision ? (
-              <div className="grid grid-cols-3 gap-2 pt-1 border-t border-dashed border-stone-300 dark:border-stone-700 text-[11px]">
+              <div className="grid grid-cols-3 gap-2 pt-1 border-t border-dashed border-[var(--border-muted)] text-[11px]">
                 <div>
-                  <span className="block text-stone-500 dark:text-stone-400">Limit</span>
-                  <strong className="text-stone-900 dark:text-stone-100">{lastDecision.capacity}</strong>
+                  <span className="block text-[var(--ink-muted)]">Limit</span>
+                  <strong className="text-[var(--ink-primary)]">{lastDecision.capacity}</strong>
                 </div>
                 <div>
-                  <span className="block text-stone-500 dark:text-stone-400">Remaining</span>
-                  <strong className="text-stone-900 dark:text-stone-100">{lastDecision.remaining}</strong>
+                  <span className="block text-[var(--ink-muted)]">Remaining</span>
+                  <strong className="text-[var(--ink-primary)]">{lastDecision.remaining}</strong>
                 </div>
                 <div>
-                  <span className="block text-stone-500 dark:text-stone-400">Retry-After</span>
+                  <span className="block text-[var(--ink-muted)]">Retry-After</span>
                   <strong
                     className={
                       lastDecision.retryAfterMs > 0
                         ? 'text-rose-600 dark:text-rose-400'
-                        : 'text-stone-900 dark:text-stone-100'
+                        : 'text-[var(--ink-primary)]'
                     }
                   >
                     {lastDecision.retryAfterMs > 0
@@ -371,12 +371,12 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
                 </div>
               </div>
             ) : (
-              <p className="text-[11px] text-stone-500 dark:text-stone-400">
+              <p className="text-[11px] text-[var(--ink-muted)]">
                 Click <strong>Send Request</strong> or <strong>Burst ×5</strong> to test quota
                 enforcement.
               </p>
             )}
-          </div>
+          </Panel>
         </div>
 
         {/* Right: Per-Client Isolation & Request Stream */}
@@ -391,14 +391,17 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
                   key={client.id}
                   type="button"
                   onClick={() => handleClientSwitch(client.id)}
-                  className={`p-3 text-left border-2 rounded-none transition-all cursor-pointer ${
-                    isSelected
-                      ? 'border-stone-900 dark:border-stone-200 bg-white dark:bg-stone-900 shadow-[3px_3px_0px_0px_rgba(28,25,23,1)] dark:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]'
-                      : 'border-stone-300 dark:border-stone-700 bg-stone-50 dark:bg-stone-900/60 hover:border-stone-900'
-                  }`}
+                  className={buttonVariants({
+                    variant: isSelected ? 'default' : 'ghost',
+                    className: `p-3 h-auto flex-col items-stretch text-left font-mono border ${
+                      isSelected
+                        ? 'border-[var(--border-strong)] bg-[var(--bg-surface)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface-alt)]/50 opacity-85 hover:opacity-100'
+                    }`,
+                  })}
                 >
                   <div className="flex items-center justify-between gap-1 font-mono text-[11px] mb-1">
-                    <span className="font-black text-stone-900 dark:text-stone-100">
+                    <span className="font-black text-[var(--ink-primary)]">
                       {client.id === 'client-a' ? 'Client A' : 'Client B'}
                     </span>
                     <span
@@ -411,10 +414,10 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
                       {client.snapshot.remaining}/{client.snapshot.capacity}
                     </span>
                   </div>
-                  <div className="w-full h-1.5 bg-stone-200 dark:bg-stone-800 overflow-hidden">
+                  <div className="w-full h-1.5 bg-[var(--border-subtle)] overflow-hidden">
                     <div
                       className={`h-full transition-all duration-150 ${
-                        isEmpty ? 'bg-rose-500' : 'bg-[#4ECDC4]'
+                        isEmpty ? 'bg-[var(--brand-rose)]' : 'bg-[var(--brand-emerald)]'
                       }`}
                       style={{
                         width: `${Math.round((client.snapshot.remaining / client.snapshot.capacity) * 100)}%`,
@@ -427,21 +430,21 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
           </div>
 
           {/* Request Stream */}
-          <div className="border-2 border-stone-900 dark:border-stone-700 bg-white dark:bg-stone-900">
-            <div className="px-3.5 py-2 bg-stone-50 dark:bg-stone-800/80 border-b-2 border-stone-900 dark:border-stone-700 flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300">
+          <Panel variant="muted" className="bg-[var(--bg-surface)]">
+            <div className="px-3.5 py-2 bg-[var(--bg-surface-muted)] border-b-2 border-[var(--border-color)] flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
               <span className="inline-flex items-center gap-1.5">
                 <Activity size={12} /> Recent Requests
               </span>
-              <span>Isolated by clientId</span>
+              <span className={tagVariants({ variant: 'default', className: 'py-0 px-1.5 text-[10px]' })}>Isolated by clientId</span>
             </div>
 
             {logs.length === 0 ? (
-              <div className="p-4 font-mono text-xs text-stone-500 dark:text-stone-400">
+              <div className="p-4 font-mono text-xs text-[var(--ink-muted)]">
                 No requests sent yet. Try bursting <strong>Client A</strong> to 429, then switch to{' '}
                 <strong>Client B</strong> to verify isolation.
               </div>
             ) : (
-              <ul className="divide-y divide-stone-200 dark:divide-stone-800 font-mono text-[11px]">
+              <ul className="divide-y divide-[var(--border-subtle)] font-mono text-[11px]">
                 {logs.map((entry) => (
                   <li key={entry.seq} className="px-3.5 py-2 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
@@ -450,8 +453,8 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
                       ) : (
                         <ShieldAlert size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
                       )}
-                      <span className="text-stone-400">#{entry.seq}</span>
-                      <span className="font-bold text-stone-900 dark:text-stone-100 truncate">
+                      <span className="text-[var(--ink-subtle)]">#{entry.seq}</span>
+                      <span className="font-bold text-[var(--ink-primary)] truncate">
                         {entry.clientLabel}
                       </span>
                     </div>
@@ -470,7 +473,7 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
                 ))}
               </ul>
             )}
-          </div>
+          </Panel>
         </div>
       </div>
     </div>

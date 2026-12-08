@@ -1,0 +1,473 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TextField from '../components/TextField.astro';
+import { buttonVariants, badgeVariants, tagVariants, filterTabVariants, textVariants } from '@repo/ui';
+import { url } from '../utils/url';
+
+const eras = [
+  {
+    id: '1',
+    roman: 'Era I',
+    label: 'Single-Lab Origin',
+    period: 'Foundation · Standalone Visualizer',
+    title: 'One Interactive PostgreSQL & Consensus Sandbox',
+    summary:
+      'Started as an isolated visualization sandbox (pg-partition-lab) to watch partition pruning and Raft heartbeats react step-by-step in the browser instead of staring at static diagrams.',
+    artifacts: ['React canvas prototype', 'Manual routing', 'Single-purpose view'],
+    palette: ['#0f172a', '#f97316', '#e2e8f0'],
+    fontStack: 'System Sans · Monospace',
+    surfaceRule: 'Ad-hoc dark panels',
+  },
+  {
+    id: '2',
+    roman: 'Era II',
+    label: 'Zero-Command Monorepo',
+    period: 'Architecture · Content Isolation',
+    title: 'Drop-in Folder Auto-Discovery & Route Separation',
+    summary:
+      'Grew into a multi-tenant Astro 5 + React 19 monorepo. Adding a folder at the root automatically registers *Visualizer.tsx to /labs, README.md to /labs/docs, and markdown notes to /lld, /notes, or /learning with strict content isolation.',
+    artifacts: ['auto-discover-content.mjs', 'README metadata linter', 'Strict route isolation'],
+    palette: ['#ffffff', '#1c1917', '#2563eb'],
+    fontStack: 'Inter · JetBrains Mono',
+    surfaceRule: 'Multi-page collections',
+  },
+  {
+    id: '3',
+    roman: 'Era III',
+    label: 'Paper Brutalist Tokens',
+    period: 'Standardization · @repo/ui & Tests',
+    title: 'Centralized Tokens, Obsidian Night, & Anti-Drift Suite',
+    summary:
+      'Introduced packages/ui as the single source of truth with Silkscreen headers, coral/mint CTAs, hard offset shadows, dark mode parity, and sub-200ms Node tests banning ad-hoc styling.',
+    artifacts: ['@repo/ui tokens.ts', 'Obsidian #0C0A09 dark', '50+ anti-drift tests'],
+    palette: ['#fdfcfb', '#ff6b6b', '#4ecdc4'],
+    fontStack: 'Silkscreen · Inter · Mono',
+    surfaceRule: '3px border · 8px offset shadow',
+  },
+  {
+    id: '4',
+    roman: 'Era IV',
+    label: 'First-Principles LLD Labs',
+    period: 'Depth · Executable Design Specs',
+    title: 'Bringing Live TypeScript Engines Inside LLD Writeups',
+    summary:
+      'Replaced static class-diagram writeups with real in-browser engines (Rate Limiter, Bloom Filter, Trie Time-Decay, BookMyShow Locking) tested with node:test and mounted via LldDemoShell.',
+    artifacts: ['4 live LLD engines', 'Deterministic tests', 'Unified status strip'],
+    palette: ['#fdfcfb', '#1c1917', '#fbbf24'],
+    fontStack: 'Silkscreen · Inter · Mono',
+    surfaceRule: 'Embedded simulation shell',
+  },
+  {
+    id: '5',
+    roman: 'Era V',
+    label: 'Editorial Monograph',
+    period: 'Current Edition · Clarity & Warm Graphite',
+    title: 'Unboxed Reading Canvas, Clickable Outlines, & Quiet Precision',
+    summary:
+      'Toned down heavy boxed containers, loud shadows, and pixel fonts in favor of Warm Paper (#FAF9F5), Warm Graphite (#232321), Newsreader editorial typography, 0px hairlines, dual-theme Shiki code, and ink-primary interactive controls.',
+    artifacts: ['EditorialLayout & SpecLayout', '#232321 Warm Graphite', 'tokens.css runtime source'],
+    palette: ['#faf9f5', '#232321', '#c2593f'],
+    fontStack: 'Newsreader · Instrument Sans · Mono',
+    surfaceRule: '0px radius · 1px hairline rule',
+  },
+];
+---
+
+<BaseLayout
+  title="Design Evolution • System Design Labs"
+  description="How System Design Labs evolved across five architectural and visual eras—from a standalone simulator to an Editorial Monograph."
+>
+  <div class="w-full" id="evolution-root" data-active-era="1">
+    <!-- Top Breadcrumb -->
+    <div class="mb-8 pb-4 border-b border-[var(--border-subtle)] flex items-center justify-between gap-4">
+      <a
+        href={url('/')}
+        class={buttonVariants({ variant: 'ghost', size: 'sm', className: 'px-0 hover:bg-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)]' })}
+      >
+        <span>&larr;</span>
+        <span>Back to Portfolio</span>
+      </a>
+      <TextField type="label">
+        Colophon &middot; Editions I &rarr; V
+      </TextField>
+    </div>
+
+    <!-- Masthead -->
+    <header class="max-w-4xl pb-10 mb-10 border-b border-[var(--border-subtle)]">
+      <TextField type="label" tone="accent" as="p" class="mb-3">
+        Architectural &amp; Visual History
+      </TextField>
+      <TextField type="heading" size="hero" class="mb-4 leading-[1.1]">
+        How this website evolved
+      </TextField>
+      <TextField type="subheading" as="p">
+        Every design system leaves artifacts behind. Scroll through the five architectural shifts that shaped System Design Labs—from a single PostgreSQL partitioning experiment to today&rsquo;s calm Editorial Monograph.
+      </TextField>
+
+      <!-- Quick Era Jump Controls -->
+      <div class="flex flex-wrap items-center gap-2 mt-6" id="era-pills">
+        {eras.map((era, idx) => (
+          <button
+            type="button"
+            data-era-trigger={era.id}
+            data-active={idx === 0 ? 'true' : 'false'}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class={filterTabVariants({ size: 'xs' })}
+          >
+            {era.roman}
+          </button>
+        ))}
+      </div>
+    </header>
+
+    <!-- Scrollytelling Split: Narrative Chapters (Left) + Rearranging Sticky Stage (Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <!-- Sticky Morphing Architecture Stage (First in DOM on mobile or right column on desktop) -->
+      <div class="lg:col-span-7 lg:order-2 lg:sticky lg:top-24">
+        <section
+          aria-label="Interactive architecture evolution stage"
+          class="border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden"
+        >
+          <!-- Stage Chrome Header -->
+          <div class="px-4 py-3 bg-[var(--bg-surface-alt)] border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class={badgeVariants({ variant: 'accent', size: 'xs' })} id="stage-era-badge">
+                Era I
+              </span>
+              <span class="font-mono text-xs font-medium text-[var(--ink-primary)]" id="stage-era-title">
+                Single-Lab Origin
+              </span>
+            </div>
+            <span class="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums" id="stage-surface-rule">
+              Ad-hoc dark panels
+            </span>
+          </div>
+
+          <!-- Palette & Typography Spec Bar -->
+          <div class="px-4 py-2.5 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] flex flex-wrap items-center justify-between gap-3 font-mono text-[11px]">
+            <div class="flex items-center gap-2">
+              <span class="text-[var(--ink-muted)] uppercase text-[10px]">Palette:</span>
+              <div class="flex items-center gap-1" id="stage-swatches">
+                <span class="w-4 h-4 border border-[var(--border-subtle)] inline-block" style="background:#0f172a"></span>
+                <span class="w-4 h-4 border border-[var(--border-subtle)] inline-block" style="background:#f97316"></span>
+                <span class="w-4 h-4 border border-[var(--border-subtle)] inline-block" style="background:#e2e8f0"></span>
+              </div>
+            </div>
+            <span class="text-[var(--ink-muted)]" id="stage-font-label">
+              System Sans · Monospace
+            </span>
+          </div>
+
+          <!-- Dynamic Visual Stage Canvas that rearranges per Era -->
+          <div class="p-5 sm:p-7 bg-[var(--bg-canvas)] min-h-[360px] flex flex-col justify-between gap-5 relative">
+            <!-- Visual Frame 1: Era I (Single Experiment Box) -->
+            <div data-stage-panel="1" class="stage-panel space-y-4">
+              <div class="border border-[var(--border-strong)] bg-[#14171f] text-[#e2e8f0] p-4 font-mono text-xs space-y-3">
+                <div class="flex items-center justify-between border-b border-[#293244] pb-2">
+                  <span>pg-partition-lab · local visualizer</span>
+                  <span class="text-[#f97316]">PARTITION_RANGE</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="border border-[#334155] p-2.5 text-center">
+                    <div class="text-[10px] text-[#94a3b8]">Shard 01</div>
+                    <div class="text-sm mt-1">Jan – Mar</div>
+                  </div>
+                  <div class="border border-[#f97316] p-2.5 text-center bg-[#f97316]/10">
+                    <div class="text-[10px] text-[#f97316]">ACTIVE SCAN</div>
+                    <div class="text-sm mt-1">Apr – Jun</div>
+                  </div>
+                  <div class="border border-[#334155] p-2.5 text-center opacity-50">
+                    <div class="text-[10px] text-[#94a3b8]">Pruned</div>
+                    <div class="text-sm mt-1">Jul – Dec</div>
+                  </div>
+                </div>
+              </div>
+              <p class="font-mono text-[11px] text-[var(--ink-muted)]">
+                Single React view, hardcoded CSS rules, zero shared package structure.
+              </p>
+            </div>
+
+            <!-- Visual Frame 2: Era II (Auto-Discovery Flow) -->
+            <div data-stage-panel="2" class="stage-panel hidden space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-[11px]">
+                <div class="border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-1.5">
+                  <div class="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">Root Sources</div>
+                  <div class="p-1.5 border border-[var(--border-subtle)]">raft-consensus/</div>
+                  <div class="p-1.5 border border-[var(--border-subtle)]">cache-lld/</div>
+                  <div class="p-1.5 border border-[var(--border-subtle)]">knowledge/notes/</div>
+                </div>
+                <div class="border border-[var(--border-strong)] bg-[var(--bg-surface-alt)] p-3 flex flex-col justify-center items-center text-center gap-1.5">
+                  <span class="text-[10px] uppercase tracking-wider text-[var(--accent)]">Sync Hook</span>
+                  <span class="font-semibold text-[var(--ink-primary)]">auto-discover.mjs</span>
+                  <span class="text-[10px] text-[var(--ink-muted)]">predev &middot; prebuild</span>
+                </div>
+                <div class="border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-1.5">
+                  <div class="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">Isolated Routes</div>
+                  <div class="p-1.5 border border-[var(--border-subtle)]">/labs/[slug]</div>
+                  <div class="p-1.5 border border-[var(--border-subtle)]">/lld/[slug]</div>
+                  <div class="p-1.5 border border-[var(--border-subtle)]">/learning/[slug]</div>
+                </div>
+              </div>
+              <p class="font-mono text-[11px] text-[var(--ink-muted)]">
+                Content isolation enforced: Notes link only to /notes; LLD links only to /lld; zero manual route edits.
+              </p>
+            </div>
+
+            <!-- Visual Frame 3: Era III (Paper Brutalist Specimen) -->
+            <div data-stage-panel="3" class="stage-panel hidden space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="border-2 border-[#1c1917] bg-white text-[#1c1917] p-4 shadow-[6px_6px_0px_0px_#1c1917]">
+                  <span class="inline-block bg-[#f97316] text-white border border-[#1c1917] px-2 py-0.5 font-mono text-[10px] font-bold uppercase mb-2">
+                    Consensus
+                  </span>
+                  <div class="font-mono font-bold text-sm uppercase tracking-tight mb-2">
+                    RAFT STATE MACHINE
+                  </div>
+                  <div class="flex gap-2 pt-2">
+                    <span class="bg-[#FF6B6B] text-[#0c0a09] border-2 border-[#1c1917] px-2.5 py-1 font-mono text-[10px] font-bold shadow-[2px_2px_0px_0px_#1c1917]">
+                      LAUNCH
+                    </span>
+                    <span class="bg-[#4ECDC4] text-[#0c0a09] border-2 border-[#1c1917] px-2.5 py-1 font-mono text-[10px] font-bold shadow-[2px_2px_0px_0px_#1c1917]">
+                      DOCS
+                    </span>
+                  </div>
+                </div>
+
+                <div class="border-2 border-[#44403c] bg-[#0c0a09] text-[#fdfcfb] p-4 shadow-[6px_6px_0px_0px_#000000]">
+                  <div class="font-mono text-[10px] text-[#fbbf24] uppercase mb-1">Obsidian Paper Dark</div>
+                  <div class="text-xs text-[#d6d3d1] leading-relaxed">
+                    High contrast, pixel display fonts, heavy 3px ink frames, and loud pastel action pills.
+                  </div>
+                  <div class="mt-3 font-mono text-[10px] text-[#10b981]">
+                    ✓ design-system.test.mjs enforced
+                  </div>
+                </div>
+              </div>
+              <p class="font-mono text-[11px] text-[var(--ink-muted)]">
+                Playful and unmistakable—yet heavy boxes and bright shadows fatigued long-form reading.
+              </p>
+            </div>
+
+            <!-- Visual Frame 4: Era IV (Embedded LLD Mini-Labs) -->
+            <div data-stage-panel="4" class="stage-panel hidden space-y-4">
+              <div class="border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                <div class="px-3.5 py-2 bg-[var(--bg-surface-alt)] border-b border-[var(--border-subtle)] flex items-center justify-between font-mono text-[11px]">
+                  <span class="font-medium text-[var(--ink-primary)]">LldDemoShell · Inline Sandbox</span>
+                  <span class="text-[var(--brand-emerald)]">engine.test.mjs ✓</span>
+                </div>
+                <div class="p-4 grid grid-cols-2 gap-3 font-mono text-xs">
+                  <div class="border border-[var(--border-subtle)] p-3 bg-[var(--bg-canvas)]">
+                    <div class="text-[10px] text-[var(--ink-muted)] uppercase">Strategy</div>
+                    <div class="text-[var(--ink-primary)] mt-1">TokenBucket · Sliding</div>
+                  </div>
+                  <div class="border border-[var(--border-subtle)] p-3 bg-[var(--bg-canvas)]">
+                    <div class="text-[10px] text-[var(--ink-muted)] uppercase">Execution</div>
+                    <div class="text-[var(--brand-emerald)] mt-1">200 OK · 3/4 left</div>
+                  </div>
+                </div>
+              </div>
+              <p class="font-mono text-[11px] text-[var(--ink-muted)]">
+                Pure TypeScript engines run live inside LLD docs while remaining headless-testable in Node.
+              </p>
+            </div>
+
+            <!-- Visual Frame 5: Era V (Editorial Monograph Open Canvas) -->
+            <div data-stage-panel="5" class="stage-panel hidden space-y-4">
+              <div class="border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 sm:p-5">
+                <div class="grid grid-cols-12 gap-4 items-start">
+                  <!-- Mini Clickable Outline -->
+                  <div class="col-span-4 border-t border-[var(--border-strong)] pt-2 space-y-1.5 font-sans text-[11px]">
+                    <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">Outline</div>
+                    <div class="pl-2 border-l-2 border-[var(--accent)] text-[var(--ink-primary)] font-medium">1. Contracts</div>
+                    <div class="pl-2 border-l-2 border-transparent text-[var(--ink-muted)]">2. Mermaid Graph</div>
+                    <div class="pl-2 border-l-2 border-transparent text-[var(--ink-muted)]">3. Thread Safety</div>
+                  </div>
+
+                  <!-- Open Canvas Prose + Quiet Action -->
+                  <div class="col-span-8 space-y-3">
+                    <TextField type="heading" size="sm" as="div" class="leading-tight">
+                      Unboxed Editorial Canvas
+                    </TextField>
+                    <p class="font-sans text-xs text-[var(--ink-muted)] leading-relaxed">
+                      Direct Warm Paper (#FAF9F5) and Warm Graphite (#232321) surfaces with zero framing boxes around articles.
+                    </p>
+                    <div class="border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 flex items-center justify-between gap-2">
+                      <span class="font-mono text-[10px] text-[var(--ink-muted)]">Send Request</span>
+                      <span class="bg-[var(--ink-primary)] text-[var(--bg-canvas)] px-2.5 py-1 font-mono text-[10px] uppercase">
+                        Ink Primary
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="font-mono text-[11px] text-[var(--ink-muted)]">
+                0px corners preserved, drift eliminated across every visualizer, calmer contrast tuned for deep reading.
+              </p>
+            </div>
+
+            <!-- Scroll Progress Hairline Track -->
+            <div class="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-4 font-mono text-[11px] text-[var(--ink-muted)]">
+              <span>Architecture Progression</span>
+              <div class="flex-1 max-w-[180px] h-1 bg-[var(--bg-surface-alt)] overflow-hidden">
+                <div id="stage-progress-bar" class="h-full bg-[var(--accent)] transition-all duration-300" style="width: 20%"></div>
+              </div>
+              <span id="stage-progress-counter" class="tabular-nums">1 / 5</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Left Narrative Chapters -->
+      <div class="lg:col-span-5 lg:order-1 space-y-6">
+        {eras.map((era, index) => (
+          <article
+            data-era-chapter={era.id}
+            data-active={index === 0 ? 'true' : 'false'}
+            class="evolution-chapter p-6 border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-colors duration-200 cursor-pointer data-[active=true]:border-[var(--border-strong)] border-l-2 data-[active=true]:border-l-[var(--accent)]"
+          >
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <TextField type="label" tone="accent">
+                {era.roman} &middot; {era.label}
+              </TextField>
+              <TextField type="small" tone="subtle">{era.period}</TextField>
+            </div>
+
+            <TextField type="heading" size="md" class="mb-2.5">
+              {era.title}
+            </TextField>
+
+            <TextField type="body" size="sm" class="mb-4">
+              {era.summary}
+            </TextField>
+
+            <div class="flex flex-wrap gap-1.5">
+              {era.artifacts.map((item) => (
+                <span class={tagVariants({ variant: 'muted' })}>
+                  {item}
+                </span>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .stage-panel {
+      animation: stageFadeIn 260ms ease-out;
+    }
+
+    @keyframes stageFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stage-panel,
+      #stage-progress-bar,
+      .evolution-chapter {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+
+  <script define:vars={{ eras }}>
+    function setupEvolutionScroll() {
+      const root = document.getElementById('evolution-root');
+      if (!root) return;
+
+      const chapters = Array.from(document.querySelectorAll('[data-era-chapter]'));
+      const triggers = Array.from(document.querySelectorAll('[data-era-trigger]'));
+      const panels = Array.from(document.querySelectorAll('[data-stage-panel]'));
+      const badge = document.getElementById('stage-era-badge');
+      const title = document.getElementById('stage-era-title');
+      const rule = document.getElementById('stage-surface-rule');
+      const fontLabel = document.getElementById('stage-font-label');
+      const swatches = document.getElementById('stage-swatches');
+      const bar = document.getElementById('stage-progress-bar');
+      const counter = document.getElementById('stage-progress-counter');
+
+      function activateEra(eraId, shouldScroll = false) {
+        const era = eras.find((e) => e.id === String(eraId));
+        if (!era) return;
+
+        root.dataset.activeEra = era.id;
+
+        chapters.forEach((ch) => {
+          ch.dataset.active = ch.getAttribute('data-era-chapter') === era.id ? 'true' : 'false';
+          if (shouldScroll && ch.getAttribute('data-era-chapter') === era.id) {
+            ch.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+
+        triggers.forEach((btn) => {
+          const active = btn.getAttribute('data-era-trigger') === era.id;
+          btn.dataset.active = active ? 'true' : 'false';
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        panels.forEach((panel) => {
+          if (panel.getAttribute('data-stage-panel') === era.id) {
+            panel.classList.remove('hidden');
+          } else {
+            panel.classList.add('hidden');
+          }
+        });
+
+        if (badge) badge.textContent = era.roman;
+        if (title) title.textContent = era.label;
+        if (rule) rule.textContent = era.surfaceRule;
+        if (fontLabel) fontLabel.textContent = era.fontStack;
+        if (swatches) {
+          swatches.innerHTML = era.palette
+            .map(
+              (hex) =>
+                `<span class="w-4 h-4 border border-[var(--border-subtle)] inline-block" title="${hex}" style="background:${hex}"></span>`
+            )
+            .join('');
+        }
+        const pct = (Number(era.id) / eras.length) * 100;
+        if (bar) bar.style.width = `${pct}%`;
+        if (counter) counter.textContent = `${era.id} / ${eras.length}`;
+      }
+
+      triggers.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activateEra(btn.getAttribute('data-era-trigger'), true);
+        });
+      });
+
+      chapters.forEach((ch) => {
+        ch.addEventListener('click', () => {
+          activateEra(ch.getAttribute('data-era-chapter'), false);
+        });
+      });
+
+      if (typeof IntersectionObserver !== 'undefined') {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const eraId = entry.target.getAttribute('data-era-chapter');
+                if (eraId) activateEra(eraId, false);
+              }
+            });
+          },
+          { rootMargin: '-30% 0px -45% 0px', threshold: 0.15 }
+        );
+        chapters.forEach((ch) => observer.observe(ch));
+      }
+    }
+
+    setupEvolutionScroll();
+    document.addEventListener('astro:page-load', setupEvolutionScroll);
+  </script>
+</BaseLayout>

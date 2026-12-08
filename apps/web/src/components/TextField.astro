@@ -1,0 +1,37 @@
+---
+import { textVariants, type TextType, type TextSize, type TextTone, type TextElement } from '@repo/ui';
+
+interface Props {
+  type?: TextType;
+  size?: TextSize;
+  tone?: TextTone;
+  as?: TextElement;
+  class?: string;
+  id?: string;
+}
+
+const {
+  type = 'body',
+  size,
+  tone,
+  as,
+  class: className,
+  id,
+  ...rest
+} = Astro.props;
+
+const defaultTag: Record<TextType, TextElement> = {
+  heading: size === 'hero' ? 'h1' : 'h2',
+  subheading: 'h3',
+  body: 'p',
+  label: 'span',
+  small: 'span',
+  code: 'code',
+};
+
+const Tag = as ?? defaultTag[type];
+---
+
+<Tag id={id} class={textVariants({ type, size, tone, className })} {...rest}>
+  <slot />
+</Tag>

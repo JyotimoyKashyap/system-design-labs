@@ -1,0 +1,162 @@
+/* ==========================================================================
+   @repo/ui Canonical Design System Tokens (Editorial Monograph)
+   Single runtime source of truth for light/dark themes, typography, borders,
+   and radii across Astro pages, React components, LLD demos, and Labs.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* Typography */
+  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Surfaces & Canvas (Warm Paper) */
+  --bg-canvas: #faf9f5;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f2f0e8;
+  --bg-surface-muted: #f2f0e8;
+  --bg-surface-subtle: #f7f5ee;
+  --bg-code: #f4f2ea;
+  --bg-callout-amber: #f7f2e4;
+  --bg-callout-info: #eef2f5;
+  --bg-callout-success: #edf4ef;
+  --bg-callout-danger: #f8ecec;
+
+  /* Ink / Text */
+  --ink-primary: #181817;
+  --ink-secondary: #302f2c;
+  --ink-muted: #5e5d58;
+  --ink-subtle: #7a7870;
+  --ink-inverse: #faf9f5;
+
+  /* Borders & Strict 0px Radii */
+  --border-subtle: #dcd9ce;
+  --border-muted: #c9c5b8;
+  --border-strong: #181817;
+  --border-color: #dcd9ce;
+  --border-width-thin: 1px;
+  --border-width-default: 1px;
+  --border-width-thick: 2px;
+  --radius-control: 0px;
+  --radius-card: 0px;
+  --radius-badge: 0px;
+  --radius-code: 0px;
+
+  /* Flat Hairline Elevation */
+  --shadow-color: rgba(24, 24, 23, 0.08);
+  --shadow-sm: none;
+  --shadow-default: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+
+  /* Editorial Accent & Brand Hierarchy */
+  --accent: #c2593f;
+  --accent-hover: #ab4931;
+  --accent-soft: #f3eae5;
+  --accent-ink: #faf9f5;
+
+  --brand-primary: #181817;
+  --brand-primary-hover: #302f2c;
+  --brand-primary-ink: #faf9f5;
+  --brand-secondary: #f2f0e8;
+  --brand-secondary-hover: #e7e4d8;
+  --brand-secondary-ink: #181817;
+  --brand-accent: #c2593f;
+  --brand-orange: #c2593f;
+  --brand-emerald: #2e6f57;
+  --brand-rose: #b43f3f;
+  --brand-purple: #6d597a;
+  --brand-blue: #2f5d8c;
+
+  /* Links & Blockquotes */
+  --link-color: #181817;
+  --link-hover: #c2593f;
+  --link-hover-bg: #f3eae5;
+  --link-underline: #c2593f;
+  --link-code-border: #c9c5b8;
+  --quote-border: #c2593f;
+
+  /* Mermaid Diagram Surface Variables */
+  --mermaid-bg: #ffffff;
+  --mermaid-node-bg: #faf9f5;
+  --mermaid-node-secondary: #f2f0e8;
+  --mermaid-border: #c9c5b8;
+  --mermaid-line: #5e5d58;
+  --mermaid-note-bg: #f3eae5;
+  --mermaid-note-border: #c2593f;
+  --mermaid-note-ink: #181817;
+  --mermaid-activation-bg: #f2f0e8;
+  --mermaid-activation-border: #181817;
+}
+
+html.dark,
+.dark {
+  /* Surfaces & Canvas (Warm Graphite) */
+  --bg-canvas: #232321;
+  --bg-surface: #2b2b28;
+  --bg-surface-alt: #333330;
+  --bg-surface-muted: #333330;
+  --bg-surface-subtle: #272724;
+  --bg-code: #1b1b19;
+  --bg-callout-amber: rgba(74, 62, 34, 0.35);
+  --bg-callout-info: rgba(42, 56, 70, 0.45);
+  --bg-callout-success: rgba(34, 58, 48, 0.45);
+  --bg-callout-danger: rgba(74, 38, 38, 0.45);
+
+  /* Ink / Text */
+  --ink-primary: #f2f1ec;
+  --ink-secondary: #d4d2c9;
+  --ink-muted: #aba9a0;
+  --ink-subtle: #7d7b72;
+  --ink-inverse: #232321;
+
+  /* Borders */
+  --border-subtle: #44443f;
+  --border-muted: #52524c;
+  --border-strong: #e5e3dc;
+  --border-color: #44443f;
+
+  --shadow-color: rgba(0, 0, 0, 0.25);
+
+  /* Editorial Accent & Brand Hierarchy */
+  --accent: #e07d5c;
+  --accent-hover: #ec8e6f;
+  --accent-soft: #352a25;
+  --accent-ink: #181817;
+
+  --brand-primary: #f2f1ec;
+  --brand-primary-hover: #dedcd4;
+  --brand-primary-ink: #232321;
+  --brand-secondary: #333330;
+  --brand-secondary-hover: #3e3e3a;
+  --brand-secondary-ink: #f2f1ec;
+  --brand-accent: #e07d5c;
+  --brand-orange: #e07d5c;
+  --brand-emerald: #68b89a;
+  --brand-rose: #e07a7a;
+  --brand-purple: #b19cd9;
+  --brand-blue: #82aadf;
+
+  /* Links & Blockquotes */
+  --link-color: #f2f1ec;
+  --link-hover: #e07d5c;
+  --link-hover-bg: #352a25;
+  --link-underline: #e07d5c;
+  --link-code-border: #52524c;
+  --quote-border: #e07d5c;
+
+  /* Mermaid Diagram Surface Variables */
+  --mermaid-bg: #232321;
+  --mermaid-node-bg: #2b2b28;
+  --mermaid-node-secondary: #333330;
+  --mermaid-border: #5e5d58;
+  --mermaid-line: #aba9a0;
+  --mermaid-note-bg: #352a25;
+  --mermaid-note-border: #e07d5c;
+  --mermaid-note-ink: #f2f1ec;
+  --mermaid-activation-bg: #333330;
+  --mermaid-activation-border: #e07d5c;
+}

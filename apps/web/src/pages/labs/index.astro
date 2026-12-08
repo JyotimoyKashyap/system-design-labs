@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import TextField from '../../components/TextField.astro';
 import { getCollection } from 'astro:content';
-import { buttonVariants, cardVariants } from '@repo/ui';
+import { buttonVariants, cardVariants, badgeVariants, tagVariants, textVariants } from '@repo/ui';
 import { url } from '../../utils/url';
 
 const labs = await getCollection('labs');
@@ -14,62 +15,64 @@ const labs = await getCollection('labs');
 >
   <div class="w-full">
     <!-- Header -->
-    <header class="pb-8 mb-12 border-b-3 border-stone-900 dark:border-stone-800">
-      <div class="flex items-center gap-2 mb-2 font-mono text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-500">
-        <span>INTERACTIVE PLAYGROUND</span>
-        <span>•</span>
-        <span>{labs.length} SIMULATIONS</span>
+    <header class="pb-8 mb-10 border-b border-[var(--border-subtle)]">
+      <div class="flex items-center gap-2 mb-3">
+        <TextField type="label" tone="accent">
+          Interactive Playground
+        </TextField>
+        <TextField type="small">&middot;</TextField>
+        <TextField type="label" tone="accent">
+          {labs.length} Simulations
+        </TextField>
       </div>
-      <h1 class="font-silkscreen not-italic text-3xl sm:text-4xl text-stone-900 dark:text-stone-100 mb-3">
+      <TextField type="heading" size="hero" class="mb-3">
         Interactive Distributed Labs
-      </h1>
-      <p class="text-stone-600 dark:text-stone-400 text-lg font-sans leading-relaxed max-w-3xl">
+      </TextField>
+      <TextField type="subheading" as="p" class="max-w-2xl">
         Step inside the algorithms. Test node additions, trigger network partitions, inject false positives, and watch distributed systems react in real time.
-      </p>
+      </TextField>
     </header>
 
     <!-- Labs Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
       {labs.map((lab) => (
-        <article class={cardVariants({ variant: 'interactive', className: 'p-6 sm:p-7' })}>
+        <article class={cardVariants({ variant: 'interactive', className: 'p-6' })}>
           <div>
             <div class="flex items-center justify-between mb-4">
-              <span
-                class="px-3 py-1 font-mono text-xs font-black uppercase tracking-wider border-2 border-stone-900 shadow-[2px_2px_0px_0px_rgba(28,25,23,1)] dark:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
-                style={`background-color: ${lab.data.tagColor}; color: ${lab.data.tagTextColor};`}
-              >
+              <span class={badgeVariants({ variant: 'secondary', size: 'sm' })}>
                 {lab.data.tag}
               </span>
-              <span class="font-mono text-[11px] text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 border border-emerald-300 dark:border-emerald-700">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                Active
+              <span class={tagVariants({ variant: 'success' })}>
+                <span class="w-1.5 h-1.5 bg-[var(--brand-emerald)] inline-block"></span>
+                Live
               </span>
             </div>
 
-            <!-- Non-italic, bold sans-serif card title -->
-            <h2 class="font-sans font-black text-2xl text-stone-900 dark:text-stone-100 mb-3 leading-snug tracking-tight not-italic">
-              <a href={url(`/labs/${lab.data.id}`)} class="hover:text-orange-600 dark:hover:text-orange-400 transition-colors no-underline text-stone-900 dark:text-stone-100">
+            <h2 class="mb-2.5">
+              <a
+                href={url(`/labs/${lab.data.id}`)}
+                class={textVariants({ type: 'heading', size: 'md', className: 'hover:text-[var(--accent)] transition-colors no-underline block leading-snug' })}
+              >
                 {lab.data.title}
               </a>
             </h2>
 
-            <p class="text-stone-700 dark:text-stone-300 text-sm leading-relaxed mb-6 font-sans">
+            <TextField type="body" size="sm" tone="muted" class="mb-6">
               {lab.data.description}
-            </p>
+            </TextField>
           </div>
 
-          <!-- Dual Buttons: Launch App (#FF6B6B) & Read Docs (#4ECDC4) -->
-          <div class="pt-4 border-t-2 border-stone-100 dark:border-stone-800 flex flex-wrap gap-3">
+          <div class="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap gap-2.5">
             <a
               href={url(`/labs/${lab.data.id}`)}
-              class={buttonVariants({ variant: 'primary' })}
+              class={buttonVariants({ variant: 'primary', size: 'sm' })}
               aria-label={`Launch ${lab.data.title} simulation`}
             >
               Launch App
             </a>
             <a
               href={url(`/labs/${lab.data.id}/docs`)}
-              class={buttonVariants({ variant: 'secondary' })}
+              class={buttonVariants({ variant: 'secondary', size: 'sm' })}
               aria-label={`Read ${lab.data.title} documentation`}
             >
               Read Docs
@@ -78,6 +81,5 @@ const labs = await getCollection('labs');
         </article>
       ))}
     </div>
-
   </div>
 </BaseLayout>

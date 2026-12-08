@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { badgeVariants, buttonVariants } from '@repo/ui';
+import { badgeVariants, Button, filterTabVariants, Input, Panel, tagVariants, TextField } from '@repo/ui';
 import { ArrowUpRight, Clock, Database, Layers, Search, Send } from 'lucide-react';
 import type { LldDemoComponentProps } from '../../components/LldDemoShell';
 import {
@@ -148,7 +148,7 @@ export default function SearchAutocompleteDemo({ onStatus }: LldDemoComponentPro
     }
     return (
       <>
-        <span className="bg-[#4ECDC4]/50 dark:bg-[#4ECDC4]/30 text-stone-950 dark:text-stone-50 font-black px-0.5">
+        <span className="bg-[var(--accent-soft)] text-[var(--accent)] font-semibold px-0.5">
           {text.slice(0, cleanPrefix.length)}
         </span>
         <span>{text.slice(cleanPrefix.length)}</span>
@@ -161,72 +161,61 @@ export default function SearchAutocompleteDemo({ onStatus }: LldDemoComponentPro
       {/* Top Controls: Ranking Strategy & Write Buffering */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-dashed border-stone-300 dark:border-stone-800">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+          <TextField type="label">
             Ranking:
-          </span>
-          <button
+          </TextField>
+          <Button
             type="button"
             onClick={() => handleRankingChange('frequency')}
-            className={buttonVariants({
-              variant: rankingMode === 'frequency' ? 'dark' : 'tertiary',
-              size: 'sm',
-              className: 'px-2.5 py-1 text-[11px]',
-            })}
+            data-active={rankingMode === 'frequency' ? 'true' : 'false'}
+            aria-pressed={rankingMode === 'frequency'}
+            className={filterTabVariants({ size: 'xs' })}
           >
             Frequency
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => handleRankingChange('time-decay')}
-            className={buttonVariants({
-              variant: rankingMode === 'time-decay' ? 'accent' : 'tertiary',
-              size: 'sm',
-              className: 'px-2.5 py-1 text-[11px]',
-            })}
+            data-active={rankingMode === 'time-decay' ? 'true' : 'false'}
+            aria-pressed={rankingMode === 'time-decay'}
+            className={filterTabVariants({ size: 'xs' })}
           >
             Time Decay
-          </button>
+          </Button>
           {rankingMode === 'time-decay' && (
-            <button
+            <Button
               type="button"
               onClick={handleAdvanceClock}
-              className={buttonVariants({
-                variant: 'tertiary',
-                size: 'sm',
-                className: 'px-2.5 py-1 text-[11px]',
-              })}
+              variant="tertiary"
+              size="xs"
             >
               <Clock size={12} /> +60s
-            </button>
+            </Button>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+          <TextField type="label">
             Writes:
-          </span>
-          <button
+          </TextField>
+          <Button
             type="button"
             onClick={() => handleBatchToggle(false)}
-            className={buttonVariants({
-              variant: !batchMode ? 'secondary' : 'tertiary',
-              size: 'sm',
-              className: 'px-2.5 py-1 text-[11px]',
-            })}
+            data-active={!batchMode ? 'true' : 'false'}
+            aria-pressed={!batchMode}
+            className={filterTabVariants({ size: 'xs' })}
           >
             Instant
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => handleBatchToggle(true)}
-            className={buttonVariants({
-              variant: batchMode ? 'secondary' : 'tertiary',
-              size: 'sm',
-              className: 'px-2.5 py-1 text-[11px]',
-            })}
+            data-active={batchMode ? 'true' : 'false'}
+            aria-pressed={batchMode}
+            className={filterTabVariants({ size: 'xs' })}
           >
             Batch (3)
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -244,51 +233,53 @@ export default function SearchAutocompleteDemo({ onStatus }: LldDemoComponentPro
             <div className="relative flex-1">
               <Search
                 size={15}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-subtle)] pointer-events-none z-10"
               />
-              <input
+              <Input
                 type="text"
+                inputSize="sm"
                 value={queryInput}
                 maxLength={MAX_QUERY_LENGTH + 4}
                 onChange={(e) => setQueryInput(e.target.value)}
                 placeholder="Type a prefix (e.g. sys, ra, app)..."
                 aria-label="Search prefix input"
-                className="w-full h-10 pl-9 pr-3 font-mono text-sm rounded-none border-2 border-stone-900 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4]"
+                className="pl-9 pr-3"
               />
             </div>
-            <button
+            <Button
               type="submit"
               disabled={!queryInput.trim()}
-              className={buttonVariants({ variant: 'primary', size: 'sm', className: 'h-10 px-4' })}
+              variant="primary"
+              size="sm"
+              className="h-10 px-4"
             >
               <Send size={13} /> Search
-            </button>
+            </Button>
           </form>
 
           {/* Quick Prefix Chips */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mr-1">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)] mr-1">
               Try prefix:
             </span>
             {QUICK_PREFIXES.map((prefix) => (
-              <button
+              <Button
                 key={prefix}
                 type="button"
+                variant="ghost"
+                size="xs"
                 onClick={() => setQueryInput(prefix)}
-                className={`px-2 py-0.5 font-mono text-[11px] font-bold border border-stone-900 dark:border-stone-600 rounded-none cursor-pointer transition-colors ${
-                  queryInput.toLowerCase() === prefix
-                    ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
-                    : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800'
-                }`}
+                data-active={queryInput.toLowerCase() === prefix ? 'true' : 'false'}
+                className={filterTabVariants({ size: 'xs', className: 'px-2 py-0.5 normal-case tracking-normal shadow-none' })}
               >
                 "{prefix}"
-              </button>
+              </Button>
             ))}
           </div>
 
           {/* Live Suggestions Dropdown Box */}
-          <div className="border-2 border-stone-900 dark:border-stone-700 bg-white dark:bg-stone-900 shadow-[4px_4px_0px_0px_rgba(28,25,23,1)] dark:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-            <div className="px-3 py-2 bg-stone-50 dark:bg-stone-800/80 border-b-2 border-stone-900 dark:border-stone-700 flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300">
+          <Panel variant="default">
+            <div className="px-3 py-2 bg-[var(--bg-surface-muted)] border-b-2 border-[var(--border-color)] flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
               <span>
                 {queryInput.trim()
                   ? `Suggestions for "${queryInput.trim().toLowerCase()}"`
@@ -303,71 +294,72 @@ export default function SearchAutocompleteDemo({ onStatus }: LldDemoComponentPro
                 <code className="font-bold">a-z</code> + space, max {MAX_QUERY_LENGTH} chars).
               </div>
             ) : displayItems.length === 0 ? (
-              <div className="p-4 font-mono text-xs text-stone-500 dark:text-stone-400">
+              <div className="p-4 font-mono text-xs text-[var(--ink-muted)]">
                 No completions match <code className="font-bold">"{queryInput}"</code> yet. Hit{' '}
                 <strong>Search</strong> to add it to the Trie!
               </div>
             ) : (
-              <ul className="divide-y divide-stone-200 dark:divide-stone-800">
+              <ul className="divide-y divide-[var(--border-subtle)]">
                 {displayItems.map((item, idx) => (
                   <li key={item.query}>
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
                       onClick={() => commitSearch(item.query)}
-                      className="w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-stone-50 dark:hover:bg-stone-800/70 transition-colors cursor-pointer"
+                      className="w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left font-normal normal-case tracking-normal"
                     >
                       <div className="flex items-center gap-2.5 min-w-0 font-mono text-xs">
-                        <span className="w-5 h-5 flex items-center justify-center bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-[10px] font-black text-stone-700 dark:text-stone-300 shrink-0">
+                        <span className={tagVariants({ variant: 'default', className: 'w-5 h-5 justify-center p-0 text-[10px] font-black shrink-0' })}>
                           {idx + 1}
                         </span>
-                        <span className="text-stone-900 dark:text-stone-100 truncate">
+                        <span className="text-[var(--ink-primary)] truncate">
                           {renderHighlightedMatch(item.query, queryInput)}
                         </span>
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0 font-mono text-[11px]">
-                        <span className="px-1.5 py-0.5 bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 font-bold">
+                        <span className={tagVariants({ variant: 'default' })}>
                           {rankingMode === 'frequency'
                             ? `${item.frequency} hits`
                             : `${item.score.toFixed(1)} pts`}
                         </span>
-                        <ArrowUpRight size={13} className="text-stone-400" />
+                        <ArrowUpRight size={13} className="text-[var(--ink-subtle)]" />
                       </div>
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>
             )}
-          </div>
+          </Panel>
 
           {/* Trie Path Trace */}
-          <div className="border-2 border-stone-900 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 px-3 py-2 font-mono text-[11px] text-stone-700 dark:text-stone-300 flex flex-wrap items-center justify-between gap-2">
+          <Panel variant="muted" className="px-3 py-2 font-mono text-[11px] text-[var(--ink-secondary)] flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 truncate">
               <Layers size={12} className="shrink-0" />
               {searchResult.valid && searchResult.pathChars.length > 0
                 ? `Trie Path: root → ${searchResult.pathChars.map((c) => (c === ' ' ? '␣' : c)).join(' → ')}`
                 : 'Trie Path: root'}
             </span>
-            <span className="text-stone-500 dark:text-stone-400 font-bold">
+            <span className="text-[var(--ink-muted)] font-bold">
               O({searchResult.pathChars.length}) lookup · K={service.index.getTopKLimit()}
             </span>
-          </div>
+          </Panel>
         </div>
 
         {/* Right: Top-K Scoreboard & Ingestion Buffer */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="border-2 border-stone-900 dark:border-stone-700 bg-white dark:bg-stone-900 p-4 space-y-3">
+          <Panel variant="muted" className="bg-[var(--bg-surface)] p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-black uppercase tracking-wider text-stone-900 dark:text-stone-100">
+              <span className="font-mono text-xs font-black uppercase tracking-wider text-[var(--ink-primary)]">
                 Top-{service.index.getTopKLimit()} Node Cache
               </span>
-              <span className={badgeVariants({ variant: 'outline', className: 'py-0.5 px-2 text-[10px]' })}>
+              <span className={badgeVariants({ variant: 'outline', size: 'xs' })}>
                 {service.index.getTotalUniqueQueries()} queries indexed
               </span>
             </div>
 
             {displayItems.length === 0 ? (
-              <p className="font-mono text-xs text-stone-500 dark:text-stone-400 py-2">
+              <p className="font-mono text-xs text-[var(--ink-muted)] py-2">
                 No cached completions at this prefix node.
               </p>
             ) : (
@@ -377,18 +369,18 @@ export default function SearchAutocompleteDemo({ onStatus }: LldDemoComponentPro
                   return (
                     <div key={item.query} className="space-y-1 font-mono text-[11px]">
                       <div className="flex justify-between gap-2">
-                        <span className="font-bold text-stone-900 dark:text-stone-100 truncate">
+                        <span className="font-bold text-[var(--ink-primary)] truncate">
                           {item.query}
                         </span>
-                        <span className="text-stone-600 dark:text-stone-400 shrink-0">
+                        <span className="text-[var(--ink-muted)] shrink-0">
                           {rankingMode === 'frequency'
                             ? `${item.frequency}`
                             : `${item.score.toFixed(2)} (${item.frequency})`}
                         </span>
                       </div>
-                      <div className="w-full h-2 bg-stone-100 dark:bg-stone-800 border border-stone-900 dark:border-stone-700 overflow-hidden">
+                      <div className="w-full h-2 bg-[var(--bg-surface-muted)] border border-[var(--border-color)] overflow-hidden">
                         <div
-                          className="h-full bg-[#4ECDC4] transition-all duration-200"
+                          className="h-full bg-[var(--accent)] transition-all duration-200"
                           style={{ width: `${widthPct}%` }}
                         />
                       </div>
@@ -397,21 +389,21 @@ export default function SearchAutocompleteDemo({ onStatus }: LldDemoComponentPro
                 })}
               </div>
             )}
-          </div>
+          </Panel>
 
-          {/* Ingestion Buffer Card (Always visible in Batch mode, compact summary otherwise) */}
-          <div className="border-2 border-stone-900 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 p-4 space-y-2.5">
+          {/* Ingestion Buffer Card */}
+          <Panel variant="muted" className="p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-black uppercase tracking-wider text-stone-900 dark:text-stone-100">
+              <TextField type="label" tone="primary" className="inline-flex items-center gap-1.5">
                 <Database size={13} /> Ingestion Buffer
-              </span>
-              <span className="font-mono text-[11px] font-bold text-stone-600 dark:text-stone-400">
+              </TextField>
+              <span className="font-mono text-[11px] font-bold text-[var(--ink-muted)]">
                 {batchMode ? `${pendingCount}/3 pending` : 'Instant (1/1)'}
               </span>
             </div>
 
             {pendingEntries.length === 0 ? (
-              <p className="font-mono text-[11px] text-stone-500 dark:text-stone-400">
+              <p className="font-mono text-[11px] text-[var(--ink-muted)]">
                 {batchMode
                   ? 'Submit searches to accumulate writes before flushing to the Trie.'
                   : 'Switch Writes to "Batch (3)" to watch writes accumulate before flushing.'}
@@ -422,22 +414,24 @@ export default function SearchAutocompleteDemo({ onStatus }: LldDemoComponentPro
                   {pendingEntries.map((entry) => (
                     <span
                       key={entry.query}
-                      className="px-2 py-0.5 font-mono text-[11px] font-bold bg-amber-100 dark:bg-amber-950/60 border border-stone-900 dark:border-amber-700 text-stone-900 dark:text-amber-200"
+                      className={tagVariants({ variant: 'active' })}
                     >
                       {entry.query} ×{entry.count}
                     </span>
                   ))}
                 </div>
-                <button
+                <Button
                   type="button"
                   onClick={handleManualFlush}
-                  className={buttonVariants({ variant: 'accent', size: 'sm', className: 'w-full' })}
+                  variant="accent"
+                  size="sm"
+                  className="w-full"
                 >
                   Flush Batch to Trie Now
-                </button>
+                </Button>
               </div>
             )}
-          </div>
+          </Panel>
         </div>
       </div>
     </div>
