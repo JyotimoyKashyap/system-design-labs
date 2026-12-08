@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { buttonVariants, cardVariants } from '@repo/ui';
+import { buttonVariants, cardVariants, badgeVariants, tagVariants } from '@repo/ui';
 import { url } from '../../utils/url';
 
 const notes = (await getCollection('notes')).sort(
@@ -37,11 +37,11 @@ const notes = (await getCollection('notes')).sort(
           <div>
             <!-- Top Badges & Meta -->
             <div class="flex items-center justify-between gap-2 mb-4">
-              <span class="px-3 py-1 font-mono text-xs font-black uppercase tracking-wider bg-blue-600 text-white border-2 border-stone-900 shadow-[2px_2px_0px_0px_rgba(28,25,23,1)] dark:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+              <span class={badgeVariants({ variant: 'blue', size: 'default' })}>
                 {note.data.category}
               </span>
               {note.data.readTimeMinutes && (
-                <span class="font-mono text-xs font-bold text-stone-700 dark:text-stone-300 bg-stone-100 dark:bg-stone-800 px-2 py-0.5 border border-stone-300 dark:border-stone-700">
+                <span class={tagVariants({ variant: 'default' })}>
                   {note.data.readTimeMinutes} min read
                 </span>
               )}
@@ -61,7 +61,7 @@ const notes = (await getCollection('notes')).sort(
             <!-- Tags -->
             <div class="flex flex-wrap gap-1.5 mb-6">
               {note.data.tags.map((tag) => (
-                <span class="font-mono text-[11px] text-stone-700 dark:text-stone-300 bg-stone-50 dark:bg-stone-800 px-2 py-0.5 border border-stone-300 dark:border-stone-700">
+                <span class={tagVariants({ variant: 'muted' })}>
                   #{tag}
                 </span>
               ))}

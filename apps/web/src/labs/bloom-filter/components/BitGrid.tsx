@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { Panel } from '@repo/ui';
 
 interface BitGridProps {
   bits: boolean[];
@@ -8,12 +9,14 @@ interface BitGridProps {
 
 export function BitGrid({ bits, activeIndices, checkSuccess }: BitGridProps) {
   return (
-    <div className="grid grid-cols-8 sm:grid-cols-16 gap-1.5 sm:gap-2 p-4 sm:p-6 bg-white border-3 border-stone-900 shadow-[6px_6px_0px_0px_rgba(28,25,23,1)] max-w-full overflow-x-auto">
+    <Panel variant="default" className="grid grid-cols-8 sm:grid-cols-16 gap-1.5 sm:gap-2 p-4 sm:p-6 border-3 shadow-[var(--shadow-md)] max-w-full overflow-x-auto">
       {bits.map((bit, idx) => {
         const isActive = activeIndices.includes(idx);
         
-        let bgClass = bit ? 'bg-stone-900 text-white' : 'bg-stone-50 text-stone-400 hover:bg-stone-100';
-        let borderClass = bit ? 'border-stone-900' : 'border-stone-200';
+        let bgClass = bit
+          ? 'bg-stone-900 dark:bg-stone-200 text-white dark:text-stone-900'
+          : 'bg-[var(--bg-surface-muted)] text-[var(--ink-subtle)] hover:bg-[var(--border-subtle)]';
+        let borderClass = bit ? 'border-[var(--border-color)] dark:border-stone-200' : 'border-[var(--border-muted)]';
         
         if (isActive) {
           if (checkSuccess === true) {
@@ -23,7 +26,7 @@ export function BitGrid({ bits, activeIndices, checkSuccess }: BitGridProps) {
           } else {
             bgClass = 'bg-orange-500 text-stone-900 font-black'; 
           }
-          borderClass = 'border-stone-900 shadow-[2px_2px_0px_0px_rgba(28,25,23,1)]';
+          borderClass = 'border-[var(--border-color)] shadow-[var(--shadow-sm)]';
         }
 
         return (
@@ -40,6 +43,6 @@ export function BitGrid({ bits, activeIndices, checkSuccess }: BitGridProps) {
           </motion.div>
         );
       })}
-    </div>
+    </Panel>
   );
 }

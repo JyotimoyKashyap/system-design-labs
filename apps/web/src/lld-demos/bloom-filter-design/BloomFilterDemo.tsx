@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { badgeVariants, buttonVariants } from '@repo/ui';
+import { badgeVariants, Button, filterTabVariants, Input, Panel, tagVariants } from '@repo/ui';
 import { Hash, Plus, Search, Sparkles, FlaskConical } from 'lucide-react';
 import type { LldDemoComponentProps } from '../../components/LldDemoShell';
 import {
@@ -218,43 +218,39 @@ export default function BloomFilterDemo({ onStatus }: LldDemoComponentProps) {
               Expected (n):
             </span>
             {EXPECTED_OPTIONS.map((n) => (
-              <button
+              <Button
                 key={n}
                 type="button"
                 onClick={() => rebuildConfig(n, targetFpr)}
-                className={buttonVariants({
-                  variant: expectedN === n ? 'dark' : 'tertiary',
-                  size: 'sm',
-                  className: 'px-2.5 py-0.5 text-[11px]',
-                })}
+                data-active={expectedN === n ? 'true' : 'false'}
+                aria-pressed={expectedN === n}
+                className={filterTabVariants({ size: 'xs' })}
               >
                 {n}
-              </button>
+              </Button>
             ))}
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
               Target FPR (p):
             </span>
             {FPR_OPTIONS.map((opt) => (
-              <button
+              <Button
                 key={opt.value}
                 type="button"
                 onClick={() => rebuildConfig(expectedN, opt.value)}
-                className={buttonVariants({
-                  variant: targetFpr === opt.value ? 'accent' : 'tertiary',
-                  size: 'sm',
-                  className: 'px-2.5 py-0.5 text-[11px]',
-                })}
+                data-active={targetFpr === opt.value ? 'true' : 'false'}
+                aria-pressed={targetFpr === opt.value}
+                className={filterTabVariants({ size: 'xs' })}
               >
                 {opt.label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
-        <span className={badgeVariants({ variant: 'outline', className: 'py-0.5 px-2.5 text-[11px]' })}>
+        <span className={badgeVariants({ variant: 'outline', size: 'sm' })}>
           m = {filter.bitArraySize} bits · k = {filter.kHashFunctions} hashes
         </span>
       </div>
@@ -264,79 +260,79 @@ export default function BloomFilterDemo({ onStatus }: LldDemoComponentProps) {
         {/* Controls Column */}
         <div className="lg:col-span-5 space-y-4">
           <form onSubmit={handleSubmit} className="space-y-3">
-            <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400">
+            <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
               Key Input (StringFunnelStrategy → UTF-8)
             </label>
-            <input
+            <Input
               type="text"
+              inputSize="sm"
               value={inputKey}
               onChange={(e) => setInputKey(e.target.value)}
               placeholder="e.g. user_101 or kafka"
-              className="w-full h-10 px-3 font-mono text-sm rounded-none border-2 border-stone-900 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4]"
             />
 
             <div className="grid grid-cols-2 gap-2">
-              <button
+              <Button
                 type="button"
                 disabled={!inputKey.trim()}
                 onClick={() => addSingleKey(inputKey)}
-                className={buttonVariants({ variant: 'primary', size: 'sm', className: 'w-full' })}
+                variant="primary"
+                size="sm"
+                className="w-full"
               >
                 <Plus size={14} /> Add Key
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 disabled={!inputKey.trim()}
                 onClick={() => querySingleKey(inputKey)}
-                className={buttonVariants({ variant: 'secondary', size: 'sm', className: 'w-full' })}
+                variant="secondary"
+                size="sm"
+                className="w-full"
               >
                 <Search size={14} /> Query Set
-              </button>
+              </Button>
             </div>
           </form>
 
           {/* Quick Actions */}
           <div className="grid grid-cols-2 gap-2 pt-1">
-            <button
+            <Button
               type="button"
               onClick={handleAddSamples}
-              className={buttonVariants({
-                variant: 'tertiary',
-                size: 'sm',
-                className: 'w-full px-2.5 text-[11px]',
-              })}
+              variant="tertiary"
+              size="xs"
+              className="w-full"
             >
               <Sparkles size={13} /> +5 Samples
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={handleProbeUnknown}
-              className={buttonVariants({
-                variant: 'tertiary',
-                size: 'sm',
-                className: 'w-full px-2.5 text-[11px]',
-              })}
+              variant="tertiary"
+              size="xs"
+              className="w-full"
             >
               <FlaskConical size={13} /> Probe Unknown
-            </button>
+            </Button>
           </div>
 
           {/* Metrics Card */}
-          <div className="border-2 border-stone-900 dark:border-stone-700 bg-white dark:bg-stone-900 p-3.5 space-y-2 font-mono text-xs">
+          <Panel variant="muted" className="p-3.5 space-y-2 font-mono text-xs bg-[var(--bg-surface)]">
             <div className="flex justify-between">
-              <span className="text-stone-500 dark:text-stone-400">Keys Inserted</span>
-              <span className="font-bold text-stone-900 dark:text-stone-100">
+              <span className="text-[var(--ink-muted)]">Keys Inserted</span>
+              <span className="font-bold text-[var(--ink-primary)]">
                 {filter.keysAdded} / {expectedN}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-stone-500 dark:text-stone-400">Bit Saturation</span>
-              <span className="font-bold text-stone-900 dark:text-stone-100">
+              <span className="text-[var(--ink-muted)]">Bit Saturation</span>
+              <span className="font-bold text-[var(--ink-primary)]">
                 {setBitCount} / {filter.bitArraySize} ({fillPercent}%)
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-stone-500 dark:text-stone-400">Live Theoretical FPR</span>
+              <span className="text-[var(--ink-muted)]">Live Theoretical FPR</span>
               <span
                 className={`font-black ${
                   Number(estFprPercent) > targetFpr * 100
@@ -347,27 +343,29 @@ export default function BloomFilterDemo({ onStatus }: LldDemoComponentProps) {
                 {estFprPercent}%
               </span>
             </div>
-          </div>
+          </Panel>
 
           {/* Inserted Keys Chips */}
           {insertedKeys.length > 0 && (
             <div className="space-y-1.5">
-              <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+              <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
                 Inserted Keys (click to query)
               </span>
               <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
                 {insertedKeys.map((key) => (
-                  <button
+                  <Button
                     key={key}
                     type="button"
+                    variant="ghost"
+                    size="xs"
                     onClick={() => {
                       setInputKey(key);
                       querySingleKey(key);
                     }}
-                    className="px-2 py-0.5 font-mono text-[11px] bg-stone-100 dark:bg-stone-800 hover:bg-[#4ECDC4] hover:text-stone-950 border border-stone-900 dark:border-stone-600 text-stone-800 dark:text-stone-200 cursor-pointer transition-colors rounded-none"
+                    className={tagVariants({ variant: 'default', className: 'hover:bg-[var(--brand-secondary)] hover:text-stone-950 font-normal normal-case tracking-normal' })}
                   >
                     {key}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -376,12 +374,12 @@ export default function BloomFilterDemo({ onStatus }: LldDemoComponentProps) {
 
         {/* BitSet Grid Column */}
         <div className="lg:col-span-7 space-y-3">
-          <div className="border-2 border-stone-900 dark:border-stone-700 bg-white dark:bg-stone-900 p-4 shadow-[4px_4px_0px_0px_rgba(28,25,23,1)] dark:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <Panel variant="default" className="p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span className="font-mono text-xs font-black uppercase tracking-wider text-stone-900 dark:text-stone-100">
+              <span className="font-mono text-xs font-black uppercase tracking-wider text-[var(--ink-primary)]">
                 BitSet Array [0 .. {filter.bitArraySize - 1}]
               </span>
-              <span className="font-mono text-[10px] text-stone-500 dark:text-stone-400">
+              <span className="font-mono text-[10px] text-[var(--ink-muted)]">
                 Murmur3 128-bit · Double Hashing
               </span>
             </div>
@@ -397,16 +395,16 @@ export default function BloomFilterDemo({ onStatus }: LldDemoComponentProps) {
 
                 if (isMissedZero) {
                   cellClass +=
-                    'bg-[#FF6B6B] border-stone-900 text-stone-950 scale-105 shadow-[2px_2px_0px_0px_rgba(28,25,23,1)] z-10';
+                    'bg-[var(--brand-primary)] border-stone-900 text-stone-950 scale-105 shadow-[2px_2px_0px_0px_var(--shadow-color)] z-10';
                 } else if (isActive && highlightMode === 'add') {
                   cellClass +=
-                    'bg-[#4ECDC4] border-stone-900 text-stone-950 scale-105 shadow-[2px_2px_0px_0px_rgba(28,25,23,1)] z-10';
+                    'bg-[var(--brand-secondary)] border-stone-900 text-stone-950 scale-105 shadow-[2px_2px_0px_0px_var(--shadow-color)] z-10';
                 } else if (isActive && highlightMode === 'true-positive') {
                   cellClass +=
-                    'bg-emerald-400 border-stone-900 text-stone-950 scale-105 shadow-[2px_2px_0px_0px_rgba(28,25,23,1)] z-10';
+                    'bg-emerald-400 border-stone-900 text-stone-950 scale-105 shadow-[2px_2px_0px_0px_var(--shadow-color)] z-10';
                 } else if (isActive && highlightMode === 'false-positive') {
                   cellClass +=
-                    'bg-amber-400 border-stone-900 text-stone-950 scale-105 shadow-[2px_2px_0px_0px_rgba(28,25,23,1)] z-10';
+                    'bg-amber-400 border-stone-900 text-stone-950 scale-105 shadow-[2px_2px_0px_0px_var(--shadow-color)] z-10';
                 } else if (isActive && highlightMode === 'miss') {
                   cellClass +=
                     'bg-emerald-200 dark:bg-emerald-900 border-stone-900 dark:border-emerald-400 text-stone-950 dark:text-emerald-100';
@@ -415,7 +413,7 @@ export default function BloomFilterDemo({ onStatus }: LldDemoComponentProps) {
                     'bg-stone-900 dark:bg-stone-200 border-stone-900 dark:border-stone-200 text-white dark:text-stone-950';
                 } else {
                   cellClass +=
-                    'bg-stone-50 dark:bg-stone-950 border-stone-300 dark:border-stone-800 text-stone-400 dark:text-stone-600';
+                    'bg-[var(--bg-surface-muted)] border-[var(--border-muted)] text-[var(--ink-subtle)]';
                 }
 
                 return (
@@ -431,9 +429,9 @@ export default function BloomFilterDemo({ onStatus }: LldDemoComponentProps) {
             </div>
 
             {/* Legend */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 pt-3 border-t border-dashed border-stone-300 dark:border-stone-700 font-mono text-[10px] text-stone-600 dark:text-stone-400">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 pt-3 border-t border-dashed border-[var(--border-muted)] font-mono text-[10px] text-[var(--ink-muted)]">
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 border border-stone-300 bg-stone-50 dark:bg-stone-950 inline-block" />
+                <span className="w-2.5 h-2.5 border border-[var(--border-muted)] bg-[var(--bg-surface-muted)] inline-block" />
                 0 (Unset)
               </span>
               <span className="inline-flex items-center gap-1">
@@ -441,7 +439,7 @@ export default function BloomFilterDemo({ onStatus }: LldDemoComponentProps) {
                 1 (Set)
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 border border-stone-900 bg-[#4ECDC4] inline-block" />
+                <span className="w-2.5 h-2.5 border border-stone-900 bg-[var(--brand-secondary)] inline-block" />
                 Added
               </span>
               <span className="inline-flex items-center gap-1">
@@ -453,16 +451,16 @@ export default function BloomFilterDemo({ onStatus }: LldDemoComponentProps) {
                 False Positive
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 border border-stone-900 bg-[#FF6B6B] inline-block" />
+                <span className="w-2.5 h-2.5 border border-stone-900 bg-[var(--brand-primary)] inline-block" />
                 Zero Miss
               </span>
             </div>
-          </div>
+          </Panel>
 
           {/* Compact Double-Hashing Trace */}
           {hashSignature && (
-            <div className="border-2 border-stone-900 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 px-3 py-2 font-mono text-[11px] text-stone-700 dark:text-stone-300 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="inline-flex items-center gap-1 font-bold text-stone-900 dark:text-stone-100">
+            <Panel variant="muted" className="px-3 py-2 font-mono text-[11px] text-[var(--ink-secondary)] flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="inline-flex items-center gap-1 font-bold text-[var(--ink-primary)]">
                 <Hash size={12} /> "{hashSignature.key}"
               </span>
               <span>h₁=0x{hashSignature.h1}</span>
@@ -470,7 +468,7 @@ export default function BloomFilterDemo({ onStatus }: LldDemoComponentProps) {
               <span>
                 → (h₁ + i·h₂) mod {filter.bitArraySize} = [{hashSignature.indices.join(', ')}]
               </span>
-            </div>
+            </Panel>
           )}
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { buttonVariants, badgeVariants } from '@repo/ui';
+import { Button, buttonVariants, badgeVariants, filterTabVariants, Panel, tagVariants } from '@repo/ui';
 import { Clock, CreditCard, Film, Lock, Smartphone, Ticket, Users, XCircle } from 'lucide-react';
 import type { LldDemoComponentProps } from '../../components/LldDemoShell';
 import {
@@ -226,41 +226,37 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
           {shows.map((show) => {
             const active = show.id === selectedShowId;
             return (
-              <button
+              <Button
                 key={show.id}
                 type="button"
                 onClick={() => handleShowChange(show.id)}
-                className={buttonVariants({
-                  variant: active ? 'dark' : 'tertiary',
-                  size: 'sm',
-                  className: 'px-3 py-1 text-[11px]',
-                })}
+                data-active={active ? 'true' : 'false'}
+                aria-pressed={active}
+                className={filterTabVariants({ size: 'xs', className: 'px-3' })}
               >
                 {show.movieTitle} · {show.showTime}
-              </button>
+              </Button>
             );
           })}
         </div>
 
         <div className="flex items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mr-1">
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)] mr-1">
             <Users size={13} /> Acting As:
           </span>
           {DEMO_USERS.map((user) => {
             const active = user.id === activeUserId;
             return (
-              <button
+              <Button
                 key={user.id}
                 type="button"
                 onClick={() => handleUserSwitch(user.id)}
-                className={buttonVariants({
-                  variant: active ? 'accent' : 'tertiary',
-                  size: 'sm',
-                  className: 'px-2.5 py-1 text-[11px]',
-                })}
+                data-active={active ? 'true' : 'false'}
+                aria-pressed={active}
+                className={filterTabVariants({ size: 'xs' })}
               >
                 {user.name}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -327,7 +323,7 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
                           disabled={isBooked}
                           onClick={() => toggleSeat(seat)}
                           title={`${seat.label} (${seat.tier} · ₹${seat.price}) — ${seat.status}`}
-                          className={seatClasses}
+                          className={buttonVariants({ variant: 'ghost', className: `${seatClasses} h-9 px-0 border-2` })}
                         >
                           {isHeldByOther ? (
                             <span className="inline-flex items-center gap-0.5 text-[10px]">
@@ -372,53 +368,55 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
         </div>
 
         {/* Right Side: Checkout / Hold / Ticket Card */}
-        <div className="lg:col-span-5 border-2 border-stone-900 dark:border-stone-700 bg-white dark:bg-stone-900 p-4 sm:p-5 shadow-[4px_4px_0px_0px_rgba(28,25,23,1)] dark:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+        <Panel variant="default" className="lg:col-span-5 p-4 sm:p-5">
           {/* State 1: Active Pending Hold */}
           {activeBooking && activeBooking.status === 'PENDING' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <span className={badgeVariants({ variant: 'accent', className: 'py-0.5 px-2 text-[10px]' })}>
+                <span className={badgeVariants({ variant: 'accent', size: 'xs' })}>
                   Hold Active
                 </span>
-                <span className="font-mono text-xs font-bold text-stone-600 dark:text-stone-300">
+                <span className="font-mono text-xs font-bold text-[var(--ink-secondary)]">
                   {activeBooking.reference}
                 </span>
               </div>
 
-              <div className="border-2 border-stone-900 dark:border-stone-700 bg-amber-50 dark:bg-amber-950/40 p-3 space-y-2">
-                <div className="flex items-center justify-between font-mono text-xs font-bold text-stone-900 dark:text-amber-200">
+              <Panel variant="callout" className="p-3 space-y-2 shadow-none">
+                <div className="flex items-center justify-between font-mono text-xs font-bold text-[var(--ink-primary)] dark:text-amber-200">
                   <span className="inline-flex items-center gap-1.5">
                     <Clock size={14} /> Hold TTL Countdown
                   </span>
                   <span>00:{String(remainingHoldSec).padStart(2, '0')}</span>
                 </div>
-                <div className="w-full h-2 bg-stone-200 dark:bg-stone-800 border border-stone-900 dark:border-stone-700 overflow-hidden">
+                <div className="w-full h-2 bg-stone-200 dark:bg-stone-800 border border-[var(--border-color)] overflow-hidden">
                   <div
                     className="h-full bg-amber-400 transition-all duration-200"
                     style={{ width: `${Math.min(100, (remainingHoldSec / 30) * 100)}%` }}
                   />
                 </div>
                 <div className="flex justify-end">
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="xs"
                     onClick={handleFastForwardExpiry}
-                    className="font-mono text-[10px] font-bold underline text-stone-700 dark:text-amber-300 hover:text-stone-950 cursor-pointer"
+                    className="h-auto p-0 font-mono text-[10px] underline normal-case tracking-normal"
                   >
                     Fast-forward +30s expiry →
-                  </button>
+                  </Button>
                 </div>
-              </div>
+              </Panel>
 
               <div className="space-y-1.5 font-mono text-xs">
-                <div className="flex justify-between text-stone-600 dark:text-stone-400">
+                <div className="flex justify-between text-[var(--ink-muted)]">
                   <span>Seats</span>
-                  <span className="font-bold text-stone-900 dark:text-stone-100">
+                  <span className="font-bold text-[var(--ink-primary)]">
                     {activeBooking.seatLabels.join(', ')}
                   </span>
                 </div>
-                <div className="flex justify-between text-stone-600 dark:text-stone-400">
+                <div className="flex justify-between text-[var(--ink-muted)]">
                   <span>Total Due</span>
-                  <span className="font-black text-base text-stone-900 dark:text-stone-100">
+                  <span className="font-black text-base text-[var(--ink-primary)]">
                     ₹{activeBooking.totalAmount}
                   </span>
                 </div>
@@ -426,50 +424,50 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
 
               {/* Payment Method */}
               <div className="space-y-1.5">
-                <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
                   Payment Method
                 </span>
                 <div className="grid grid-cols-2 gap-2">
-                  <button
+                  <Button
                     type="button"
                     onClick={() => setPaymentMethod('UPI')}
-                    className={buttonVariants({
-                      variant: paymentMethod === 'UPI' ? 'secondary' : 'tertiary',
-                      size: 'sm',
-                      className: 'px-2 py-1.5 text-[11px]',
-                    })}
+                    data-active={paymentMethod === 'UPI' ? 'true' : 'false'}
+                    aria-pressed={paymentMethod === 'UPI'}
+                    className={filterTabVariants({ size: 'xs', className: 'px-2 py-1.5' })}
                   >
                     <Smartphone size={13} /> UPI
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
                     onClick={() => setPaymentMethod('CARD')}
-                    className={buttonVariants({
-                      variant: paymentMethod === 'CARD' ? 'secondary' : 'tertiary',
-                      size: 'sm',
-                      className: 'px-2 py-1.5 text-[11px]',
-                    })}
+                    data-active={paymentMethod === 'CARD' ? 'true' : 'false'}
+                    aria-pressed={paymentMethod === 'CARD'}
+                    className={filterTabVariants({ size: 'xs', className: 'px-2 py-1.5' })}
                   >
                     <CreditCard size={13} /> Card
-                  </button>
+                  </Button>
                 </div>
               </div>
 
               <div className="flex gap-2 pt-1">
-                <button
+                <Button
                   type="button"
                   onClick={handleConfirmBooking}
-                  className={buttonVariants({ variant: 'primary', size: 'sm', className: 'flex-1' })}
+                  variant="primary"
+                  size="sm"
+                  className="flex-1"
                 >
                   Pay & Confirm ₹{activeBooking.totalAmount}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   onClick={handleCancelBooking}
-                  className={buttonVariants({ variant: 'tertiary', size: 'sm', className: 'px-3' })}
+                  variant="tertiary"
+                  size="sm"
+                  className="px-3"
                 >
                   Release
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -478,7 +476,7 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
           {activeBooking && activeBooking.status === 'CONFIRMED' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <span className={badgeVariants({ variant: 'success', className: 'py-0.5 px-2 text-[10px]' })}>
+                <span className={badgeVariants({ variant: 'success', size: 'xs' })}>
                   Confirmed Ticket
                 </span>
                 <span className="font-mono text-xs font-bold text-stone-700 dark:text-stone-300">
@@ -509,23 +507,27 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
               </div>
 
               <div className="flex gap-2">
-                <button
+                <Button
                   type="button"
                   onClick={() => {
                     setBookingByUser((prev) => ({ ...prev, [bookingKey]: null }));
                     onStatus?.(null);
                   }}
-                  className={buttonVariants({ variant: 'secondary', size: 'sm', className: 'flex-1' })}
+                  variant="secondary"
+                  size="sm"
+                  className="flex-1"
                 >
                   Book Another
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   onClick={handleCancelBooking}
-                  className={buttonVariants({ variant: 'tertiary', size: 'sm', className: 'px-3' })}
+                  variant="tertiary"
+                  size="sm"
+                  className="px-3"
                 >
                   Cancel & Refund
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -534,47 +536,49 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
           {activeBooking && activeBooking.status === 'EXPIRED' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <span className={badgeVariants({ variant: 'destructive', className: 'py-0.5 px-2 text-[10px]' })}>
+                <span className={badgeVariants({ variant: 'destructive', size: 'xs' })}>
                   Hold Expired
                 </span>
-                <span className="font-mono text-xs text-stone-500">{activeBooking.reference}</span>
+                <span className="font-mono text-xs text-[var(--ink-muted)]">{activeBooking.reference}</span>
               </div>
-              <div className="border-2 border-stone-900 dark:border-stone-700 bg-rose-50 dark:bg-rose-950/40 p-3 font-mono text-xs text-rose-900 dark:text-rose-200 flex items-start gap-2">
+              <Panel variant="status-error" className="p-3 font-mono text-xs flex items-start gap-2 shadow-none">
                 <XCircle size={15} className="shrink-0 mt-0.5" />
                 <span>
                   The 30s hold expired before checkout. Seats {activeBooking.seatLabels.join(', ')} are
                   available again.
                 </span>
-              </div>
-              <button
+              </Panel>
+              <Button
                 type="button"
                 onClick={() => {
                   setBookingByUser((prev) => ({ ...prev, [bookingKey]: null }));
                   onStatus?.(null);
                 }}
-                className={buttonVariants({ variant: 'primary', size: 'sm', className: 'w-full' })}
+                variant="primary"
+                size="sm"
+                className="w-full"
               >
                 Select Seats Again
-              </button>
+              </Button>
             </div>
           )}
 
           {/* State 4: Selecting Seats */}
           {!activeBooking && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between border-b-2 border-stone-200 dark:border-stone-800 pb-2.5">
-                <span className="font-mono text-xs font-black uppercase tracking-wider text-stone-900 dark:text-stone-100">
+              <div className="flex items-center justify-between border-b-2 border-[var(--border-subtle)] pb-2.5">
+                <span className="font-mono text-xs font-black uppercase tracking-wider text-[var(--ink-primary)]">
                   Booking Summary
                 </span>
-                <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400">
+                <span className="font-mono text-[11px] text-[var(--ink-muted)]">
                   {selectedSeatViews.length}/{MAX_SEATS_PER_BOOKING} max · {currentShow.showTime}
                 </span>
               </div>
 
               {selectedSeatViews.length === 0 ? (
-                <p className="font-mono text-xs text-stone-500 dark:text-stone-400 py-4 leading-relaxed">
+                <p className="font-mono text-xs text-[var(--ink-muted)] py-4 leading-relaxed">
                   Click any available seats on the grid to reserve a 30-second hold, or switch to{' '}
-                  <strong className="text-stone-800 dark:text-stone-200">Rival (User B)</strong> to test
+                  <strong className="text-[var(--ink-primary)]">Rival (User B)</strong> to test
                   concurrent seat conflicts.
                 </p>
               ) : (
@@ -583,34 +587,36 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
                     {selectedSeatViews.map((seat) => (
                       <span
                         key={seat.id}
-                        className="px-2 py-0.5 font-mono text-[11px] font-bold bg-stone-100 dark:bg-stone-800 border border-stone-900 dark:border-stone-600 text-stone-900 dark:text-stone-100"
+                        className={tagVariants({ variant: 'default', className: 'text-[var(--ink-primary)]' })}
                       >
                         {seat.label} · ₹{seat.price}
                       </span>
                     ))}
                   </div>
-                  <div className="flex items-center justify-between pt-2 border-t border-dashed border-stone-300 dark:border-stone-700 font-mono text-xs">
-                    <span className="text-stone-600 dark:text-stone-400">
+                  <div className="flex items-center justify-between pt-2 border-t border-dashed border-[var(--border-muted)] font-mono text-xs">
+                    <span className="text-[var(--ink-muted)]">
                       {selectedSeatViews.length} {selectedSeatViews.length === 1 ? 'Seat' : 'Seats'}
                     </span>
-                    <span className="font-black text-base text-stone-900 dark:text-stone-100">
+                    <span className="font-black text-base text-[var(--ink-primary)]">
                       ₹{selectedTotal}
                     </span>
                   </div>
                 </div>
               )}
 
-              <button
+              <Button
                 type="button"
                 disabled={selectedSeatIds.length === 0}
                 onClick={handleHoldSeats}
-                className={buttonVariants({ variant: 'primary', size: 'sm', className: 'w-full' })}
+                variant="primary"
+                size="sm"
+                className="w-full"
               >
                 Hold Seats (30s TTL)
-              </button>
+              </Button>
             </div>
           )}
-        </div>
+        </Panel>
       </div>
     </div>
   );

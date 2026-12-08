@@ -7,7 +7,7 @@ import { autoDiscoverAndSync } from "../scripts/auto-discover-content.mjs";
 
 // Import tokens and variants from pure TypeScript source files
 import { colors, darkColors, darkShadows, themeTokens, typography, shadows, borders } from "../packages/ui/src/tokens.ts";
-import { buttonVariants, cardVariants, badgeVariants } from "../packages/ui/src/variants.ts";
+import { buttonVariants, cardVariants, badgeVariants, inputVariants, panelVariants, filterTabVariants } from "../packages/ui/src/variants.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -188,10 +188,39 @@ test("Codebase Linter: Prohibition of Serif Fonts (Playfair Display / font-serif
   );
 });
 
+test("Tokens: CSS tokens.css mirrors canonical tokens.ts values", () => {
+  const tokensCssPath = path.join(uiSrcDir, "tokens.css");
+  assert.ok(fs.existsSync(tokensCssPath), "packages/ui/src/tokens.css must exist");
+  const css = fs.readFileSync(tokensCssPath, "utf8");
+
+  assert.match(css, /:root\s*\{/, "tokens.css must define :root variables");
+  assert.match(css, /html\.dark[\s\S]*\{/, "tokens.css must define html.dark overrides");
+  assert.match(css, new RegExp(`--bg-canvas:\\s*${colors.background}`, "i"), "tokens.css must mirror light canvas background");
+  assert.match(css, new RegExp(`--brand-primary:\\s*${colors.primary.bg}`, "i"), "tokens.css must mirror primary color");
+  assert.match(css, new RegExp(`--brand-secondary:\\s*${colors.secondary.bg}`, "i"), "tokens.css must mirror secondary color");
+  assert.match(css, new RegExp(`--bg-canvas:\\s*${darkColors.background}`, "i"), "tokens.css must mirror dark canvas background");
+});
+
+test("Variants: Centralized input, panel, and filterTab variants support dark mode and rounded-none", () => {
+  const inp = inputVariants({ variant: "default" });
+  assert.match(inp, /rounded-none/, "inputVariants must enforce rounded-none");
+  assert.match(inp, /dark:/, "inputVariants must include dark mode adaptations");
+
+  const pnl = panelVariants({ variant: "default" });
+  assert.match(pnl, /rounded-none/, "panelVariants must enforce rounded-none");
+  assert.match(pnl, /dark:/, "panelVariants must include dark mode adaptations");
+
+  const tab = filterTabVariants({ size: "sm" });
+  assert.match(tab, /data-\[active=true\]/, "filterTabVariants must style active state declaratively via data-active");
+});
+
 test("Codebase Linter: Prohibition of arbitrary rounded corners on cards and buttons", () => {
   const files = [
     ...getFilesRecursively(path.join(webSrcDir, "pages")),
     ...getFilesRecursively(path.join(webSrcDir, "components")),
+    ...getFilesRecursively(path.join(webSrcDir, "layouts")),
+    ...getFilesRecursively(path.join(webSrcDir, "labs")),
+    ...getFilesRecursively(path.join(webSrcDir, "lld-demos")),
     ...getFilesRecursively(path.join(uiSrcDir, "components")),
   ];
 
@@ -204,6 +233,12 @@ test("Codebase Linter: Prohibition of arbitrary rounded corners on cards and but
     if (forbiddenRoundedRegex.test(content)) {
       violations.push(path.relative(rootDir, file));
     }
+  }
+
+  const globalCssPath = path.join(webSrcDir, "styles/global.css");
+  const globalCss = fs.readFileSync(globalCssPath, "utf8");
+  if (/border-radius:\s*(?!0(?:px)?\b|var\()[1-9]/i.test(globalCss)) {
+    violations.push("apps/web/src/styles/global.css (non-zero border-radius)");
   }
 
   assert.equal(
@@ -236,10 +271,13 @@ test("Codebase Linter: Standard pages consume buttonVariants instead of ad-hoc c
 });
 
 test("Anti-Drift Linter: Prohibition of ad-hoc button styling and kinetic elevation drift", () => {
-  // Check all page and component files
+  // Check all page, layout, component, lab, and demo files without exemptions
   const filesToCheck = [
     ...getFilesRecursively(path.join(webSrcDir, "pages")),
+    ...getFilesRecursively(path.join(webSrcDir, "layouts")),
     ...getFilesRecursively(path.join(webSrcDir, "components")),
+    ...getFilesRecursively(path.join(webSrcDir, "labs")),
+    ...getFilesRecursively(path.join(webSrcDir, "lld-demos")),
   ].filter((f) => f.endsWith(".astro") || f.endsWith(".tsx") || f.endsWith(".jsx"));
 
   const violations = [];
@@ -254,14 +292,10 @@ test("Anti-Drift Linter: Prohibition of ad-hoc button styling and kinetic elevat
     while ((match = buttonTagRegex.exec(content)) !== null) {
       const tagAttributes = match[1];
 
-      // Exclude functional non-styled controls (e.g. id="theme-toggle")
-      if (tagAttributes.includes('id="theme-toggle"')) continue;
-      // Exclude interactive canvas visualizer sub-buttons with inline handlers
-      if (file.includes("Visualizer.tsx")) continue;
-
-      // Check if buttonVariants is used in class, className, or assigned variable
+      // Check if buttonVariants / filterTabVariants is used in class, className, or assigned variable
       const usesButtonVariants =
         tagAttributes.includes("buttonVariants") ||
+        tagAttributes.includes("filterTabVariants") ||
         tagAttributes.includes("activeBtnClass") ||
         tagAttributes.includes("inactiveBtnClass") ||
         tagAttributes.includes("btnVariants");
@@ -479,6 +513,11 @@ test("Codebase Linter: Markdown prose hyperlink styling adheres to Paper Brutali
   const globalCss = path.join(webSrcDir, "styles/global.css");
   const content = fs.readFileSync(globalCss, "utf8");
 
+  assert.match(
+    content,
+    /@import\s+["'][^"']*tokens\.css["']/,
+    "global.css must import centralized packages/ui/src/tokens.css"
+  );
   assert.match(
     content,
     /\.markdown-body\s+a\s*\{[^}]*color:\s*#2563eb/s,

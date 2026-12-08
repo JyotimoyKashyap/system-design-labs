@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { BloomFilter } from './core/BloomFilter';
 import { BitGrid } from './components/BitGrid';
 import { Plus, Search, RotateCcw } from 'lucide-react';
-import { Button, Input } from '@repo/ui';
+import { Badge, Button, Input, Panel } from '@repo/ui';
 
 export default function BloomFilterVisualizer() {
   const [resetKey, setResetKey] = useState(0);
@@ -47,28 +47,28 @@ export default function BloomFilterVisualizer() {
   };
 
   return (
-    <div className="w-full h-full bg-[#fdfcfb] text-stone-800 font-sans selection:bg-orange-100 selection:text-orange-900 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
+    <div className="w-full h-full bg-[var(--bg-canvas)] text-[var(--ink-primary)] font-sans selection:bg-orange-100 selection:text-orange-900 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
       
       {/* Left Column: Controls (38%) */}
-      <div className="w-full lg:w-[38%] h-full flex flex-col p-6 sm:p-10 border-b-2 lg:border-b-0 lg:border-r-2 border-stone-900 bg-[#fdfcfb] overflow-y-auto shrink-0 justify-between">
+      <div className="w-full lg:w-[38%] h-full flex flex-col p-6 sm:p-10 border-b-2 lg:border-b-0 lg:border-r-2 border-[var(--border-color)] bg-[var(--bg-canvas)] overflow-y-auto shrink-0 justify-between">
         <div>
-          <span className="inline-block px-2.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white border border-stone-900 shadow-[2px_2px_0px_0px_rgba(28,25,23,1)] mb-4">
+          <Badge variant="emerald" size="xs" className="mb-4">
             Probabilistic Data Structures
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-silkscreen not-italic text-stone-900 mb-4 tracking-tight leading-tight">
+          </Badge>
+          <h2 className="text-2xl sm:text-3xl font-silkscreen not-italic text-[var(--ink-primary)] mb-4 tracking-tight leading-tight">
             Bloom Filter
           </h2>
-          <p className="text-stone-600 text-sm sm:text-base leading-relaxed font-medium mb-8">
+          <p className="text-[var(--ink-muted)] text-sm sm:text-base leading-relaxed font-medium mb-8">
             A space-efficient probabilistic data structure. It guarantees that false negatives are impossible: an element is either <strong>definitely not</strong> in the set, or <strong>probably</strong> in the set.
           </p>
 
           <form onSubmit={handleAdd} className="w-full flex flex-col gap-4 mb-6">
             <Input 
-              type="text" 
+              type="text"
+              inputSize="sm"
               value={inputValue}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInputValue(e.target.value)}
               placeholder="Enter a key (e.g. user_101)"
-              className="text-base font-mono border-2 border-stone-900 shadow-[3px_3px_0px_0px_rgba(28,25,23,1)]"
             />
             
             <div className="flex gap-3">
@@ -87,17 +87,16 @@ export default function BloomFilterVisualizer() {
 
           {/* Status Log */}
           {log && (
-            <div className={`mt-6 w-full p-4 border-2 border-stone-900 border-l-4 shadow-[3px_3px_0px_0px_rgba(28,25,23,1)] ${
-              log.type === 'success' ? 'bg-emerald-50 border-l-emerald-600 text-emerald-950' :
-              log.type === 'error' ? 'bg-rose-50 border-l-rose-600 text-rose-950' :
-              'bg-blue-50 border-l-blue-600 text-blue-950'
-            }`}>
+            <Panel
+              variant={log.type === 'success' ? 'status-success' : log.type === 'error' ? 'status-error' : 'status-info'}
+              className="mt-6 w-full p-4"
+            >
               <p className="font-mono text-xs font-bold">{log.message}</p>
-            </div>
+            </Panel>
           )}
         </div>
         
-        <div className="mt-8 pt-4 border-t-2 border-dashed border-stone-300 text-xs font-mono text-stone-500 space-y-1">
+        <div className="mt-8 pt-4 border-t-2 border-dashed border-[var(--border-muted)] text-xs font-mono text-[var(--ink-muted)] space-y-1">
           <p>• Bit Array Capacity: <strong>{filter.size} bits</strong></p>
           <p>• Independent Hashes (k): <strong>3 (FNV, DJB2, SDBM)</strong></p>
           <p>• Total Elements Inserted: <strong>{filter.itemsAdded}</strong></p>
@@ -105,7 +104,7 @@ export default function BloomFilterVisualizer() {
       </div>
 
       {/* Right Column: Bit Array Grid (62%) */}
-      <div className="flex-1 w-full h-full relative flex justify-center items-center bg-[#fdfcfb] p-6 sm:p-12 overflow-y-auto min-h-[480px]">
+      <div className="flex-1 w-full h-full relative flex justify-center items-center bg-[var(--bg-canvas)] p-6 sm:p-12 overflow-y-auto min-h-[480px]">
         <BitGrid bits={bits} activeIndices={activeIndices} checkSuccess={checkSuccess} />
       </div>
       

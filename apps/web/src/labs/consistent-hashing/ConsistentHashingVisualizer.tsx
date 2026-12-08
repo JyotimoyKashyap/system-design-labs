@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { ConsistentHashing, type StorageNode } from './core/ConsistentHashing';
 import { HashRing, type ActiveMessage } from './components/HashRing';
 import { Plus, Play, Square, Trash2 } from 'lucide-react';
-import { Button } from '@repo/ui';
+import { Badge, Button, Panel } from '@repo/ui';
 
 export default function ConsistentHashingVisualizer() {
   const RING_SIZE = 16;
@@ -95,22 +95,22 @@ export default function ConsistentHashingVisualizer() {
   }, []);
 
   return (
-    <div className="w-full h-full bg-[#fdfcfb] text-stone-800 font-sans selection:bg-orange-100 selection:text-orange-900 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
+    <div className="w-full h-full bg-[var(--bg-canvas)] text-[var(--ink-primary)] font-sans selection:bg-orange-100 selection:text-orange-900 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
       
       {/* Left Column (38%) */}
-      <div className="w-full lg:w-[38%] h-full flex flex-col p-6 sm:p-10 border-b-2 lg:border-b-0 lg:border-r-2 border-stone-900 bg-[#fdfcfb] overflow-y-auto shrink-0">
-        <span className="inline-block px-2.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider bg-blue-600 text-white border border-stone-900 shadow-[2px_2px_0px_0px_rgba(28,25,23,1)] mb-4 w-fit">
+      <div className="w-full lg:w-[38%] h-full flex flex-col p-6 sm:p-10 border-b-2 lg:border-b-0 lg:border-r-2 border-[var(--border-color)] bg-[var(--bg-canvas)] overflow-y-auto shrink-0">
+        <Badge variant="blue" size="xs" className="mb-4 w-fit">
           Hash Ring Topologies
-        </span>
-        <h2 className="text-2xl sm:text-3xl font-silkscreen not-italic text-stone-900 mb-4 tracking-tight leading-tight">
+        </Badge>
+        <h2 className="text-2xl sm:text-3xl font-silkscreen not-italic text-[var(--ink-primary)] mb-4 tracking-tight leading-tight">
           Consistent Hashing
         </h2>
-        <p className="text-stone-600 text-sm sm:text-base leading-relaxed font-medium mb-8">
+        <p className="text-[var(--ink-muted)] text-sm sm:text-base leading-relaxed font-medium mb-8">
           A distributed hashing scheme that operates independently of the number of servers or objects. Essential for horizontal scale, caching layers, and minimal data migration.
         </p>
 
         {/* Controls */}
-        <div className="flex flex-col gap-4 mb-8 pb-6 border-b-2 border-dashed border-stone-300">
+        <div className="flex flex-col gap-4 mb-8 pb-6 border-b-2 border-dashed border-[var(--border-muted)]">
           <div className="flex flex-wrap gap-3">
             <Button 
               type="button" 
@@ -123,9 +123,9 @@ export default function ConsistentHashingVisualizer() {
             <Button 
               type="button" 
               onClick={toggleSimulation} 
-              variant="primary"
+              variant={simulating ? 'danger' : 'primary'}
               disabled={nodes.length === 0}
-              className={`flex-1 ${simulating ? '!bg-rose-500 hover:!bg-rose-600' : ''}`}
+              className="flex-1"
             >
               {simulating ? <><Square size={16} /> Stop Sim</> : <><Play size={16} /> Start Sim</>}
             </Button>
@@ -133,38 +133,45 @@ export default function ConsistentHashingVisualizer() {
 
           <div className="flex flex-wrap gap-2 mt-2">
             {nodes.map(node => (
-              <div key={node.ip} className="flex items-center gap-2 px-2.5 py-1 bg-white border-2 border-stone-900 shadow-[2px_2px_0px_0px_rgba(28,25,23,1)] rounded-none">
-                <span className="font-mono text-xs font-bold">{node.name}</span>
-                <button onClick={() => handleRemoveNode(node)} className="text-rose-600 hover:text-rose-800 cursor-pointer ml-1">
+              <Panel key={node.ip} variant="default" className="flex items-center gap-2 px-2.5 py-1 shadow-[var(--shadow-sm)]">
+                <span className="font-mono text-xs font-bold text-[var(--ink-primary)]">{node.name}</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => handleRemoveNode(node)}
+                  aria-label={`Remove ${node.name}`}
+                  className="p-0.5 h-auto text-rose-600 dark:text-rose-400 hover:text-rose-800 ml-1"
+                >
                   <Trash2 size={13} />
-                </button>
-              </div>
+                </Button>
+              </Panel>
             ))}
-            {nodes.length === 0 && <span className="text-xs text-stone-400 font-mono italic">No nodes in ring. Click &quot;Add Node&quot; to begin.</span>}
+            {nodes.length === 0 && <span className="text-xs text-[var(--ink-subtle)] font-mono italic">No nodes in ring. Click &quot;Add Node&quot; to begin.</span>}
           </div>
         </div>
 
-        {/* Brutalist Event Log */}
+        {/* Event Log */}
         <div className="w-full flex flex-col gap-2">
-           <h3 className="font-mono text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-1">Live Event Log</h3>
+           <h3 className="font-mono text-[10px] font-bold text-[var(--ink-subtle)] uppercase tracking-widest mb-1">Live Event Log</h3>
            {logs.map((log, i) => (
-              <div key={i} className={`p-2.5 border-l-4 rounded-none text-xs font-mono border-2 border-stone-900 ${
-                log.type === 'success' ? 'bg-emerald-50 border-l-emerald-500 text-emerald-950' :
-                log.type === 'error' ? 'bg-rose-50 border-l-rose-500 text-rose-950' :
-                'bg-white border-l-stone-900 text-stone-900'
-              }`}>
+              <Panel
+                key={i}
+                variant={log.type === 'success' ? 'status-success' : log.type === 'error' ? 'status-error' : 'default'}
+                className="p-2.5 text-xs font-mono border-l-4 shadow-none"
+              >
                 {log.message}
-              </div>
+              </Panel>
            ))}
         </div>
       </div>
 
       {/* Right Column (62%) */}
-      <div className="flex-1 w-full h-full relative flex justify-center items-center bg-[#fdfcfb] min-h-[480px]">
-        <div className="absolute top-6 right-6 text-right font-mono text-xs text-stone-500 font-bold bg-white px-3 py-1 border-2 border-stone-900 shadow-[2px_2px_0px_0px_rgba(28,25,23,1)]">
+      <div className="flex-1 w-full h-full relative flex justify-center items-center bg-[var(--bg-canvas)] min-h-[480px]">
+        <Panel variant="default" className="absolute top-6 right-6 text-right font-mono text-xs text-[var(--ink-muted)] font-bold px-3 py-1 shadow-[var(--shadow-sm)]">
           <p>Ring Slots: {RING_SIZE}</p>
           <p>Active Nodes: {nodes.length}</p>
-        </div>
+        </Panel>
         
         <HashRing 
           ringSize={RING_SIZE} 

@@ -29,6 +29,7 @@ const ogImageURL = new URL(image, siteURL).toString();
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <link rel="canonical" href={canonicalURL} />
 
@@ -89,7 +90,7 @@ const ogImageURL = new URL(image, siteURL).toString();
       })();
     </script>
   </head>
-  <body class="flex flex-col min-h-screen text-stone-900 dark:text-stone-100">
+  <body class="flex flex-col min-h-screen text-[var(--ink-primary)]">
     <Navbar />
 
     <main class:list={['flex-1', fullscreen ? 'w-full' : 'max-w-7xl mx-auto px-4 sm:px-8 w-full py-10 sm:py-16']}>

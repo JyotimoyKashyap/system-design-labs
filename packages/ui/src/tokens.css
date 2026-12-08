@@ -1,0 +1,136 @@
+/* ==========================================================================
+   @repo/ui Canonical Design System Tokens (CSS Custom Properties)
+   Single runtime source of truth for light/dark themes, typography, borders,
+   radii, and shadows across Astro pages, React components, LLD demos, and Labs.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* Typography */
+  --font-display: 'Silkscreen', monospace;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Space Mono', ui-monospace, monospace;
+
+  /* Surfaces & Canvas */
+  --bg-canvas: #fdfcfb;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f5f5f4;
+  --bg-surface-subtle: #fafaf9;
+  --bg-code: #f5f4f0;
+  --bg-callout-amber: #fffbeb;
+  --bg-callout-info: #eff6ff;
+  --bg-callout-success: #ecfdf5;
+  --bg-callout-danger: #fff1f2;
+
+  /* Ink / Text */
+  --ink-primary: #1c1917;
+  --ink-secondary: #292524;
+  --ink-muted: #57534e;
+  --ink-subtle: #78716c;
+  --ink-inverse: #ffffff;
+
+  /* Borders & Radii */
+  --border-color: #1c1917;
+  --border-muted: #d6d3d1;
+  --border-subtle: #e7e5e4;
+  --border-width-thin: 1px;
+  --border-width-default: 2px;
+  --border-width-thick: 3px;
+  --radius-control: 0px;
+  --radius-card: 0px;
+  --radius-badge: 0px;
+  --radius-code: 0px;
+
+  /* Offset Shadows */
+  --shadow-color: rgba(28, 25, 23, 1);
+  --shadow-sm: 2px 2px 0px 0px var(--shadow-color);
+  --shadow-default: 4px 4px 0px 0px var(--shadow-color);
+  --shadow-md: 6px 6px 0px 0px var(--shadow-color);
+  --shadow-lg: 8px 8px 0px 0px var(--shadow-color);
+  --shadow-xl: 12px 12px 0px 0px var(--shadow-color);
+
+  /* Brand & Semantic Accents */
+  --brand-primary: #ff6b6b;
+  --brand-primary-hover: #fa5252;
+  --brand-primary-ink: #0c0a09;
+  --brand-secondary: #4ecdc4;
+  --brand-secondary-hover: #3dbdb4;
+  --brand-secondary-ink: #0c0a09;
+  --brand-accent: #fbbf24;
+  --brand-orange: #f97316;
+  --brand-emerald: #10b981;
+  --brand-rose: #f43f5e;
+  --brand-purple: #8b5cf6;
+  --brand-blue: #2563eb;
+
+  /* Links, Blockquotes & Canvas Grid */
+  --link-color: #2563eb;
+  --link-hover: #1d4ed8;
+  --link-hover-bg: #eff6ff;
+  --link-code-border: #93c5fd;
+  --quote-border: #f97316;
+  --grid-line-color: rgba(28, 25, 23, 0.04);
+  --grid-size: 40px;
+
+  /* Mermaid Diagram Surface Variables */
+  --mermaid-bg: #ffffff;
+  --mermaid-node-bg: #f5f4f0;
+  --mermaid-node-secondary: #fafaf9;
+  --mermaid-border: #1c1917;
+  --mermaid-line: #1c1917;
+  --mermaid-note-bg: #fef3c7;
+  --mermaid-note-border: #1c1917;
+  --mermaid-note-ink: #1c1917;
+  --mermaid-activation-bg: #ffedd5;
+  --mermaid-activation-border: #1c1917;
+}
+
+html.dark,
+.dark {
+  --bg-canvas: #0c0a09;
+  --bg-surface: #1c1917;
+  --bg-surface-muted: #292524;
+  --bg-surface-subtle: #141210;
+  --bg-code: #141210;
+  --bg-callout-amber: rgba(69, 26, 3, 0.4);
+  --bg-callout-info: rgba(23, 37, 84, 0.45);
+  --bg-callout-success: rgba(2, 44, 34, 0.55);
+  --bg-callout-danger: rgba(76, 5, 25, 0.55);
+
+  --ink-primary: #fdfcfb;
+  --ink-secondary: #d6d3d1;
+  --ink-muted: #a8a29e;
+  --ink-subtle: #78716c;
+  --ink-inverse: #0c0a09;
+
+  --border-color: #44403c;
+  --border-muted: #44403c;
+  --border-subtle: #292524;
+
+  --shadow-color: rgba(0, 0, 0, 1);
+
+  --brand-primary-hover: #ff8585;
+  --brand-secondary-hover: #6ee7de;
+  --brand-emerald: #34d399;
+  --brand-rose: #fb7185;
+  --brand-purple: #a78bfa;
+  --brand-blue: #60a5fa;
+
+  --link-color: #60a5fa;
+  --link-hover: #93c5fd;
+  --link-hover-bg: rgba(30, 58, 138, 0.35);
+  --link-code-border: #1e40af;
+  --grid-line-color: rgba(255, 255, 255, 0.035);
+
+  --mermaid-bg: #141210;
+  --mermaid-node-bg: #1c1917;
+  --mermaid-node-secondary: #292524;
+  --mermaid-border: #57534e;
+  --mermaid-line: #a8a29e;
+  --mermaid-note-bg: #292524;
+  --mermaid-note-border: #fbbf24;
+  --mermaid-note-ink: #fbbf24;
+  --mermaid-activation-bg: #292524;
+  --mermaid-activation-border: #f97316;
+}

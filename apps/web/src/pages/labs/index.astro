@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { buttonVariants, cardVariants } from '@repo/ui';
+import { buttonVariants, cardVariants, badgeVariants, tagVariants } from '@repo/ui';
 import { url } from '../../utils/url';
 
 const labs = await getCollection('labs');
@@ -35,12 +35,12 @@ const labs = await getCollection('labs');
           <div>
             <div class="flex items-center justify-between mb-4">
               <span
-                class="px-3 py-1 font-mono text-xs font-black uppercase tracking-wider border-2 border-stone-900 shadow-[2px_2px_0px_0px_rgba(28,25,23,1)] dark:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+                class={badgeVariants({ variant: 'orange', size: 'default' })}
                 style={`background-color: ${lab.data.tagColor}; color: ${lab.data.tagTextColor};`}
               >
                 {lab.data.tag}
               </span>
-              <span class="font-mono text-[11px] text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 border border-emerald-300 dark:border-emerald-700">
+              <span class={tagVariants({ variant: 'success' })}>
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 Active
               </span>

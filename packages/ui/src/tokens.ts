@@ -1,6 +1,7 @@
 /**
  * Paper Brutalist Design System Tokens
  * Single source of truth for brand colors, shadows, typography, and geometry across all apps and visualizers.
+ * Runtime CSS custom properties live in ./tokens.css and mirror these canonical tokens.
  */
 
 export const colors = {
@@ -126,3 +127,74 @@ export const themeTokens = {
     shadows: darkShadows,
   },
 } as const;
+
+/**
+ * Centralized Mermaid configuration derived from the active theme tokens
+ * (or CSS variables when executed in the browser).
+ */
+export function getMermaidThemeConfig(isDark: boolean) {
+  const palette = isDark ? darkColors : colors;
+  const readVar = (name: string, fallback: string) => {
+    if (typeof document === "undefined") return fallback;
+    const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return val || fallback;
+  };
+
+  const bg = readVar("--mermaid-bg", isDark ? "#141210" : palette.surface);
+  const nodeBg = readVar("--mermaid-node-bg", isDark ? palette.surface : "#f5f4f0");
+  const nodeSec = readVar("--mermaid-node-secondary", isDark ? palette.surfaceMuted : "#fafaf9");
+  const border = readVar("--mermaid-border", isDark ? "#57534e" : palette.border);
+  const line = readVar("--mermaid-line", isDark ? palette.inkMuted : palette.border);
+  const ink = readVar("--ink-primary", palette.ink);
+  const noteBg = readVar("--mermaid-note-bg", isDark ? palette.surfaceMuted : "#fef3c7");
+  const noteBorder = readVar("--mermaid-note-border", isDark ? palette.accent.amber : palette.border);
+  const noteInk = readVar("--mermaid-note-ink", isDark ? palette.accent.amber : palette.ink);
+  const actBg = readVar("--mermaid-activation-bg", isDark ? palette.surfaceMuted : "#ffedd5");
+  const actBorder = readVar("--mermaid-activation-border", isDark ? palette.accent.orange : palette.border);
+
+  return {
+    startOnLoad: false,
+    securityLevel: "loose" as const,
+    fontFamily: readVar("--font-sans", typography.body),
+    theme: "base" as const,
+    themeVariables: {
+      darkMode: isDark,
+      background: bg,
+      mainBkg: nodeBg,
+      primaryColor: nodeBg,
+      primaryTextColor: ink,
+      primaryBorderColor: border,
+      lineColor: line,
+      secondaryColor: nodeSec,
+      secondaryTextColor: ink,
+      secondaryBorderColor: border,
+      tertiaryColor: bg,
+      tertiaryTextColor: ink,
+      tertiaryBorderColor: border,
+      nodeBorder: border,
+      nodeTextColor: ink,
+      clusterBkg: bg,
+      clusterBorder: isDark ? palette.border : border,
+      defaultLinkColor: line,
+      titleColor: ink,
+      edgeLabelBackground: isDark ? palette.surface : bg,
+      actorBorder: border,
+      actorBkg: nodeBg,
+      actorTextColor: ink,
+      actorLineColor: line,
+      signalColor: line,
+      signalTextColor: ink,
+      labelBoxBkgColor: nodeBg,
+      labelBoxBorderColor: border,
+      labelTextColor: ink,
+      loopTextColor: ink,
+      noteBorderColor: noteBorder,
+      noteBkgColor: noteBg,
+      noteTextColor: noteInk,
+      activationBorderColor: actBorder,
+      activationBkgColor: actBg,
+      sequenceNumberColor: isDark ? "#0c0a09" : "#ffffff",
+      classText: ink,
+    },
+  };
+}
