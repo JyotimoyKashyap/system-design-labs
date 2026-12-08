@@ -355,7 +355,7 @@ export function navLinkVariants(className?: string): string {
 export function brandMarkVariants(size: "sm" | "md" = "md", className?: string): string {
   const dims = size === "sm" ? "w-1.5 h-6" : "w-2 h-8";
   return cn(
-    "rounded-none shrink-0 block bg-[linear-gradient(180deg,#2F5D8C_0%,#2E6F57_45%,#C2593F_80%,#E5B469_100%)]",
+    "brand-spine relative overflow-hidden rounded-none shrink-0 block bg-[linear-gradient(180deg,#2F5D8C_0%,#2E6F57_45%,#C2593F_80%,#E5B469_100%)]",
     dims,
     className
   );

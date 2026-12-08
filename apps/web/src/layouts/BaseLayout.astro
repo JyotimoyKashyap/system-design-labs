@@ -84,6 +84,13 @@ const ogImageURL = new URL(image, siteURL).toString();
           } else {
             document.documentElement.classList.remove('dark');
           }
+          const meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) {
+            meta.setAttribute(
+              'content',
+              storedTheme === 'dark' || storedTheme === 'light' ? storedTheme : 'light dark'
+            );
+          }
         } catch (e) {
           // Fallback if localStorage or matchMedia is restricted
         }

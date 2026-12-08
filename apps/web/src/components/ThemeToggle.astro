@@ -2,9 +2,9 @@
 import { buttonVariants } from '@repo/ui';
 
 /**
- * Paper Brutalist Dark Mode Toggle Button
- * Square icon button positioned on the right of the navbar to toggle between Light and Dark mode.
- * Defaults to system preference; persists manual user override in localStorage.
+ * Editorial Monograph Dark Mode Toggle Button
+ * Square 0px icon button positioned on the right of the navbar to toggle between Warm Paper and Warm Graphite.
+ * Defaults to system preference; persists manual user override in localStorage and animates via View Transitions.
  */
 ---
 
@@ -12,40 +12,56 @@ import { buttonVariants } from '@repo/ui';
   id="theme-toggle"
   type="button"
   aria-label="Toggle dark mode"
-  class={buttonVariants({ variant: 'default', size: 'icon' })}
+  class={buttonVariants({ variant: 'default', size: 'icon', className: 'relative overflow-hidden' })}
 >
-  <!-- Sun Icon (Active in Dark Mode) -->
-  <svg
-    class="w-4 h-4 hidden dark:block stroke-current fill-none"
-    viewBox="0 0 24 24"
-    stroke-width="2.2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  >
-    <circle cx="12" cy="12" r="4"></circle>
-    <path d="M12 2v2"></path>
-    <path d="M12 20v2"></path>
-    <path d="m4.93 4.93 1.41 1.41"></path>
-    <path d="m17.66 17.66 1.41 1.41"></path>
-    <path d="M2 12h2"></path>
-    <path d="M20 12h2"></path>
-    <path d="m6.34 17.66-1.41 1.41"></path>
-    <path d="m19.07 4.93-1.41 1.41"></path>
-  </svg>
+  <span class="theme-toggle-icon" aria-hidden="true">
+    <svg
+      class="theme-toggle-svg stroke-current fill-none"
+      viewBox="0 0 24 24"
+      stroke-width="2"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+    >
+      <!-- Sun (Active in Dark Mode) -->
+      <g class="theme-icon-sun">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2"></path>
+        <path d="M12 20v2"></path>
+        <path d="m4.93 4.93 1.41 1.41"></path>
+        <path d="m17.66 17.66 1.41 1.41"></path>
+        <path d="M2 12h2"></path>
+        <path d="M20 12h2"></path>
+        <path d="m6.34 17.66-1.41 1.41"></path>
+        <path d="m19.07 4.93-1.41 1.41"></path>
+      </g>
 
-  <!-- Moon Icon (Active in Light Mode) -->
-  <svg
-    class="w-4 h-4 block dark:hidden stroke-current fill-none"
-    viewBox="0 0 24 24"
-    stroke-width="2.2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  >
-    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-  </svg>
+      <!-- Moon + Star Glint (Active in Light Mode) -->
+      <g class="theme-icon-moon">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        <rect x="17" y="4" width="1.6" height="1.6" fill="currentColor" stroke="none"></rect>
+      </g>
+    </svg>
+  </span>
 </button>
 
 <script>
+  let activeTransition: ViewTransition | null = null;
+
+  function syncMetaColorScheme(content: 'light' | 'dark' | 'light dark') {
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) {
+      meta.setAttribute('content', content);
+    }
+  }
+
+  function syncToggleState(toggle: HTMLElement | null) {
+    if (!toggle) return;
+    const isDark = document.documentElement.classList.contains('dark');
+    toggle.setAttribute('aria-pressed', String(isDark));
+    toggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    toggle.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+
   function syncThemePictures() {
     const isDark = document.documentElement.classList.contains('dark');
     window.dispatchEvent(new CustomEvent('theme-changed', { detail: { isDark } }));
@@ -90,35 +106,120 @@ import { buttonVariants } from '@repo/ui';
     });
   }
 
+  function applyThemeFromStorage() {
+    let storedTheme: string | null = null;
+    try {
+      storedTheme = localStorage.getItem('theme');
+    } catch {
+      storedTheme = null;
+    }
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const shouldBeDark = storedTheme === 'dark' || (!storedTheme && systemDark);
+    document.documentElement.classList.toggle('dark', shouldBeDark);
+    syncMetaColorScheme(
+      storedTheme === 'dark' || storedTheme === 'light' ? storedTheme : 'light dark'
+    );
+    syncToggleState(document.getElementById('theme-toggle'));
+    syncThemePictures();
+  }
+
   function setupThemeToggle() {
     const toggle = document.getElementById('theme-toggle');
     if (!toggle) return;
+
+    syncToggleState(toggle);
 
     // Prevent attaching multiple event listeners on the same element
     if (toggle.dataset.listenerAttached === 'true') return;
     toggle.dataset.listenerAttached = 'true';
 
     toggle.addEventListener('click', () => {
-      const isDark = document.documentElement.classList.contains('dark');
-      if (isDark) {
-        document.documentElement.classList.remove('dark');
-        localStorage.setItem('theme', 'light');
-      } else {
-        document.documentElement.classList.add('dark');
-        localStorage.setItem('theme', 'dark');
+      const root = document.documentElement;
+      const isDark = root.classList.contains('dark');
+      const nextIsDark = !isDark;
+      const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+      const commitTheme = () => {
+        root.classList.toggle('dark', nextIsDark);
+        try {
+          if (nextIsDark === systemDark) {
+            localStorage.removeItem('theme');
+            syncMetaColorScheme('light dark');
+          } else {
+            const explicit = nextIsDark ? 'dark' : 'light';
+            localStorage.setItem('theme', explicit);
+            syncMetaColorScheme(explicit);
+          }
+        } catch {
+          syncMetaColorScheme(nextIsDark ? 'dark' : 'light');
+        }
+        syncToggleState(toggle);
+        syncThemePictures();
+      };
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const supportsViewTransition = typeof document.startViewTransition === 'function';
+
+      if (!supportsViewTransition || prefersReducedMotion) {
+        commitTheme();
+        return;
       }
-      syncThemePictures();
+
+      if (activeTransition) {
+        activeTransition.skipTransition();
+        activeTransition = null;
+      }
+
+      root.dataset.themeTransition = nextIsDark ? 'to-dark' : 'to-light';
+
+      const transition = document.startViewTransition(() => {
+        commitTheme();
+      });
+      activeTransition = transition;
+
+      transition.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: nextIsDark
+                ? ['inset(0px 0px 100% 0px)', 'inset(0px 0px 0px 0px)']
+                : ['inset(0px 0px 0px 0px)', 'inset(100% 0px 0px 0px)'],
+            },
+            {
+              duration: 450,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              fill: 'both',
+              pseudoElement: nextIsDark
+                ? '::view-transition-new(root)'
+                : '::view-transition-old(root)',
+            }
+          );
+        })
+        .catch(() => {
+          // Ignore AbortError if transition was skipped by a rapid subsequent click
+        });
+
+      transition.finished.finally(() => {
+        if (activeTransition === transition) {
+          activeTransition = null;
+          delete root.dataset.themeTransition;
+        }
+      });
     });
 
     // Listen for live system theme changes if user has not set an explicit override
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const handleSystemChange = (e: MediaQueryListEvent) => {
-      if (!localStorage.getItem('theme')) {
-        if (e.matches) {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-        }
+      let storedTheme: string | null = null;
+      try {
+        storedTheme = localStorage.getItem('theme');
+      } catch {
+        storedTheme = null;
+      }
+      if (!storedTheme) {
+        document.documentElement.classList.toggle('dark', e.matches);
+        syncMetaColorScheme('light dark');
+        syncToggleState(document.getElementById('theme-toggle'));
         syncThemePictures();
       }
     };
@@ -127,19 +228,25 @@ import { buttonVariants } from '@repo/ui';
       mediaQuery.removeEventListener('change', handleSystemChange);
       mediaQuery.addEventListener('change', handleSystemChange);
     } catch {
-      // Fallback for older browsers
       mediaQuery.addListener(handleSystemChange);
     }
 
-    // Synchronize pictures on setup
     syncThemePictures();
   }
+
+  // Sync across tabs when localStorage('theme') changes in another tab
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'theme' || e.key === null) {
+      applyThemeFromStorage();
+    }
+  });
 
   // Observe class changes on <html> to ensure immediate sync if theme changes anywhere
   if (typeof MutationObserver !== 'undefined') {
     const observer = new MutationObserver((mutations) => {
       for (const m of mutations) {
         if (m.attributeName === 'class') {
+          syncToggleState(document.getElementById('theme-toggle'));
           syncThemePictures();
           break;
         }

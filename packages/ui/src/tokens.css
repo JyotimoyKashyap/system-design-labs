@@ -160,3 +160,59 @@ html.dark,
   --mermaid-activation-bg: #333330;
   --mermaid-activation-border: #e07d5c;
 }
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   Brand Spine Continuous Bottom-to-Top Gradient Flow
+   ========================================================================== */
+
+@keyframes brand-spine-ascend {
+  from {
+    transform: translate3d(0, 0%, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+.brand-spine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: filter 200ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand-spine::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 200%;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      #2f5d8c 0%,
+      #2e6f57 12.5%,
+      #c2593f 25%,
+      #e5b469 37.5%,
+      #2f5d8c 50%,
+      #2e6f57 62.5%,
+      #c2593f 75%,
+      #e5b469 87.5%,
+      #2f5d8c 100%
+    );
+    will-change: transform;
+    animation: brand-spine-ascend 5s linear infinite;
+  }
+
+  .group:hover .brand-spine {
+    filter: saturate(1.12) brightness(1.05);
+  }
+}
