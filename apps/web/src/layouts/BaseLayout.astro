@@ -84,6 +84,19 @@ const ogImageURL = new URL(image, siteURL).toString();
           } else {
             document.documentElement.classList.remove('dark');
           }
+          const meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) {
+            meta.setAttribute(
+              'content',
+              storedTheme === 'dark' || storedTheme === 'light' ? storedTheme : 'light dark'
+            );
+          }
+          if (
+            'IntersectionObserver' in window &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ) {
+            document.documentElement.classList.add('reveal-ready');
+          }
         } catch (e) {
           // Fallback if localStorage or matchMedia is restricted
         }
@@ -98,5 +111,67 @@ const ogImageURL = new URL(image, siteURL).toString();
     </main>
 
     {!fullscreen && <Footer />}
+
+    <script>
+      function initScrollReveals() {
+        const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+        if (targets.length === 0) return;
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion || !('IntersectionObserver' in window)) {
+          targets.forEach((el) => {
+            el.dataset.reveal = 'done';
+          });
+          return;
+        }
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            let batchIndex = 0;
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const el = entry.target as HTMLElement;
+              if (el.dataset.reveal === 'visible' || el.dataset.reveal === 'done') {
+                observer.unobserve(el);
+                continue;
+              }
+
+              const explicitStep = el.dataset.revealStep;
+              const step = explicitStep !== undefined ? Number(explicitStep) : batchIndex % 4;
+              batchIndex += 1;
+
+              el.style.setProperty('--reveal-delay', `${step * 80}ms`);
+              el.dataset.reveal = 'visible';
+              observer.unobserve(el);
+
+              const onDone = (e: TransitionEvent) => {
+                if (e.propertyName === 'transform') {
+                  el.dataset.reveal = 'done';
+                  el.style.removeProperty('--reveal-delay');
+                  el.removeEventListener('transitionend', onDone);
+                }
+              };
+              el.addEventListener('transitionend', onDone);
+            }
+          },
+          { threshold: 0.06, rootMargin: '0px 0px -20px 0px' }
+        );
+
+        requestAnimationFrame(() => {
+          targets.forEach((el) => {
+            if (el.dataset.reveal !== 'visible' && el.dataset.reveal !== 'done') {
+              observer.observe(el);
+            }
+          });
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initScrollReveals);
+      } else {
+        initScrollReveals();
+      }
+      document.addEventListener('astro:page-load', initScrollReveals);
+    </script>
   </body>
 </html>

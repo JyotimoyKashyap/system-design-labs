@@ -15,7 +15,7 @@ const labs = await getCollection('labs');
 >
   <div class="w-full">
     <!-- Header -->
-    <header class="pb-8 mb-10 border-b border-[var(--border-subtle)]">
+    <header data-reveal="" data-reveal-step="0" class="pb-8 mb-10 border-b border-[var(--border-subtle)]">
       <div class="flex items-center gap-2 mb-3">
         <TextField type="label" tone="accent">
           Interactive Playground
@@ -36,7 +36,7 @@ const labs = await getCollection('labs');
     <!-- Labs Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
       {labs.map((lab) => (
-        <article class={cardVariants({ variant: 'interactive', className: 'p-6' })}>
+        <article data-reveal="" class={cardVariants({ variant: 'interactive', className: 'p-6' })}>
           <div>
             <div class="flex items-center justify-between mb-4">
               <span class={badgeVariants({ variant: 'secondary', size: 'sm' })}>

@@ -46,7 +46,7 @@ const btnVariants = filterTabVariants({ size: 'sm', className: 'filter-btn' });
 >
   <div class="w-full">
     <!-- Editorial Monograph Header -->
-    <header class="pb-8 mb-10 border-b border-[var(--border-subtle)]">
+    <header data-reveal="" data-reveal-step="0" class="pb-8 mb-10 border-b border-[var(--border-subtle)]">
       <div class="flex items-center gap-2 mb-3">
         <TextField type="label" tone="accent">
           Knowledge &amp; Clippings
@@ -85,6 +85,7 @@ const btnVariants = filterTabVariants({ size: 'sm', className: 'filter-btn' });
         const domain = getSourceDomain(item.data.sourceUrl);
         return (
           <article
+            data-reveal=""
             data-category={item.data.category.toLowerCase()}
             class={cardVariants({
               variant: 'interactive',
