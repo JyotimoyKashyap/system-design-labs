@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, buttonVariants, badgeVariants, filterTabVariants, Panel, tagVariants } from '@repo/ui';
+import { Button, buttonVariants, badgeVariants, filterTabVariants, Panel, tagVariants, TextField } from '@repo/ui';
 import { Clock, CreditCard, Film, Lock, Smartphone, Ticket, Users, XCircle } from 'lucide-react';
 import type { LldDemoComponentProps } from '../../components/LldDemoShell';
 import {
@@ -241,9 +241,9 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
         </div>
 
         <div className="flex items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)] mr-1">
+          <TextField type="label" className="inline-flex items-center gap-1 mr-1">
             <Users size={13} /> Acting As:
-          </span>
+          </TextField>
           {DEMO_USERS.map((user) => {
             const active = user.id === activeUserId;
             return (
@@ -297,23 +297,23 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
                         DEMO_USERS.find((u) => u.id === seat.lockedByUserId)?.shortLabel ?? '?';
 
                       let seatClasses =
-                        'h-9 font-mono text-[11px] font-bold border-2 rounded-none transition-all flex items-center justify-center select-none ';
+                        'h-9 font-mono text-[11px] font-medium border rounded-none transition-colors flex items-center justify-center select-none ';
 
                       if (isBooked) {
                         seatClasses +=
-                          'bg-stone-200 dark:bg-stone-800 border-stone-400 dark:border-stone-700 text-stone-400 dark:text-stone-600 cursor-not-allowed line-through';
+                          'bg-[var(--bg-surface-alt)] border-[var(--border-subtle)] text-[var(--ink-subtle)] cursor-not-allowed line-through';
                       } else if (isHeldByMe) {
                         seatClasses +=
-                          'bg-amber-400 border-stone-900 text-stone-950 shadow-[2px_2px_0px_0px_rgba(28,25,23,1)] cursor-default';
+                          'bg-[var(--bg-callout-amber)] border-[#b8860b] text-[var(--ink-primary)] cursor-default';
                       } else if (isHeldByOther) {
                         seatClasses +=
-                          'bg-[#FF6B6B] border-stone-900 text-stone-950 shadow-[2px_2px_0px_0px_rgba(28,25,23,1)] cursor-pointer hover:opacity-90';
+                          'bg-[var(--bg-callout-danger)] border-[var(--brand-rose)] text-[var(--brand-rose)] cursor-pointer hover:opacity-90';
                       } else if (isSelected) {
                         seatClasses +=
-                          'bg-[#4ECDC4] border-stone-900 text-stone-950 -translate-x-0.5 -translate-y-0.5 shadow-[3px_3px_0px_0px_rgba(28,25,23,1)] cursor-pointer';
+                          'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-ink)] cursor-pointer';
                       } else {
                         seatClasses +=
-                          'bg-white dark:bg-stone-900 border-stone-900 dark:border-stone-600 text-stone-900 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer';
+                          'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] cursor-pointer';
                       }
 
                       return (
@@ -323,7 +323,7 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
                           disabled={isBooked}
                           onClick={() => toggleSeat(seat)}
                           title={`${seat.label} (${seat.tier} · ₹${seat.price}) — ${seat.status}`}
-                          className={buttonVariants({ variant: 'ghost', className: `${seatClasses} h-9 px-0 border-2` })}
+                          className={buttonVariants({ variant: 'ghost', className: `${seatClasses} h-9 px-0` })}
                         >
                           {isHeldByOther ? (
                             <span className="inline-flex items-center gap-0.5 text-[10px]">
@@ -345,23 +345,23 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
           {/* Legend */}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 font-mono text-[10px] text-stone-600 dark:text-stone-400">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 border border-stone-900 dark:border-stone-600 bg-white dark:bg-stone-900 inline-block" />
+              <span className="w-3 h-3 border border-[var(--border-subtle)] bg-[var(--bg-surface)] inline-block" />
               Available
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 border border-stone-900 bg-[#4ECDC4] inline-block" />
+              <span className="w-3 h-3 border border-[var(--accent)] bg-[var(--accent)] inline-block" />
               Selected
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 border border-stone-900 bg-amber-400 inline-block" />
+              <span className="w-3 h-3 border border-[#b8860b] bg-[var(--bg-callout-amber)] inline-block" />
               Your Hold
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 border border-stone-900 bg-[#FF6B6B] inline-block" />
+              <span className="w-3 h-3 border border-[var(--brand-rose)] bg-[var(--bg-callout-danger)] inline-block" />
               Held by Other
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 border border-stone-400 bg-stone-200 dark:bg-stone-800 inline-block" />
+              <span className="w-3 h-3 border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] inline-block" />
               Booked
             </span>
           </div>

@@ -1,12 +1,13 @@
 ---
-import { brandMarkVariants } from '@repo/ui';
+import { brandMarkVariants, textVariants } from '@repo/ui';
+import TextField from './TextField.astro';
 import { url } from '../utils/url';
 
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="mt-24 border-t-3 border-stone-900 bg-[var(--bg-surface)] dark:bg-[var(--bg-canvas)] dark:border-stone-800">
-  <div class="max-w-7xl mx-auto px-4 sm:px-8 py-12">
+<footer class="mt-24 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-alt)]/40">
+  <div class="max-w-[1520px] mx-auto px-4 sm:px-8 xl:px-12 py-12">
     <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
       <!-- Col 1: Bio / Manifesto -->
       <div class="md:col-span-2 space-y-4">
@@ -14,42 +15,47 @@ const currentYear = new Date().getFullYear();
           <div class={brandMarkVariants('sm')}>
             J
           </div>
-          <span class="font-silkscreen not-italic font-bold text-base sm:text-lg text-[var(--ink-primary)] leading-none">
+          <TextField type="heading" size="sm" as="span" class="leading-none">
             Jyotimoy Kashyap
-          </span>
+          </TextField>
         </div>
-        <p class="text-sm text-[var(--ink-muted)] max-w-md leading-relaxed font-sans">
+        <TextField type="body" size="sm" tone="muted" class="max-w-md">
           Software engineer exploring distributed systems, low-level design, and high-performance backend architecture. Building open-source visualizers and practical mental models for complex systems.
-        </p>
-        <div class="font-mono text-xs text-stone-400 dark:text-stone-500">
-          Built with Astro 5 • Paper Brutalist Design
-        </div>
+        </TextField>
+        <TextField type="small" tone="subtle" as="div">
+          Built with Astro 5 &bull; Editorial Monograph Design
+        </TextField>
       </div>
 
-      <!-- Col 2: Navigation -->
+      <!-- Col 2: Directory -->
       <div>
-        <h4 class="font-mono text-xs uppercase tracking-widest text-[var(--ink-muted)] font-bold mb-4">
+        <TextField type="label" as="h4" class="mb-4 block">
           Directory
-        </h4>
-        <ul class="space-y-2 font-mono text-xs">
+        </TextField>
+        <ul class={textVariants({ type: 'small', size: 'lg', tone: 'inherit', className: 'space-y-2.5' })}>
           <li>
-            <a href={url('/')} class="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline">
+            <a href={url('/')} class="text-[var(--ink-secondary)] hover:text-[var(--accent)] transition-colors">
               → Portfolio Home
             </a>
           </li>
           <li>
-            <a href={url('/learning')} class="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline">
+            <a href={url('/learning')} class="text-[var(--ink-secondary)] hover:text-[var(--accent)] transition-colors">
               → Learning Vault
             </a>
           </li>
           <li>
-            <a href={url('/lld')} class="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline">
+            <a href={url('/lld')} class="text-[var(--ink-secondary)] hover:text-[var(--accent)] transition-colors">
               → Low-Level Design (LLD)
             </a>
           </li>
           <li>
-            <a href={url('/labs')} class="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline">
+            <a href={url('/labs')} class="text-[var(--ink-secondary)] hover:text-[var(--accent)] transition-colors">
               → Interactive Visualizers
+            </a>
+          </li>
+          <li>
+            <a href={url('/evolution')} class="text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors">
+              → Design Evolution
             </a>
           </li>
         </ul>
@@ -57,42 +63,42 @@ const currentYear = new Date().getFullYear();
 
       <!-- Col 3: Connect & Socials -->
       <div>
-        <h4 class="font-mono text-xs uppercase tracking-widest text-[var(--ink-muted)] font-bold mb-4">
+        <TextField type="label" as="h4" class="mb-4 block">
           Connect
-        </h4>
-        <ul class="space-y-2 font-mono text-xs">
+        </TextField>
+        <ul class={textVariants({ type: 'small', size: 'lg', tone: 'inherit', className: 'space-y-2.5' })}>
           <li>
-            <a href="https://github.com/JyotimoyKashyap" target="_blank" rel="noopener noreferrer" class="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline flex items-center gap-1">
+            <a href="https://github.com/JyotimoyKashyap" target="_blank" rel="noopener noreferrer" class="text-[var(--ink-secondary)] hover:text-[var(--accent)] transition-colors flex items-center gap-1">
               <span>GitHub</span>
               <span class="text-[var(--ink-subtle)]">↗</span>
             </a>
           </li>
           <li>
-            <a href="https://linkedin.com/in/jyotimoykashyap" target="_blank" rel="noopener noreferrer" class="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline flex items-center gap-1">
+            <a href="https://linkedin.com/in/jyotimoykashyap" target="_blank" rel="noopener noreferrer" class="text-[var(--ink-secondary)] hover:text-[var(--accent)] transition-colors flex items-center gap-1">
               <span>LinkedIn</span>
               <span class="text-[var(--ink-subtle)]">↗</span>
             </a>
           </li>
           <li>
-            <a href={url('/resume.pdf')} target="_blank" rel="noopener noreferrer" class="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline flex items-center gap-1">
+            <a href={url('/resume.pdf')} target="_blank" rel="noopener noreferrer" class="text-[var(--ink-secondary)] hover:text-[var(--accent)] transition-colors flex items-center gap-1">
               <span>Resume</span>
               <span class="text-[var(--ink-subtle)]">↗</span>
             </a>
           </li>
           <li>
-            <a href="https://x.com/jyotimoykashyap" target="_blank" rel="noopener noreferrer" class="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline flex items-center gap-1">
+            <a href="https://x.com/jyotimoykashyap" target="_blank" rel="noopener noreferrer" class="text-[var(--ink-secondary)] hover:text-[var(--accent)] transition-colors flex items-center gap-1">
               <span>Twitter / X</span>
               <span class="text-[var(--ink-subtle)]">↗</span>
             </a>
           </li>
           <li>
-            <a href="https://medium.com/@jyotimoykashyap" target="_blank" rel="noopener noreferrer" class="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline flex items-center gap-1">
+            <a href="https://medium.com/@jyotimoykashyap" target="_blank" rel="noopener noreferrer" class="text-[var(--ink-secondary)] hover:text-[var(--accent)] transition-colors flex items-center gap-1">
               <span>Medium</span>
               <span class="text-[var(--ink-subtle)]">↗</span>
             </a>
           </li>
           <li>
-            <a href="mailto:contact@jyotimoykashyap.me" class="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline flex items-center gap-1">
+            <a href="mailto:contact@jyotimoykashyap.me" class="text-[var(--ink-secondary)] hover:text-[var(--accent)] transition-colors flex items-center gap-1">
               <span>Email Me</span>
               <span class="text-[var(--ink-subtle)]">→</span>
             </a>
@@ -102,7 +108,7 @@ const currentYear = new Date().getFullYear();
     </div>
 
     <!-- Bottom Bar -->
-    <div class="pt-8 border-t-2 border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-[var(--ink-muted)]">
+    <div class={textVariants({ type: 'small', size: 'lg', tone: 'muted', className: 'pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4' })}>
       <div>
         &copy; {currentYear} Jyotimoy Kashyap. All rights reserved.
       </div>

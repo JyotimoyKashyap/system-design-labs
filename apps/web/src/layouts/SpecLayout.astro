@@ -1,0 +1,211 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import ArticleEnhancements from '../components/ArticleEnhancements.astro';
+import TextField from '../components/TextField.astro';
+import { buttonVariants, badgeVariants, tagVariants, textVariants } from '@repo/ui';
+import { url } from '../utils/url';
+
+export interface HeadingItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  publishedAt: string;
+  category?: string;
+  tags?: string[];
+  backLink: string;
+  backLabel: string;
+  difficulty?: string;
+  language?: string;
+  githubRepo?: string;
+  launchAppLink?: string;
+  launchAppLabel?: string;
+  hasDemo?: boolean;
+  image?: string;
+  headings?: HeadingItem[];
+}
+
+const {
+  title,
+  description,
+  publishedAt,
+  category = 'Technical Specification',
+  tags = [],
+  backLink,
+  backLabel,
+  difficulty,
+  language,
+  githubRepo,
+  launchAppLink,
+  launchAppLabel,
+  hasDemo = false,
+  image,
+  headings = [],
+} = Astro.props;
+
+const filteredHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const outlineItems = filteredHeadings.length > 0 ? filteredHeadings : headings.filter((h) => h.depth <= 3);
+const specOutline = hasDemo
+  ? [{ depth: 2, slug: 'interactive-demo', text: 'Interactive Mini-Lab' }, ...outlineItems]
+  : outlineItems;
+---
+
+<BaseLayout title={`${title} • Jyotimoy Kashyap`} description={description} image={image}>
+  <div class="w-full">
+    <!-- Top Breadcrumb Bar -->
+    <div class="mb-8 pb-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-4">
+      <a
+        href={url(backLink)}
+        class={buttonVariants({ variant: 'ghost', size: 'sm', className: 'px-0 hover:bg-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)]' })}
+      >
+        <span>&larr;</span>
+        <span>{backLabel}</span>
+      </a>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        {githubRepo && (
+          <a
+            href={githubRepo}
+            target="_blank"
+            rel="noopener noreferrer"
+            class={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            <span>View Source</span>
+            <span>↗</span>
+          </a>
+        )}
+
+        {launchAppLink && (
+          <a
+            href={url(launchAppLink)}
+            class={buttonVariants({ variant: 'primary', size: 'sm' })}
+          >
+            <span>{launchAppLabel || 'Launch Interactive Simulation'}</span>
+            <span>&rarr;</span>
+          </a>
+        )}
+      </div>
+    </div>
+
+    <!-- Structured Spec Masthead (8 cols Headline + 4 cols Metadata Matrix) -->
+    <header class="pb-10 mb-10 border-b border-[var(--border-subtle)] grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-8">
+        <div class="flex flex-wrap items-center gap-2.5 mb-4">
+          <span class={badgeVariants({ variant: 'secondary', size: 'sm' })}>
+            {category}
+          </span>
+          {tags.slice(0, 4).map((tag) => (
+            <span class={tagVariants({ variant: 'muted' })}>
+              {tag}
+            </span>
+          ))}
+        </div>
+
+        <TextField type="heading" size="hero" class="mb-4 leading-[1.12]">
+          {title}
+        </TextField>
+
+        <TextField type="subheading" as="p" class="max-w-3xl">
+          {description}
+        </TextField>
+      </div>
+
+      <!-- Spec Metadata Matrix -->
+      <dl class={textVariants({ type: 'code', className: 'lg:col-span-4 border border-[var(--border-subtle)] bg-[var(--bg-surface)] divide-y divide-[var(--border-subtle)]' })}>
+        <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+          <dt class={textVariants({ type: 'label', size: 'sm' })}>Published</dt>
+          <dd class={textVariants({ type: 'small', tone: 'primary', className: 'font-medium' })}>{publishedAt}</dd>
+        </div>
+        {language && (
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <dt class={textVariants({ type: 'label', size: 'sm' })}>Implementation</dt>
+            <dd class={textVariants({ type: 'small', tone: 'primary', className: 'font-medium' })}>{language}</dd>
+          </div>
+        )}
+        {difficulty && (
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <dt class={textVariants({ type: 'label', size: 'sm' })}>Complexity</dt>
+            <dd class={textVariants({ type: 'small', tone: 'accent', className: 'font-medium' })}>{difficulty}</dd>
+          </div>
+        )}
+        <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+          <dt class={textVariants({ type: 'label', size: 'sm' })}>Sections</dt>
+          <dd class={textVariants({ type: 'small', tone: 'primary', className: 'font-medium' })}>{outlineItems.length}</dd>
+        </div>
+      </dl>
+    </header>
+
+    <!-- Clickable Spec Outline Rail (3 cols) + Open Spec Body & Inline Mini-Lab (9 cols) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      {specOutline.length > 0 && (
+        <aside class="lg:col-span-3 lg:sticky lg:top-24" aria-label="Spec Outline">
+          <details class="lg:hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 mb-4">
+            <summary class={textVariants({ type: 'label', tone: 'primary', className: 'cursor-pointer select-none' })}>
+              Spec Outline ({specOutline.length})
+            </summary>
+            <nav class="mt-3 pt-3 border-t border-[var(--border-subtle)] space-y-1.5">
+              {specOutline.map((heading) => (
+                <a
+                  href={`#${heading.slug}`}
+                  data-toc-link={heading.slug}
+                  class={textVariants({
+                    type: 'small',
+                    tone: 'inherit',
+                    className: `block py-1 no-underline ${heading.depth === 3 ? 'pl-5' : 'pl-3'}`,
+                  })}
+                >
+                  {heading.text}
+                </a>
+              ))}
+            </nav>
+          </details>
+
+          <nav class="hidden lg:block border-t border-[var(--border-strong)] pt-4">
+            <TextField type="label" size="sm" as="div" class="mb-3">
+              Spec Outline
+            </TextField>
+            <ul class="space-y-1">
+              {specOutline.map((heading) => (
+                <li>
+                  <a
+                    href={`#${heading.slug}`}
+                    data-toc-link={heading.slug}
+                    class={textVariants({
+                      type: 'body',
+                      size: 'sm',
+                      tone: 'inherit',
+                      className: `block py-1.5 leading-snug no-underline ${
+                        heading.depth === 3 ? 'pl-5 text-xs' : 'pl-3 text-[13px]'
+                      }`,
+                    })}
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+      )}
+
+      <div class:list={[specOutline.length > 0 ? 'lg:col-span-9' : 'lg:col-span-12', 'min-w-0']}>
+        {hasDemo && (
+          <div id="interactive-demo" class="scroll-mt-24 mb-10">
+            <slot name="demo" />
+          </div>
+        )}
+        {!hasDemo && <slot name="demo" />}
+
+        <article class="markdown-body w-full">
+          <slot />
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <ArticleEnhancements />
+</BaseLayout>

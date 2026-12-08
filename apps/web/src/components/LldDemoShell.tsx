@@ -1,5 +1,5 @@
 import React from 'react';
-import { buttonVariants, cardVariants, badgeVariants, panelVariants, type PanelVariant } from '@repo/ui';
+import { buttonVariants, cardVariants, badgeVariants, panelVariants, TextField, type PanelVariant } from '@repo/ui';
 import { RotateCcw, ChevronUp, ChevronDown, Terminal } from 'lucide-react';
 
 export interface LldDemoStatus {
@@ -46,18 +46,18 @@ export default function LldDemoShell({
       })}
     >
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[var(--bg-surface-muted)] border-b-2 border-stone-900 dark:border-stone-700">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-[var(--bg-surface-alt)] border-b border-[var(--border-subtle)]">
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
           <span className={badgeVariants({ variant: 'secondary', size: 'xs' })}>
             Try It Live
           </span>
-          <span className="font-mono text-xs font-bold text-[var(--ink-primary)] truncate">
+          <TextField type="code" className="font-medium truncate">
             {title}
-          </span>
+          </TextField>
           {subtitle && (
-            <span className="hidden sm:inline font-mono text-[11px] text-[var(--ink-muted)] truncate">
+            <TextField type="small" className="hidden sm:inline truncate">
               · {subtitle}
-            </span>
+            </TextField>
           )}
         </div>
 

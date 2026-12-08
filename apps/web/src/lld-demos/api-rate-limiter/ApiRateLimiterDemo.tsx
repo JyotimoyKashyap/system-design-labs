@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { badgeVariants, Button, buttonVariants, filterTabVariants, Panel, tagVariants } from '@repo/ui';
+import { badgeVariants, Button, buttonVariants, filterTabVariants, Panel, tagVariants, TextField } from '@repo/ui';
 import { Activity, Clock, FastForward, ShieldAlert, ShieldCheck, Users, Zap } from 'lucide-react';
 import type { LldDemoComponentProps } from '../../components/LldDemoShell';
 import StrategyVisualizer, { type RequestPulse } from './StrategyVisualizer';
@@ -187,9 +187,9 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
       {/* Top Controls: Algorithm, Tier, Client */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-dashed border-stone-300 dark:border-stone-800">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mr-1">
+          <TextField type="label" className="mr-1">
             Strategy:
-          </span>
+          </TextField>
           {ALGORITHMS.map((alg) => (
             <Button
               key={alg.id}
@@ -205,9 +205,9 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)] mr-1">
+          <TextField type="label" className="mr-1">
             Tier:
-          </span>
+          </TextField>
           {TIERS.map((t) => (
             <Button
               key={t.id}
@@ -229,9 +229,9 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
         <div className="lg:col-span-6 space-y-4">
           {/* Active Client Switcher */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+            <TextField type="label" className="inline-flex items-center gap-1">
               <Users size={13} /> Caller:
-            </span>
+            </TextField>
             {DEMO_CLIENTS.map((c) => (
               <Button
                 key={c.id}
@@ -249,13 +249,13 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
           {/* Live Quota / Token Meter */}
           <Panel variant="default" className="p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-xs font-black uppercase tracking-wider text-[var(--ink-primary)]">
+              <TextField type="label" tone="primary">
                 {algorithm === 'leaky-bucket'
                   ? 'Queue Headroom'
                   : algorithm === 'sliding-window'
                     ? 'Window Quota'
                     : 'Token Bucket'}
-              </span>
+              </TextField>
               <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[var(--ink-muted)]">
                 <Clock size={12} />
                 {activeSnapshot.nextRefillInMs > 0
@@ -271,10 +271,10 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
                 return (
                   <div
                     key={i}
-                    className={`h-7 border-2 rounded-none transition-all duration-150 ${
+                    className={`h-7 border rounded-none transition-all duration-150 ${
                       filled
-                        ? 'bg-[var(--brand-secondary)] border-stone-900 shadow-[2px_2px_0px_0px_var(--shadow-color)]'
-                        : 'bg-[var(--bg-surface-muted)] border-[var(--border-muted)]'
+                        ? 'bg-[var(--brand-emerald)]/85 border-[var(--brand-emerald)]'
+                        : 'bg-[var(--bg-surface-alt)] border-[var(--border-subtle)]'
                     }`}
                     title={filled ? 'Available unit' : 'Consumed unit'}
                   />
@@ -393,10 +393,10 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
                   onClick={() => handleClientSwitch(client.id)}
                   className={buttonVariants({
                     variant: isSelected ? 'default' : 'ghost',
-                    className: `p-3 h-auto flex-col items-stretch text-left font-mono border-2 ${
+                    className: `p-3 h-auto flex-col items-stretch text-left font-mono border ${
                       isSelected
-                        ? 'border-stone-900 dark:border-stone-200 bg-[var(--bg-surface)]'
-                        : 'border-[var(--border-muted)] bg-[var(--bg-surface-muted)] opacity-85 hover:opacity-100'
+                        ? 'border-[var(--border-strong)] bg-[var(--bg-surface)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface-alt)]/50 opacity-85 hover:opacity-100'
                     }`,
                   })}
                 >
@@ -417,7 +417,7 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
                   <div className="w-full h-1.5 bg-[var(--border-subtle)] overflow-hidden">
                     <div
                       className={`h-full transition-all duration-150 ${
-                        isEmpty ? 'bg-[var(--brand-rose)]' : 'bg-[var(--brand-secondary)]'
+                        isEmpty ? 'bg-[var(--brand-rose)]' : 'bg-[var(--brand-emerald)]'
                       }`}
                       style={{
                         width: `${Math.round((client.snapshot.remaining / client.snapshot.capacity) * 100)}%`,

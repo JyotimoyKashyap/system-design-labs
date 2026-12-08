@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowRight } from 'lucide-react';
-import { Panel, tagVariants, badgeVariants } from '@repo/ui';
+import { Panel, tagVariants, badgeVariants, TextField } from '@repo/ui';
 import type { ClientBucketSnapshot, RateLimitAlgorithm } from './engine';
 
 export interface RequestPulse {
@@ -89,21 +89,21 @@ function TokenBucketVisual({
               +1 / {rateSec}s
             </span>
             {nextRefillInMs > 0 && (
-              <span className="w-2 h-2 bg-[var(--brand-secondary)] border border-stone-900 inline-block animate-bounce" />
+              <span className="w-2 h-2 bg-[var(--accent)] border border-[var(--border-strong)] inline-block animate-bounce" />
             )}
           </div>
 
           {/* Open-top U-shaped Bucket */}
-          <div className="relative w-28 h-20 border-l-3 border-b-3 border-r-3 border-stone-900 dark:border-stone-200 bg-[var(--bg-surface-muted)] overflow-hidden flex flex-col justify-end">
+          <div className="relative w-28 h-20 border-l-2 border-b-2 border-r-2 border-[var(--border-strong)] bg-[var(--bg-surface-alt)] overflow-hidden flex flex-col justify-end">
             <div
-              className="w-full bg-[var(--brand-secondary)]/85 border-t-2 border-stone-900 transition-all duration-200"
+              className="w-full bg-[var(--brand-emerald)]/75 border-t border-[var(--border-strong)] transition-all duration-200"
               style={{ height: `${fillPct}%` }}
             />
             <div className="absolute inset-0 p-1.5 flex flex-wrap-reverse content-start gap-1 pointer-events-none">
               {Array.from({ length: remaining }, (_, i) => (
                 <span
                   key={i}
-                  className="w-3 h-3 border border-stone-900 bg-[var(--bg-surface)]/90 inline-block"
+                  className="w-3 h-3 border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 inline-block"
                 />
               ))}
             </div>
@@ -134,11 +134,11 @@ function TokenBucketVisual({
       </div>
 
       {/* Caption */}
-      <div className="font-mono text-[11px] text-stone-500 dark:text-stone-400 sm:text-right max-w-xs leading-relaxed">
-        <strong className="text-stone-900 dark:text-stone-100 block">Token Bucket</strong>
+      <TextField type="small" as="div" className="sm:text-right max-w-xs leading-relaxed">
+        <strong className="text-[var(--ink-primary)] block font-medium">Token Bucket</strong>
         Refills at a steady rate into a fixed-capacity bucket, allowing instantaneous bursts up to{' '}
         <strong>{capacity}</strong>.
-      </div>
+      </TextField>
     </div>
   );
 }
@@ -286,11 +286,11 @@ function LeakyBucketVisual({
       </div>
 
       {/* Caption */}
-      <div className="font-mono text-[11px] text-stone-500 dark:text-stone-400 sm:text-right max-w-xs leading-relaxed">
-        <strong className="text-stone-900 dark:text-stone-100 block">Leaky Bucket</strong>
+      <TextField type="small" as="div" className="sm:text-right max-w-xs leading-relaxed">
+        <strong className="text-[var(--ink-primary)] block font-medium">Leaky Bucket</strong>
         Buffers incoming bursts in a queue and drains out the bottom hole at a constant rate—excess
         overflows as <strong>429</strong>.
-      </div>
+      </TextField>
     </div>
   );
 }

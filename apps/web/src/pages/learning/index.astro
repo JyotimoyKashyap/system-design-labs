@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import TextField from '../../components/TextField.astro';
 import { getCollection } from 'astro:content';
-import { buttonVariants, cardVariants, badgeVariants, tagVariants, filterTabVariants, panelVariants, type BadgeVariant } from '@repo/ui';
+import { buttonVariants, cardVariants, badgeVariants, tagVariants, filterTabVariants, panelVariants, textVariants, type BadgeVariant } from '@repo/ui';
 import { url } from '../../utils/url';
 
 const learningEntries = (await getCollection('learning')).sort(
@@ -39,26 +40,30 @@ const btnVariants = filterTabVariants({ size: 'sm', className: 'filter-btn' });
 ---
 
 <BaseLayout
-  title="Learning Hub • JyotimoyKashyap"
+  title="Learning Hub • Jyotimoy Kashyap"
   description="Core engineering concepts, algorithmic problem-solving patterns, and curated industry clippings from technical reading."
   image="/og/sections/learning.png"
 >
   <div class="w-full">
-    <!-- Header -->
-    <header class="pb-8 mb-10 border-b-3 border-stone-900 dark:border-stone-800">
-      <div class="flex items-center gap-2 mb-2 font-mono text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-        <span>KNOWLEDGE &amp; CLIPPINGS</span>
-        <span>•</span>
-        <span>{learningEntries.length} {learningEntries.length === 1 ? 'ITEM' : 'ITEMS'}</span>
+    <!-- Editorial Monograph Header -->
+    <header class="pb-8 mb-10 border-b border-[var(--border-subtle)]">
+      <div class="flex items-center gap-2 mb-3">
+        <TextField type="label" tone="accent">
+          Knowledge &amp; Clippings
+        </TextField>
+        <TextField type="small">&middot;</TextField>
+        <TextField type="label" tone="accent">
+          {learningEntries.length} {learningEntries.length === 1 ? 'Item' : 'Items'}
+        </TextField>
       </div>
-      <h1 class="font-silkscreen not-italic text-3xl sm:text-4xl text-[var(--ink-primary)] mb-3">
+      <TextField type="heading" size="hero" class="mb-3">
         Learning Hub
-      </h1>
-      <p class="text-[var(--ink-muted)] text-lg font-sans leading-relaxed max-w-3xl">
-        Curated engineering primitives, algorithms, and deep industry readings synchronized directly from Obsidian vault notes and web clippings.
-      </p>
+      </TextField>
+      <TextField type="subheading" as="p" class="max-w-2xl">
+        Curated engineering primitives, algorithms, and deep industry readings synchronized from technical vault notes and clippings.
+      </TextField>
 
-      <!-- Category Filter Pills using @repo/ui filterTabVariants -->
+      <!-- Declarative Category Filter Tabs -->
       <div class="flex flex-wrap items-center gap-2 mt-6" id="filter-container">
         {categories.map((cat) => (
           <button
@@ -68,14 +73,14 @@ const btnVariants = filterTabVariants({ size: 'sm', className: 'filter-btn' });
             aria-pressed={cat === 'All' ? 'true' : 'false'}
             class={btnVariants}
           >
-            {cat === 'All' ? 'ALL' : cat + 'S'}
+            {cat === 'All' ? 'All' : cat + 's'}
           </button>
         ))}
       </div>
     </header>
 
     <!-- Learning Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="learning-grid">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" id="learning-grid">
       {learningEntries.map((item) => {
         const domain = getSourceDomain(item.data.sourceUrl);
         return (
@@ -83,54 +88,50 @@ const btnVariants = filterTabVariants({ size: 'sm', className: 'filter-btn' });
             data-category={item.data.category.toLowerCase()}
             class={cardVariants({
               variant: 'interactive',
-              className: 'p-6 sm:p-7 flex flex-col justify-between learning-card',
+              className: 'p-6 flex flex-col justify-between learning-card',
             })}
           >
             <div>
-              <!-- Top Badges & Meta -->
               <div class="flex items-center justify-between gap-2 mb-4">
                 <span class={badgeVariants({ variant: getCategoryBadgeVariant(item.data.category), size: 'sm' })}>
                   {item.data.category}
                 </span>
 
                 {item.data.readTimeMinutes && (
-                  <span class={tagVariants({ variant: 'default' })}>
+                  <span class={tagVariants({ variant: 'muted' })}>
                     {item.data.readTimeMinutes} min read
                   </span>
                 )}
               </div>
 
-              <!-- Card Title -->
-              <h2 class="font-sans font-black text-2xl text-[var(--ink-primary)] mb-3 leading-snug tracking-tight not-italic">
+              <h2 class="mb-2.5">
                 <a
                   href={url(`/learning/${item.id}`)}
-                  class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors no-underline text-[var(--ink-primary)]"
+                  class={textVariants({ type: 'heading', size: 'md', className: 'hover:text-[var(--accent)] transition-colors no-underline block leading-snug' })}
                 >
                   {item.data.title}
                 </a>
               </h2>
 
-              <p class="text-[var(--ink-secondary)] text-sm leading-relaxed mb-5 font-sans">
+              <TextField type="body" size="sm" tone="muted" class="mb-5">
                 {item.data.description}
-              </p>
+              </TextField>
 
-              <!-- Optional Author / Source Pill for Clippings -->
               {(item.data.author || domain) && (
-                <div class={panelVariants({ variant: 'inset', className: 'mb-5 p-2.5 font-mono text-xs text-[var(--ink-muted)] flex items-center justify-between gap-2' })}>
+                <div class={panelVariants({ variant: 'inset', className: textVariants({ type: 'small', className: 'mb-5 px-3 py-2 flex items-center justify-between gap-2' }) })}>
                   {item.data.author && (
                     <span class="truncate">
-                      By <strong class="text-[var(--ink-primary)]">{item.data.author}</strong>
+                      By <strong class="text-[var(--ink-primary)] font-medium">{item.data.author}</strong>
                     </span>
                   )}
                   {domain && (
-                    <span class="font-bold text-[var(--ink-muted)] shrink-0">
+                    <TextField type="small" tone="subtle" class="shrink-0">
                       {domain}
-                    </span>
+                    </TextField>
                   )}
                 </div>
               )}
 
-              <!-- Tags -->
               <div class="flex flex-wrap gap-1.5 mb-6">
                 {item.data.tags.map((tag) => (
                   <span class={tagVariants({ variant: 'muted' })}>
@@ -140,8 +141,7 @@ const btnVariants = filterTabVariants({ size: 'sm', className: 'filter-btn' });
               </div>
             </div>
 
-            <!-- Bottom Actions -->
-            <div class="pt-4 border-t-2 border-[var(--border-subtle)] flex items-center justify-between gap-3">
+            <div class="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
               <a
                 href={url(`/learning/${item.id}`)}
                 class={buttonVariants({ variant: 'secondary', size: 'sm' })}
@@ -149,9 +149,9 @@ const btnVariants = filterTabVariants({ size: 'sm', className: 'filter-btn' });
                 Read {item.data.category} &rarr;
               </a>
 
-              <span class="font-mono text-xs text-[var(--ink-muted)] font-bold">
+              <TextField type="small">
                 {item.data.publishedAt}
-              </span>
+              </TextField>
             </div>
           </article>
         );
@@ -159,28 +159,31 @@ const btnVariants = filterTabVariants({ size: 'sm', className: 'filter-btn' });
     </div>
   </div>
 
-  <!-- Declarative attribute-based filtering (no hardcoded style class arrays) -->
-  <script is:inline>
-    document.addEventListener('DOMContentLoaded', () => {
-      const filterButtons = document.querySelectorAll('.filter-btn');
-      const cards = document.querySelectorAll('.learning-card');
+  <script>
+    function setupLearningFilters() {
+      const filterContainer = document.getElementById('filter-container');
+      const cards = document.querySelectorAll<HTMLElement>('.learning-card');
+      if (!filterContainer || cards.length === 0) return;
 
-      filterButtons.forEach((btn) => {
+      const buttons = filterContainer.querySelectorAll<HTMLButtonElement>('.filter-btn');
+      buttons.forEach((btn) => {
         btn.addEventListener('click', () => {
-          const filter = btn.getAttribute('data-filter');
-
-          filterButtons.forEach((b) => {
-            const isSelected = b === btn;
-            b.setAttribute('data-active', isSelected ? 'true' : 'false');
-            b.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          const filter = btn.dataset.filter || 'all';
+          buttons.forEach((b) => {
+            const active = b === btn;
+            b.dataset.active = active ? 'true' : 'false';
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
           });
-
           cards.forEach((card) => {
-            const cardCat = card.getAttribute('data-category');
-            card.style.display = filter === 'all' || cardCat === filter ? 'flex' : 'none';
+            const cat = card.dataset.category || '';
+            const visible = filter === 'all' || cat === filter;
+            card.style.display = visible ? 'flex' : 'none';
           });
         });
       });
-    });
+    }
+
+    setupLearningFilters();
+    document.addEventListener('astro:page-load', setupLearningFilters);
   </script>
 </BaseLayout>

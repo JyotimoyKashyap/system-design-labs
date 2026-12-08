@@ -20,7 +20,7 @@ test("Content Isolation: Notes pages strictly link only to notes hierarchy", () 
   assert.ok(!content.includes("/lld/"), "Notes page must not inject forced LLD links");
 });
 
-test("Content Isolation: LLD pages strictly link only to LLD hierarchy", () => {
+test("Content Isolation: LLD pages strictly link only to LLD hierarchy and omit Full Lab buttons", () => {
   const lldSlugPage = path.join(webSrcDir, "pages/lld/[slug].astro");
   assert.ok(fs.existsSync(lldSlugPage), "lld/[slug].astro must exist");
 
@@ -29,6 +29,7 @@ test("Content Isolation: LLD pages strictly link only to LLD hierarchy", () => {
   assert.match(content, /backLabel="Back to All LLD"/i, "LLD page backLabel must be 'Back to All LLD'");
   assert.ok(!content.includes("/labs/"), "LLD page must not inject forced lab links");
   assert.ok(!content.includes("/notes/"), "LLD page must not inject forced note links");
+  assert.ok(!content.includes("launchAppLink"), "LLD page must not include launchAppLink / Full Lab link");
 });
 
 test("Content Isolation: Learning pages strictly link only to learning hierarchy", () => {
@@ -43,11 +44,14 @@ test("Content Isolation: Learning pages strictly link only to learning hierarchy
   assert.ok(!content.includes("/lld/"), "Learning page must not inject forced LLD links");
 });
 
-test("Content Isolation: ContentLayout shell does not contain hardcoded cross-content links", () => {
-  const layoutPath = path.join(webSrcDir, "layouts/ContentLayout.astro");
-  const content = fs.readFileSync(layoutPath, "utf8");
+test("Content Isolation: EditorialLayout and SpecLayout do not inject hardcoded cross-content cards", () => {
+  for (const layoutName of ["EditorialLayout.astro", "SpecLayout.astro"]) {
+    const layoutPath = path.join(webSrcDir, "layouts", layoutName);
+    assert.ok(fs.existsSync(layoutPath), `${layoutName} must exist`);
+    const content = fs.readFileSync(layoutPath, "utf8");
 
-  assert.ok(!content.includes("Related Visualizer"), "ContentLayout must not inject forced visualizer cards");
-  assert.ok(!content.includes("Related Low-Level Design"), "ContentLayout must not inject forced LLD cards");
-  assert.ok(!content.includes("Accompanying Note"), "ContentLayout must not inject forced note cards");
+    assert.ok(!content.includes("Related Visualizer"), `${layoutName} must not inject forced visualizer cards`);
+    assert.ok(!content.includes("Related Low-Level Design"), `${layoutName} must not inject forced LLD cards`);
+    assert.ok(!content.includes("Accompanying Note"), `${layoutName} must not inject forced note cards`);
+  }
 });

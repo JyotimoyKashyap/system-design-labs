@@ -1,6 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
-import ContentLayout from '../../../layouts/ContentLayout.astro';
+import SpecLayout from '../../../layouts/SpecLayout.astro';
 
 export async function getStaticPaths() {
   const labs = await getCollection('labs');
@@ -11,10 +11,10 @@ export async function getStaticPaths() {
 }
 
 const { lab } = Astro.props;
-const { Content } = await render(lab);
+const { Content, headings } = await render(lab);
 ---
 
-<ContentLayout
+<SpecLayout
   title={`${lab.data.title} • Documentation`}
   description={lab.data.description}
   publishedAt="Interactive Lab Docs"
@@ -26,6 +26,7 @@ const { Content } = await render(lab);
   backLabel="Back to Labs Directory"
   launchAppLink={`/labs/${lab.data.id}`}
   launchAppLabel="Launch Interactive Simulation"
+  headings={headings}
 >
   <Content />
-</ContentLayout>
+</SpecLayout>

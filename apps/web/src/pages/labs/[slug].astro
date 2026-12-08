@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import TextField from '../../components/TextField.astro';
 import { getCollection } from 'astro:content';
 import { buttonVariants, badgeVariants } from '@repo/ui';
 import DynamicVisualizer from '../../components/DynamicVisualizer';
@@ -22,49 +23,45 @@ const { lab } = Astro.props;
   image={`/og/labs/${lab.data.id}.png`}
   fullscreen={true}
 >
-  <div class="flex flex-col h-[calc(100vh-73px)] bg-[var(--bg-canvas)]">
+  <div class="flex flex-col h-[calc(100vh-65px)] bg-[var(--bg-canvas)]">
     <!-- Top Action Toolbar -->
-    <div class="bg-[var(--bg-surface)] border-b-3 border-stone-900 dark:border-stone-800 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 z-30">
+    <div class="bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0 z-30">
       <div class="flex items-center gap-3">
         <a
           href={url('/labs')}
-          class={buttonVariants({ variant: 'tertiary', size: 'sm' })}
+          class={buttonVariants({ variant: 'outline', size: 'xs' })}
         >
           <span>&larr;</span>
           <span>Labs Directory</span>
         </a>
 
-        <div class="h-4 w-[2px] bg-[var(--border-muted)] hidden sm:block"></div>
+        <div class="h-4 w-px bg-[var(--border-subtle)] hidden sm:block"></div>
 
-        <div class="flex items-center gap-2">
-          <span
-            class={badgeVariants({ variant: 'orange', size: 'xs' })}
-            style={`background-color: ${lab.data.tagColor}; color: ${lab.data.tagTextColor};`}
-          >
+        <div class="flex items-center gap-2.5">
+          <span class={badgeVariants({ variant: 'secondary', size: 'xs' })}>
             {lab.data.tag}
           </span>
-          <h1 class="font-silkscreen not-italic font-bold text-sm sm:text-base text-[var(--ink-primary)] leading-none">
+          <TextField type="heading" size="sm" as="h1" class="leading-none">
             {lab.data.title}
-          </h1>
+          </TextField>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <span class="font-mono text-xs text-stone-500 dark:text-stone-400 hidden md:inline">
+        <TextField type="small" class="hidden md:inline">
           Interactive Simulation
-        </span>
+        </TextField>
         <a
           href={url(`/labs/${lab.data.id}/docs`)}
-          class={buttonVariants({ variant: 'secondary', size: 'sm' })}
+          class={buttonVariants({ variant: 'secondary', size: 'xs' })}
         >
-          <span>📖</span>
           <span>Read Docs</span>
         </a>
         <a
           href={lab.data.githubRepo || `https://github.com/JyotimoyKashyap/system-design-labs/tree/main/${lab.data.id}`}
           target="_blank"
           rel="noopener noreferrer"
-          class={buttonVariants({ variant: 'tertiary', size: 'sm' })}
+          class={buttonVariants({ variant: 'outline', size: 'xs' })}
         >
           GitHub Repo ↗
         </a>

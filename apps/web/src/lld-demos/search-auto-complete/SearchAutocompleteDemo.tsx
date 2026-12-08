@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { badgeVariants, Button, filterTabVariants, Input, Panel, tagVariants } from '@repo/ui';
+import { badgeVariants, Button, filterTabVariants, Input, Panel, tagVariants, TextField } from '@repo/ui';
 import { ArrowUpRight, Clock, Database, Layers, Search, Send } from 'lucide-react';
 import type { LldDemoComponentProps } from '../../components/LldDemoShell';
 import {
@@ -148,7 +148,7 @@ export default function SearchAutocompleteDemo({ onStatus }: LldDemoComponentPro
     }
     return (
       <>
-        <span className="bg-[var(--brand-secondary)]/50 dark:bg-[var(--brand-secondary)]/30 text-[var(--ink-primary)] font-black px-0.5">
+        <span className="bg-[var(--accent-soft)] text-[var(--accent)] font-semibold px-0.5">
           {text.slice(0, cleanPrefix.length)}
         </span>
         <span>{text.slice(cleanPrefix.length)}</span>
@@ -161,9 +161,9 @@ export default function SearchAutocompleteDemo({ onStatus }: LldDemoComponentPro
       {/* Top Controls: Ranking Strategy & Write Buffering */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-dashed border-stone-300 dark:border-stone-800">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+          <TextField type="label">
             Ranking:
-          </span>
+          </TextField>
           <Button
             type="button"
             onClick={() => handleRankingChange('frequency')}
@@ -195,9 +195,9 @@ export default function SearchAutocompleteDemo({ onStatus }: LldDemoComponentPro
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+          <TextField type="label">
             Writes:
-          </span>
+          </TextField>
           <Button
             type="button"
             onClick={() => handleBatchToggle(false)}
@@ -380,7 +380,7 @@ export default function SearchAutocompleteDemo({ onStatus }: LldDemoComponentPro
                       </div>
                       <div className="w-full h-2 bg-[var(--bg-surface-muted)] border border-[var(--border-color)] overflow-hidden">
                         <div
-                          className="h-full bg-[var(--brand-secondary)] transition-all duration-200"
+                          className="h-full bg-[var(--accent)] transition-all duration-200"
                           style={{ width: `${widthPct}%` }}
                         />
                       </div>
@@ -394,9 +394,9 @@ export default function SearchAutocompleteDemo({ onStatus }: LldDemoComponentPro
           {/* Ingestion Buffer Card */}
           <Panel variant="muted" className="p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-black uppercase tracking-wider text-[var(--ink-primary)]">
+              <TextField type="label" tone="primary" className="inline-flex items-center gap-1.5">
                 <Database size={13} /> Ingestion Buffer
-              </span>
+              </TextField>
               <span className="font-mono text-[11px] font-bold text-[var(--ink-muted)]">
                 {batchMode ? `${pendingCount}/3 pending` : 'Instant (1/1)'}
               </span>

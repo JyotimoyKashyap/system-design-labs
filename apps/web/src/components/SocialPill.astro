@@ -5,30 +5,21 @@ interface Props {
   href: string;
   label: string;
   count?: string;
-  variant?: 'default' | 'highlight';
-  bgClass?: string;
-  darkBgClass?: string;
 }
 
-const { href, label, count, variant = 'default', bgClass, darkBgClass } = Astro.props;
-
-const backgroundStyle = bgClass
-  ? `${bgClass} ${darkBgClass || ''}`.trim()
-  : variant === 'highlight'
-    ? 'bg-amber-300 hover:bg-amber-400 text-stone-950 dark:bg-amber-400 dark:hover:bg-amber-300 dark:text-stone-950'
-    : undefined;
+const { href, label, count } = Astro.props;
 ---
 
 <a
   href={href}
   target="_blank"
   rel="noopener noreferrer"
-  class={buttonVariants({ variant: 'default', className: backgroundStyle })}
+  class={buttonVariants({ variant: 'outline', size: 'sm' })}
 >
   <slot name="icon" />
   <span>{label}</span>
   {count && (
-    <span class={tagVariants({ variant: 'default', className: 'ml-0.5 py-0 px-1.5 text-[10px]' })}>
+    <span class={tagVariants({ variant: 'muted', className: 'ml-0.5 py-0 px-1.5 text-[10px]' })}>
       {count}
     </span>
   )}

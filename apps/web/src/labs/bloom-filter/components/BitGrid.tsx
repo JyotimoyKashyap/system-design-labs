@@ -9,7 +9,7 @@ interface BitGridProps {
 
 export function BitGrid({ bits, activeIndices, checkSuccess }: BitGridProps) {
   return (
-    <Panel variant="default" className="grid grid-cols-8 sm:grid-cols-16 gap-1.5 sm:gap-2 p-4 sm:p-6 border-3 shadow-[var(--shadow-md)] max-w-full overflow-x-auto">
+    <Panel variant="default" className="grid grid-cols-8 sm:grid-cols-16 gap-1.5 sm:gap-2 p-4 sm:p-6 border border-[var(--border-subtle)] max-w-full overflow-x-auto">
       {bits.map((bit, idx) => {
         const isActive = activeIndices.includes(idx);
         

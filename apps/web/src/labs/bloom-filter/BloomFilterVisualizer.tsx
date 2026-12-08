@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { BloomFilter } from './core/BloomFilter';
 import { BitGrid } from './components/BitGrid';
 import { Plus, Search, RotateCcw } from 'lucide-react';
-import { Badge, Button, Input, Panel } from '@repo/ui';
+import { Badge, Button, Input, Panel, TextField } from '@repo/ui';
 
 export default function BloomFilterVisualizer() {
   const [resetKey, setResetKey] = useState(0);
@@ -55,12 +55,12 @@ export default function BloomFilterVisualizer() {
           <Badge variant="emerald" size="xs" className="mb-4">
             Probabilistic Data Structures
           </Badge>
-          <h2 className="text-2xl sm:text-3xl font-silkscreen not-italic text-[var(--ink-primary)] mb-4 tracking-tight leading-tight">
+          <TextField type="heading" className="mb-4 leading-tight">
             Bloom Filter
-          </h2>
-          <p className="text-[var(--ink-muted)] text-sm sm:text-base leading-relaxed font-medium mb-8">
+          </TextField>
+          <TextField type="body" tone="muted" className="mb-8">
             A space-efficient probabilistic data structure. It guarantees that false negatives are impossible: an element is either <strong>definitely not</strong> in the set, or <strong>probably</strong> in the set.
-          </p>
+          </TextField>
 
           <form onSubmit={handleAdd} className="w-full flex flex-col gap-4 mb-6">
             <Input 

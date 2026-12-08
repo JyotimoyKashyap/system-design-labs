@@ -1,7 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
-import ContentLayout from '../../layouts/ContentLayout.astro';
-import { panelVariants, badgeVariants } from '@repo/ui';
+import EditorialLayout from '../../layouts/EditorialLayout.astro';
+import TextField from '../../components/TextField.astro';
+import { panelVariants, badgeVariants, textVariants } from '@repo/ui';
 
 export async function getStaticPaths() {
   const learningEntries = await getCollection('learning');
@@ -12,10 +13,10 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 ---
 
-<ContentLayout
+<EditorialLayout
   title={entry.data.title}
   description={entry.data.description}
   publishedAt={entry.data.publishedAt}
@@ -25,25 +26,26 @@ const { Content } = await render(entry);
   image={`/og/learning/${entry.id}.png`}
   backLink="/learning"
   backLabel="Back to All Learning"
+  headings={headings}
 >
   {entry.data.sourceUrl && (
     <aside class={panelVariants({ variant: 'callout', className: 'mb-8 p-4' })}>
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2.5">
           <span class={badgeVariants({ variant: 'amber', size: 'xs' })}>
             Source Clipping
           </span>
           {entry.data.author && (
-            <span class="font-sans text-xs text-[var(--ink-secondary)]">
+            <TextField type="body" size="sm" as="span" class="text-xs">
               Curated from <strong class="text-[var(--ink-primary)]">{entry.data.author}</strong>
-            </span>
+            </TextField>
           )}
         </div>
         <a
           href={entry.data.sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="font-mono text-xs font-bold text-[var(--link-color)] hover:underline flex items-center gap-1"
+          class={textVariants({ type: 'code', className: 'font-medium hover:text-[var(--accent)] underline decoration-[var(--accent)] underline-offset-4 flex items-center gap-1' })}
         >
           <span>View Original Source ↗</span>
         </a>
@@ -52,4 +54,4 @@ const { Content } = await render(entry);
   )}
 
   <Content />
-</ContentLayout>
+</EditorialLayout>

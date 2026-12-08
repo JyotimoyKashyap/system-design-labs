@@ -1,5 +1,6 @@
 ---
-import { cardVariants, badgeVariants, tagVariants } from '@repo/ui';
+import { cardVariants, badgeVariants, tagVariants, textVariants } from '@repo/ui';
+import TextField from './TextField.astro';
 
 interface Props {
   href: string;
@@ -8,8 +9,6 @@ interface Props {
   title: string;
   description: string;
   actionText: string;
-  tagBgColor?: string;
-  tagTextColor?: string;
 }
 
 const {
@@ -19,42 +18,33 @@ const {
   title,
   description,
   actionText,
-  tagBgColor,
-  tagTextColor,
 } = Astro.props;
 ---
 
 <a
   href={href}
-  class={cardVariants({ variant: 'interactive', className: 'group h-full p-6 sm:p-7 no-underline relative select-none' })}
+  class={cardVariants({ variant: 'interactive', className: 'group h-full p-6 no-underline relative select-none' })}
 >
-  <!-- Top Bar: Tag & Count -->
   <div class="flex items-center justify-between gap-2 mb-4">
-    <span
-      class={badgeVariants({ variant: 'orange', size: 'sm' })}
-      style={tagBgColor ? `background-color: ${tagBgColor}; color: ${tagTextColor || '#ffffff'};` : undefined}
-    >
+    <span class={badgeVariants({ variant: 'secondary', size: 'xs' })}>
       {tag}
     </span>
-    <span class={tagVariants({ variant: 'default' })}>
+    <span class={tagVariants({ variant: 'muted' })}>
       {count}
     </span>
   </div>
 
-  <!-- Title (Non-italic, bold sans-serif) -->
-  <h3 class="font-sans font-black text-2xl text-[var(--ink-primary)] mb-2 leading-snug tracking-tight not-italic">
+  <TextField type="heading" size="md" as="h3" class="mb-2 leading-snug">
     {title}
-  </h3>
+  </TextField>
 
-  <!-- Description -->
-  <p class="text-[var(--ink-muted)] text-sm leading-relaxed mb-6 flex-grow font-sans">
+  <TextField type="body" size="sm" tone="muted" class="mb-6 flex-grow">
     {description}
-  </p>
+  </TextField>
 
-  <!-- Action Link -->
-  <div class="pt-3 border-t-2 border-dashed border-[var(--border-subtle)] flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-primary)] group-hover:text-amber-700 dark:group-hover:text-amber-400">
+  <div class={textVariants({ type: 'label', size: 'lg', tone: 'primary', className: 'pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between group-hover:text-[var(--accent)] transition-colors' })}>
     <span>{actionText}</span>
-    <span class="text-base transition-transform group-hover:translate-x-1.5 leading-none">
+    <span class="text-sm transition-transform group-hover:translate-x-1 leading-none">
       &rarr;
     </span>
   </div>

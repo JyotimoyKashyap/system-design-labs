@@ -1,0 +1,166 @@
+---
+// Shared client runtime for Editorial & Spec layouts:
+// 1) Token-synced Mermaid renderer (light Warm Paper <-> dark Warm Graphite)
+// 2) Active clickable Outline / TOC IntersectionObserver
+---
+
+<script>
+  import { getMermaidThemeConfig } from '@repo/ui';
+
+  let isRendering = false;
+  let pendingThemeChange = false;
+
+  async function initMermaid() {
+    const mermaidNodes = document.querySelectorAll<HTMLElement>(
+      'pre[data-language="mermaid"], pre > code.language-mermaid, .language-mermaid'
+    );
+    for (let i = 0; i < mermaidNodes.length; i++) {
+      const node = mermaidNodes[i];
+      const pre = node.tagName.toLowerCase() === 'pre' ? node : node.closest('pre') || node;
+      if (pre.closest('.mermaid-wrapper')) continue;
+      const code = pre.textContent?.trim() || '';
+      if (!code) continue;
+
+      const wrapper = document.createElement('div');
+      wrapper.className =
+        'mermaid-wrapper my-8 p-4 sm:p-6 border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex justify-center overflow-x-auto';
+      wrapper.dataset.mermaidCode = code;
+      pre.replaceWith(wrapper);
+    }
+
+    await renderAllMermaids();
+  }
+
+  async function renderAllMermaids() {
+    if (isRendering) {
+      pendingThemeChange = true;
+      return;
+    }
+    isRendering = true;
+
+    const wrappers = document.querySelectorAll<HTMLElement>('.mermaid-wrapper[data-mermaid-code]');
+    if (wrappers.length === 0) {
+      isRendering = false;
+      return;
+    }
+
+    try {
+      const { default: mermaid } = await import('mermaid');
+      const isDark = document.documentElement.classList.contains('dark');
+      mermaid.initialize(getMermaidThemeConfig(isDark));
+
+      for (let i = 0; i < wrappers.length; i++) {
+        const wrapper = wrappers[i];
+        const code = wrapper.dataset.mermaidCode;
+        if (!code) continue;
+
+        try {
+          const id = `mermaid-${Date.now()}-${i}-${Math.random().toString(36).substring(2, 7)}`;
+          const { svg } = await mermaid.render(id, code);
+          wrapper.innerHTML = svg;
+        } catch (err) {
+          console.warn('Mermaid rendering skipped for block', i, err);
+        }
+      }
+    } catch (e) {
+      console.error('Failed to load or render mermaid diagrams', e);
+    } finally {
+      isRendering = false;
+      if (pendingThemeChange) {
+        pendingThemeChange = false;
+        renderAllMermaids();
+      }
+    }
+  }
+
+  function setupTocObserver() {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    if (links.length === 0) return;
+
+    const setActive = (slug: string) => {
+      links.forEach((link) => {
+        const isActive = link.dataset.tocLink === slug;
+        link.dataset.active = isActive ? 'true' : 'false';
+        if (isActive) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    };
+
+    const targets = links
+      .map((link) => {
+        const slug = link.dataset.tocLink;
+        return slug ? document.getElementById(slug) : null;
+      })
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (targets.length === 0) return;
+
+    // Set initial active item
+    setActive(targets[0].id);
+
+    links.forEach((link) => {
+      link.addEventListener('click', () => {
+        if (link.dataset.tocLink) setActive(link.dataset.tocLink);
+      });
+    });
+
+    if (typeof IntersectionObserver === 'undefined') return;
+
+    const visibleIds = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            visibleIds.add(entry.target.id);
+          } else {
+            visibleIds.delete(entry.target.id);
+          }
+        });
+
+        const firstVisible = targets.find((el) => visibleIds.has(el.id));
+        if (firstVisible) {
+          setActive(firstVisible.id);
+        }
+      },
+      {
+        rootMargin: '-88px 0px -65% 0px',
+        threshold: [0, 1],
+      }
+    );
+
+    targets.forEach((target) => observer.observe(target));
+  }
+
+  let lastTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  const themeObserver = new MutationObserver(() => {
+    const currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    if (currentTheme !== lastTheme) {
+      lastTheme = currentTheme;
+      renderAllMermaids();
+    }
+  });
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+  window.addEventListener('theme-changed', () => {
+    const currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    if (currentTheme !== lastTheme) {
+      lastTheme = currentTheme;
+      renderAllMermaids();
+    }
+  });
+
+  function initArticleEnhancements() {
+    initMermaid();
+    setupTocObserver();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initArticleEnhancements);
+  } else {
+    initArticleEnhancements();
+  }
+  document.addEventListener('astro:page-load', initArticleEnhancements);
+</script>

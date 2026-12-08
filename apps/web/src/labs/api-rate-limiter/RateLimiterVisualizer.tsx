@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Badge, Button, buttonVariants, Panel } from "@repo/ui";
+import { Badge, Button, buttonVariants, Panel, TextField } from "@repo/ui";
 import { Play, Square } from "lucide-react";
 
 // Predefined Clients
@@ -97,12 +97,12 @@ export default function RateLimiterVisualizer() {
           <Badge variant="destructive" size="xs" className="mb-4">
             Traffic Control &amp; Abuse Prevention
           </Badge>
-          <h2 className="text-2xl sm:text-3xl font-silkscreen not-italic tracking-tight mb-2 text-[var(--ink-primary)]">
+          <TextField type="heading" className="mb-2">
             Rate Limiter
-          </h2>
-          <p className="text-[var(--ink-muted)] font-mono text-xs uppercase tracking-wider mb-6">
+          </TextField>
+          <TextField type="label" as="p" className="mb-6">
             Distributed Sharded Token Bucket
-          </p>
+          </TextField>
           
           <Panel variant="default" className="p-5 mb-6">
             <h3 className="font-bold uppercase font-mono tracking-wider text-xs mb-4 border-b-2 border-[var(--border-subtle)] pb-2 text-[var(--ink-primary)]">
@@ -167,7 +167,7 @@ export default function RateLimiterVisualizer() {
       <div className="flex-1 w-full h-full relative bg-[var(--bg-canvas)] overflow-hidden min-h-[500px]">
         
         {/* API Rate Limiter BOUNDARY BOX */}
-        <div className="absolute left-[25%] right-[15%] top-[10%] bottom-[35%] border-3 border-dashed border-[var(--border-muted)] z-0 flex justify-center bg-[var(--bg-surface-subtle)]/60">
+        <div className="absolute left-[25%] right-[15%] top-[10%] bottom-[35%] border border-dashed border-[var(--border-muted)] z-0 flex justify-center bg-[var(--bg-surface-subtle)]/60">
           <div className="bg-[var(--bg-surface-muted)] px-3 py-1 border-2 border-[var(--border-muted)] font-mono font-bold uppercase tracking-widest text-[var(--ink-muted)] text-xs absolute -top-3.5 shadow-sm">
             API Gateway &amp; Shard Cluster
           </div>
@@ -209,7 +209,7 @@ export default function RateLimiterVisualizer() {
         {/* Proxy Server */}
         <div className="absolute left-[50%] top-[50%] -translate-x-1/2 -translate-y-1/2 z-10">
           <Panel variant="default" className="w-28 sm:w-32 h-16 sm:h-20 flex flex-col items-center justify-center relative shadow-[var(--shadow-md)]">
-            <span className="font-silkscreen not-italic font-bold text-sm sm:text-base tracking-wider uppercase text-[var(--ink-primary)]">Proxy</span>
+            <TextField type="heading" size="sm" className="tracking-wide uppercase">Proxy</TextField>
             <span className="font-mono text-[9px] text-[var(--ink-muted)] uppercase tracking-widest mt-0.5">Token Bucket</span>
             <AnimatePresence>
               {activeShardIndex !== null && (

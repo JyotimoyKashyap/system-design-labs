@@ -4,7 +4,7 @@ import { Producer } from './simulation/Producer';
 import { ConsumerGroup } from './simulation/ConsumerGroup';
 import { PartitionGrid } from './components/PartitionGrid';
 import { Plus, Minus, Server, Users, Settings } from 'lucide-react';
-import { Badge, Button, Panel, tagVariants } from '@repo/ui';
+import { Badge, Button, Panel, TextField, tagVariants } from '@repo/ui';
 
 export default function KafkaVisualizer() {
   const brokerRef = useRef<Broker>(new Broker(3));
@@ -66,12 +66,12 @@ export default function KafkaVisualizer() {
           <Badge variant="orange" size="xs" className="mb-4">
             Event Streaming &amp; Partitioning
           </Badge>
-          <h2 className="text-2xl sm:text-3xl font-silkscreen not-italic text-[var(--ink-primary)] mb-2 tracking-tight">
+          <TextField type="heading" className="mb-2">
             Apache Kafka
-          </h2>
-          <p className="text-[var(--ink-muted)] text-sm leading-relaxed mb-6 font-medium">
+          </TextField>
+          <TextField type="body" size="sm" tone="muted" className="mb-6">
             Simulating an <strong>Append-Only Log</strong> with <strong>Consumer Groups</strong>. Messages are immutable and evenly partitioned. Consumers track their progress independently using offsets, and instantly rebalance partition ownership when you scale the group up or down!
-          </p>
+          </TextField>
 
           {/* Producer Panel */}
           <Panel variant="default" className="p-5 mb-6">
@@ -148,9 +148,9 @@ export default function KafkaVisualizer() {
       <div className="flex-1 w-full h-full relative flex flex-col justify-center bg-[var(--bg-canvas)] p-6 sm:p-10 overflow-y-auto min-h-[480px]">
         <Panel variant="default" className="w-full max-w-4xl mx-auto p-6 sm:p-8 shadow-[var(--shadow-md)]">
           <div className="flex justify-between items-center mb-6 pb-3 border-b-2 border-[var(--border-color)]">
-            <h3 className="font-silkscreen not-italic text-lg text-[var(--ink-primary)] font-bold">
+            <TextField type="heading" size="md" as="h3">
               Topic: &quot;events-stream&quot;
-            </h3>
+            </TextField>
             <span className={tagVariants({ variant: 'active' })}>
               3 Partitions
             </span>

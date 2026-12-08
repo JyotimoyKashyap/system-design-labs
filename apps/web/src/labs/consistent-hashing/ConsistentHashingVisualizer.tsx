@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { ConsistentHashing, type StorageNode } from './core/ConsistentHashing';
 import { HashRing, type ActiveMessage } from './components/HashRing';
 import { Plus, Play, Square, Trash2 } from 'lucide-react';
-import { Badge, Button, Panel } from '@repo/ui';
+import { Badge, Button, Panel, TextField } from '@repo/ui';
 
 export default function ConsistentHashingVisualizer() {
   const RING_SIZE = 16;
@@ -102,12 +102,12 @@ export default function ConsistentHashingVisualizer() {
         <Badge variant="blue" size="xs" className="mb-4 w-fit">
           Hash Ring Topologies
         </Badge>
-        <h2 className="text-2xl sm:text-3xl font-silkscreen not-italic text-[var(--ink-primary)] mb-4 tracking-tight leading-tight">
+        <TextField type="heading" className="mb-4 leading-tight">
           Consistent Hashing
-        </h2>
-        <p className="text-[var(--ink-muted)] text-sm sm:text-base leading-relaxed font-medium mb-8">
+        </TextField>
+        <TextField type="body" tone="muted" className="mb-8">
           A distributed hashing scheme that operates independently of the number of servers or objects. Essential for horizontal scale, caching layers, and minimal data migration.
-        </p>
+        </TextField>
 
         {/* Controls */}
         <div className="flex flex-col gap-4 mb-8 pb-6 border-b-2 border-dashed border-[var(--border-muted)]">

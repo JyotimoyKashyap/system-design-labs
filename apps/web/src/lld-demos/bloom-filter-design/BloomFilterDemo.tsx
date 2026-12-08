@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { badgeVariants, Button, filterTabVariants, Input, Panel, tagVariants } from '@repo/ui';
+import { badgeVariants, Button, filterTabVariants, Input, Panel, tagVariants, TextField } from '@repo/ui';
 import { Hash, Plus, Search, Sparkles, FlaskConical } from 'lucide-react';
 import type { LldDemoComponentProps } from '../../components/LldDemoShell';
 import {
@@ -362,7 +362,7 @@ export default function BloomFilterDemo({ onStatus }: LldDemoComponentProps) {
                       setInputKey(key);
                       querySingleKey(key);
                     }}
-                    className={tagVariants({ variant: 'default', className: 'hover:bg-[var(--brand-secondary)] hover:text-stone-950 font-normal normal-case tracking-normal' })}
+                    className={tagVariants({ variant: 'default', className: 'hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] font-normal normal-case tracking-normal' })}
                   >
                     {key}
                   </Button>
@@ -376,12 +376,12 @@ export default function BloomFilterDemo({ onStatus }: LldDemoComponentProps) {
         <div className="lg:col-span-7 space-y-3">
           <Panel variant="default" className="p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span className="font-mono text-xs font-black uppercase tracking-wider text-[var(--ink-primary)]">
+              <TextField type="label" tone="primary">
                 BitSet Array [0 .. {filter.bitArraySize - 1}]
-              </span>
-              <span className="font-mono text-[10px] text-[var(--ink-muted)]">
+              </TextField>
+              <TextField type="small" size="sm">
                 Murmur3 128-bit · Double Hashing
-              </span>
+              </TextField>
             </div>
 
             {/* Bit Cells */}
@@ -395,25 +395,25 @@ export default function BloomFilterDemo({ onStatus }: LldDemoComponentProps) {
 
                 if (isMissedZero) {
                   cellClass +=
-                    'bg-[var(--brand-primary)] border-stone-900 text-stone-950 scale-105 shadow-[2px_2px_0px_0px_var(--shadow-color)] z-10';
+                    'bg-[var(--brand-rose)] border-[var(--border-strong)] text-white z-10';
                 } else if (isActive && highlightMode === 'add') {
                   cellClass +=
-                    'bg-[var(--brand-secondary)] border-stone-900 text-stone-950 scale-105 shadow-[2px_2px_0px_0px_var(--shadow-color)] z-10';
+                    'bg-[var(--accent)] border-[var(--border-strong)] text-[var(--accent-ink)] z-10';
                 } else if (isActive && highlightMode === 'true-positive') {
                   cellClass +=
-                    'bg-emerald-400 border-stone-900 text-stone-950 scale-105 shadow-[2px_2px_0px_0px_var(--shadow-color)] z-10';
+                    'bg-[var(--brand-emerald)] border-[var(--border-strong)] text-white z-10';
                 } else if (isActive && highlightMode === 'false-positive') {
                   cellClass +=
-                    'bg-amber-400 border-stone-900 text-stone-950 scale-105 shadow-[2px_2px_0px_0px_var(--shadow-color)] z-10';
+                    'bg-[#b8860b] dark:bg-[#d4a64a] border-[var(--border-strong)] text-white dark:text-[#181817] z-10';
                 } else if (isActive && highlightMode === 'miss') {
                   cellClass +=
-                    'bg-emerald-200 dark:bg-emerald-900 border-stone-900 dark:border-emerald-400 text-stone-950 dark:text-emerald-100';
+                    'bg-[var(--bg-callout-success)] border-[var(--brand-emerald)] text-[var(--ink-primary)]';
                 } else if (isSet) {
                   cellClass +=
-                    'bg-stone-900 dark:bg-stone-200 border-stone-900 dark:border-stone-200 text-white dark:text-stone-950';
+                    'bg-[var(--ink-primary)] border-[var(--ink-primary)] text-[var(--bg-canvas)]';
                 } else {
                   cellClass +=
-                    'bg-[var(--bg-surface-muted)] border-[var(--border-muted)] text-[var(--ink-subtle)]';
+                    'bg-[var(--bg-surface-alt)] border-[var(--border-subtle)] text-[var(--ink-subtle)]';
                 }
 
                 return (
@@ -431,27 +431,27 @@ export default function BloomFilterDemo({ onStatus }: LldDemoComponentProps) {
             {/* Legend */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 pt-3 border-t border-dashed border-[var(--border-muted)] font-mono text-[10px] text-[var(--ink-muted)]">
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 border border-[var(--border-muted)] bg-[var(--bg-surface-muted)] inline-block" />
+                <span className="w-2.5 h-2.5 border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] inline-block" />
                 0 (Unset)
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 bg-stone-900 dark:bg-stone-200 inline-block" />
+                <span className="w-2.5 h-2.5 bg-[var(--ink-primary)] inline-block" />
                 1 (Set)
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 border border-stone-900 bg-[var(--brand-secondary)] inline-block" />
+                <span className="w-2.5 h-2.5 border border-[var(--border-strong)] bg-[var(--accent)] inline-block" />
                 Added
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 border border-stone-900 bg-emerald-400 inline-block" />
+                <span className="w-2.5 h-2.5 border border-[var(--border-strong)] bg-[var(--brand-emerald)] inline-block" />
                 Match
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 border border-stone-900 bg-amber-400 inline-block" />
+                <span className="w-2.5 h-2.5 border border-[var(--border-strong)] bg-[#b8860b] dark:bg-[#d4a64a] inline-block" />
                 False Positive
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 border border-stone-900 bg-[var(--brand-primary)] inline-block" />
+                <span className="w-2.5 h-2.5 border border-[var(--border-strong)] bg-[var(--brand-rose)] inline-block" />
                 Zero Miss
               </span>
             </div>

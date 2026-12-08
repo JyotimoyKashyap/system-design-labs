@@ -3,7 +3,7 @@ import { ClusterManager } from './simulation/ClusterManager';
 import type { NodeState } from './simulation/types';
 import { ClusterView } from './components/ClusterView';
 import { Play, RotateCcw, Loader2 } from 'lucide-react';
-import { Badge, Button } from '@repo/ui';
+import { Badge, Button, TextField } from '@repo/ui';
 
 export default function RaftVisualizer() {
   const clusterSize = 5;
@@ -52,12 +52,12 @@ export default function RaftVisualizer() {
           <Badge variant="orange" size="xs" className="mb-4">
             Consensus State Machine
           </Badge>
-          <h2 className="text-2xl sm:text-3xl font-silkscreen not-italic text-[var(--ink-primary)] mb-4 tracking-tight leading-tight">
+          <TextField type="heading" className="mb-4 leading-tight">
             Raft Consensus
-          </h2>
-          <p className="text-[var(--ink-muted)] text-sm sm:text-base leading-relaxed font-medium mb-8">
+          </TextField>
+          <TextField type="body" tone="muted" className="mb-8">
             Watch distributed leader election in real-time. Nodes timeout asynchronously to become candidates. Click on any node to kill or revive it and observe fault-tolerant cluster failover!
-          </p>
+          </TextField>
 
           <div className="flex flex-wrap gap-3 mb-8">
             <Button onClick={handleStart} variant="primary" disabled={isRunning}>

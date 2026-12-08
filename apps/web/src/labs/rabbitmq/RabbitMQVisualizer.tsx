@@ -4,7 +4,7 @@ import { Producer } from './simulation/Producer';
 import { Consumer } from './simulation/Consumer';
 import { QueueView } from './components/QueueView';
 import { Plus, Minus, Server, Settings, Activity, Play, RotateCcw, Loader2 } from 'lucide-react';
-import { Badge, Button, Panel, tagVariants } from '@repo/ui';
+import { Badge, Button, Panel, TextField, tagVariants } from '@repo/ui';
 
 export default function RabbitMQVisualizer() {
   const brokerRef = useRef<Broker>(new Broker());
@@ -111,12 +111,12 @@ export default function RabbitMQVisualizer() {
           <Badge variant="purple" size="xs" className="mb-2">
             Message Brokers &amp; Work Queues
           </Badge>
-          <h2 className="text-xl sm:text-2xl font-silkscreen not-italic text-[var(--ink-primary)] tracking-tight">
+          <TextField type="heading" size="md">
             RabbitMQ Competing Consumers
-          </h2>
-          <p className="text-[var(--ink-muted)] text-xs sm:text-sm font-medium mt-1">
+          </TextField>
+          <TextField type="body" size="sm" tone="muted" className="mt-1">
             Asynchronous task queue with round-robin dispatch. Scale workers up or down to clear backlogs.
-          </p>
+          </TextField>
         </div>
 
         <div className="flex items-center gap-4 flex-wrap">

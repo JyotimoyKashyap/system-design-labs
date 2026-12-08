@@ -2,6 +2,7 @@ import * as React from "react"
 import { cn } from "../../lib/utils"
 import {
   cardVariants,
+  textVariants,
   type CardVariant,
   type CardVariantsOptions,
 } from "../../variants"
@@ -42,7 +43,7 @@ const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTML
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn("font-silkscreen not-italic text-xl sm:text-2xl leading-tight text-stone-900 dark:text-stone-100", className)}
+      className={cn(textVariants({ type: "heading", size: "md", tone: "primary" }), className)}
       {...props}
     />
   )

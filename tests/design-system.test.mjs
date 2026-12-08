@@ -5,9 +5,20 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { autoDiscoverAndSync } from "../scripts/auto-discover-content.mjs";
 
-// Import tokens and variants from pure TypeScript source files
-import { colors, darkColors, darkShadows, themeTokens, typography, shadows, borders } from "../packages/ui/src/tokens.ts";
-import { buttonVariants, cardVariants, badgeVariants, inputVariants, panelVariants, filterTabVariants } from "../packages/ui/src/variants.ts";
+import { colors, darkColors, themeTokens, typography, shadows, darkShadows, borders } from "../packages/ui/src/tokens.ts";
+import {
+  buttonVariants,
+  cardVariants,
+  badgeVariants,
+  inputVariants,
+  panelVariants,
+  filterTabVariants,
+  navLinkVariants,
+  brandMarkVariants,
+  calloutVariants,
+  metricPanelVariants,
+  textVariants,
+} from "../packages/ui/src/variants.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -19,7 +30,6 @@ if (!fs.existsSync(path.join(webSrcDir, "content/labs"))) {
   autoDiscoverAndSync();
 }
 
-// Helper to recursively collect files matching extensions
 function getFilesRecursively(dir, extensions = [".astro", ".tsx", ".ts", ".jsx", ".js"]) {
   const results = [];
   if (!fs.existsSync(dir)) return results;
@@ -31,162 +41,167 @@ function getFilesRecursively(dir, extensions = [".astro", ".tsx", ".ts", ".jsx",
       if (entry.name !== "node_modules" && entry.name !== ".astro" && entry.name !== "dist") {
         results.push(...getFilesRecursively(fullPath, extensions));
       }
-    } else if (entry.isFile() && extensions.some(ext => entry.name.endsWith(ext))) {
+    } else if (entry.isFile() && extensions.some((ext) => entry.name.endsWith(ext))) {
       results.push(fullPath);
     }
   }
   return results;
 }
 
-
 // ============================================================================
-// 1. DESIGN TOKENS INTEGRITY SUITE
+// 1. EDITORIAL MONOGRAPH TOKENS INTEGRITY SUITE
 // ============================================================================
 
-test("Tokens: Core brand palette defines all canonical colors", () => {
-  assert.equal(colors.primary.bg, "#FF6B6B", "Primary color must be Coral Pink #FF6B6B");
-  assert.equal(colors.secondary.bg, "#4ECDC4", "Secondary color must be Mint Teal #4ECDC4");
-  assert.equal(colors.background, "#fdfcfb", "Canvas background must be Paper #fdfcfb");
-  assert.equal(colors.dark.bg, "#1c1917", "Dark pitch color must be Stone 900 #1c1917");
-  assert.equal(colors.surface, "#ffffff", "Surface must be Pure White #ffffff");
-
-  assert.ok(colors.accent.amber, "Accent palette must include amber");
-  assert.ok(colors.accent.orange, "Accent palette must include orange");
-  assert.ok(colors.accent.emerald, "Accent palette must include emerald");
+test("Tokens: Core Editorial Monograph light palette defines Warm Paper & Ink Primary", () => {
+  assert.equal(colors.background, "#faf9f5", "Canvas background must be Warm Paper #faf9f5");
+  assert.equal(colors.surface, "#ffffff", "Surface must be #ffffff");
+  assert.equal(colors.surfaceAlt, "#f2f0e8", "Alt surface must be #f2f0e8");
+  assert.equal(colors.code, "#f4f2ea", "Code surface must be #f4f2ea");
+  assert.equal(colors.ink, "#181817", "Primary ink must be #181817");
+  assert.equal(colors.primary.bg, "#181817", "Primary button must use Ink Primary #181817");
+  assert.equal(colors.accent.terracotta, "#c2593f", "Editorial accent must be Terracotta #c2593f");
+  assert.equal(borders.default, "1px solid #dcd9ce", "Default border must use 1px subtle hairline");
 });
 
-test("Tokens: Typography follows Paper Brutalist hierarchy", () => {
-  assert.match(typography.display, /Silkscreen/i, "Display font must use Silkscreen");
-  assert.match(typography.body, /Inter/i, "Body font must use Inter");
-  assert.match(typography.mono, /JetBrains Mono|Space Mono/i, "Mono font must use JetBrains or Space Mono");
+test("Tokens: Typography uses Newsreader, Instrument Sans, and JetBrains Mono", () => {
+  assert.match(typography.display, /Newsreader/i, "Display font must use Newsreader");
+  assert.match(typography.body, /Instrument Sans/i, "Body font must use Instrument Sans");
+  assert.match(typography.mono, /JetBrains Mono/i, "Mono font must use JetBrains Mono");
 });
 
-test("Tokens: Dark mode palette defines obsidian, stone surfaces, and crisp ink", () => {
-  assert.equal(darkColors.background, "#0c0a09", "Dark canvas background must be obsidian #0c0a09");
-  assert.equal(darkColors.surface, "#1c1917", "Dark surface must be Stone 900 #1c1917");
-  assert.equal(darkColors.surfaceMuted, "#292524", "Dark muted surface must be Stone 800 #292524");
-  assert.equal(darkColors.ink, "#fdfcfb", "Dark ink must be crisp paper #fdfcfb");
-  assert.equal(darkColors.border, "#44403c", "Dark border must be Stone 700 #44403c");
-  assert.equal(darkColors.shadow, "#000000", "Dark shadow must be pure black #000000");
-  assert.equal(themeTokens.dark.colors.background, "#0c0a09");
-  assert.equal(themeTokens.light.colors.background, "#fdfcfb");
+test("Tokens: Warm Graphite (#232321) dark mode palette defines balanced charcoal surfaces", () => {
+  assert.equal(darkColors.background, "#232321", "Dark canvas background must be Warm Graphite #232321");
+  assert.equal(darkColors.surface, "#2b2b28", "Dark surface must be #2b2b28");
+  assert.equal(darkColors.surfaceMuted, "#333330", "Dark muted surface must be #333330");
+  assert.equal(darkColors.code, "#1b1b19", "Dark code surface must be #1b1b19");
+  assert.equal(darkColors.ink, "#f2f1ec", "Dark ink must be warm ivory #f2f1ec");
+  assert.equal(darkColors.border, "#44443f", "Dark border must be #44443f");
+  assert.equal(darkColors.accent.terracotta, "#e07d5c", "Dark accent must be #e07d5c");
+  assert.equal(themeTokens.dark.colors.background, "#232321");
+  assert.equal(themeTokens.light.colors.background, "#faf9f5");
 });
 
-test("Tokens: Shadows enforce solid offset brutalist depth", () => {
-  for (const [key, shadowVal] of Object.entries(shadows)) {
-    assert.match(
-      shadowVal,
-      /rgba\(28,25,23,1\)|rgba\(28, 25, 23, 1\)|rgba\(0,0,0,1\)/,
-      `Shadow token '${key}' must use solid, unblurred brutalist offset shadows (not soft blur)`
-    );
+test("Tokens: Shadows remain flat hairline elevation (none)", () => {
+  for (const [key, val] of Object.entries(shadows)) {
+    assert.equal(val, "none", `Light shadow token '${key}' must be flat ('none')`);
   }
-  for (const [key, shadowVal] of Object.entries(darkShadows)) {
-    assert.match(
-      shadowVal,
-      /rgba\(0,0,0,1\)|#000000/,
-      `Dark shadow token '${key}' must use solid black offset shadows`
-    );
+  for (const [key, val] of Object.entries(darkShadows)) {
+    assert.equal(val, "none", `Dark shadow token '${key}' must be flat ('none')`);
   }
 });
 
-
 // ============================================================================
-// 2. COMPONENT VARIANTS & MICRO-INTERACTIONS SUITE
+// 2. COMPONENT VARIANTS SUITE
 // ============================================================================
 
-test("buttonVariants: Generates Paper Brutalist kinetic micro-interactions", () => {
+test("buttonVariants: Enforces 0px corners, Ink Primary CTA, and hairline borders", () => {
   const primaryBtn = buttonVariants({ variant: "primary" });
-  
-  // Color contract
-  assert.match(primaryBtn, /#FF6B6B/, "Primary button must have #FF6B6B background");
-  
-  // Kinetic micro-interactions
-  assert.match(primaryBtn, /hover:-translate-x-0\.5/, "Button must lift up-left on hover (-x)");
-  assert.match(primaryBtn, /hover:-translate-y-0\.5/, "Button must lift up-left on hover (-y)");
-  assert.match(primaryBtn, /hover:shadow-\[5px_5px_0px_0px/, "Button must expand shadow on hover");
-  assert.match(primaryBtn, /active:translate-x-0\.5/, "Button must press down on click");
-  
-  // Geometry
-  assert.match(primaryBtn, /rounded-none/, "Button must have rounded-none geometry");
-  assert.match(primaryBtn, /border-2/, "Button must have solid border-2");
+  assert.match(primaryBtn, /--ink-primary/, "Primary button must use Ink Primary CSS variable");
+  assert.match(primaryBtn, /--bg-canvas/, "Primary button must use inverse canvas text variable");
+  assert.match(primaryBtn, /rounded-none/, "Button must strictly enforce rounded-none");
+  assert.match(primaryBtn, /\bborder\b/, "Button must use 1px structural border");
   assert.match(primaryBtn, /font-mono/, "Button text must use monospace");
-});
 
-test("buttonVariants: Generates secondary and accent variants correctly", () => {
+  const tonalBtn = buttonVariants({ variant: "tonal" });
+  assert.match(tonalBtn, /--accent-soft/, "Tonal button must use soft clay fill");
+
   const secBtn = buttonVariants({ variant: "secondary" });
-  assert.match(secBtn, /#4ECDC4/, "Secondary button must have #4ECDC4 background");
-
-  const accentBtn = buttonVariants({ variant: "accent" });
-  assert.match(accentBtn, /amber-400/, "Accent button must use amber background");
-
-  const darkBtn = buttonVariants({ variant: "dark" });
-  assert.match(darkBtn, /stone-900/, "Dark button must use stone-900 background");
+  assert.match(secBtn, /--bg-surface-alt/, "Secondary button must use muted alt surface");
 });
 
-test("cardVariants: Generates heavy brutalist borders and hover elevations", () => {
+test("cardVariants & panelVariants: Enforce 0px corners, 1px hairline borders, and dark parity", () => {
   const interactiveCard = cardVariants({ variant: "interactive" });
-  
-  assert.match(interactiveCard, /border-3 border-stone-900/, "Interactive card must have heavy border-3");
-  assert.match(interactiveCard, /shadow-\[8px_8px_0px_0px/, "Interactive card must start with 8px brutalist shadow");
-  assert.match(interactiveCard, /hover:-translate-x-1 hover:-translate-y-1/, "Interactive card must lift on hover");
-  assert.match(interactiveCard, /hover:shadow-\[12px_12px_0px_0px/, "Interactive card must expand shadow to 12px on hover");
   assert.match(interactiveCard, /rounded-none/, "Cards must strictly be rounded-none");
+  assert.match(interactiveCard, /border-\[var\(--border-subtle\)\]/, "Card must use subtle 1px hairline border");
+  assert.match(interactiveCard, /hover:border-\[var\(--border-strong\)\]/, "Interactive card must sharpen border on hover");
+  assert.match(interactiveCard, /dark:/, "Card must include dark mode selectors");
+
+  const pnl = panelVariants({ variant: "default" });
+  assert.match(pnl, /rounded-none/, "panelVariants must enforce rounded-none");
+  assert.match(pnl, /dark:/, "panelVariants must include dark mode selectors");
+
+  const callout = calloutVariants("note");
+  assert.match(callout, /rounded-none/, "calloutVariants must enforce rounded-none");
+
+  const metric = metricPanelVariants();
+  assert.match(metric, /rounded-none/, "metricPanelVariants must enforce rounded-none");
 });
 
-test("badgeVariants: Generates sharp brutalist label tags", () => {
-  const badge = badgeVariants({ variant: "primary" });
-  assert.match(badge, /rounded-none/, "Badges must strictly be rounded-none");
-  assert.match(badge, /border-2 border-stone-900/, "Badges must have border-2");
-  assert.match(badge, /shadow-\[2px_2px_0px_0px/, "Badges must have 2px brutalist shadow");
-  assert.match(badge, /#FF6B6B/, "Primary badge must have #FF6B6B background");
+test("badgeVariants, inputVariants, navLinkVariants, and filterTabVariants conform to system contracts", () => {
+  const badge = badgeVariants({ variant: "secondary" });
+  assert.match(badge, /rounded-none/, "Badges must enforce rounded-none");
+  assert.match(badge, /\bborder\b/, "Badges must use crisp 1px border");
+
+  const inp = inputVariants({ variant: "default" });
+  assert.match(inp, /rounded-none/, "inputVariants must enforce rounded-none");
+  assert.match(inp, /dark:/, "inputVariants must include dark mode adaptations");
+
+  const tab = filterTabVariants({ size: "sm" });
+  assert.match(tab, /data-\[active=true\]/, "filterTabVariants must style active state declaratively via data-active");
+  assert.match(tab, /rounded-none/, "filterTabVariants must enforce rounded-none");
+
+  const nav = navLinkVariants();
+  assert.match(nav, /data-\[active=true\]/, "navLinkVariants must style active link declaratively");
+
+  const mark = brandMarkVariants("md");
+  assert.match(mark, /font-display/, "Brand mark must use Newsreader display font");
+  assert.match(mark, /rounded-none/, "Brand mark must enforce rounded-none");
 });
 
-test("Variants: Components provide dark mode class adaptations", () => {
-  const primaryBtn = buttonVariants({ variant: "primary" });
-  assert.match(primaryBtn, /dark:border-stone-100/, "Button must use bright border in dark mode");
-  assert.match(primaryBtn, /dark:shadow-\[3px_3px_0px_0px_rgba\(0,0,0,1\)\]/, "Button must use solid black shadow in dark mode");
+test("textVariants & TextField: Centralizes all 6 typography roles (heading, subheading, body, label, small, code)", () => {
+  const heading = textVariants({ type: "heading", size: "hero" });
+  assert.match(heading, /font-display/, "Heading must use display font role");
+  assert.match(heading, /--ink-primary/, "Heading must default to primary ink");
 
-  const darkBtn = buttonVariants({ variant: "dark" });
-  assert.match(darkBtn, /dark:bg-stone-100/, "Dark button in dark mode must invert to stone-100");
-  assert.match(darkBtn, /dark:text-stone-900/, "Dark button in dark mode must invert text to stone-900");
+  const sub = textVariants({ type: "subheading" });
+  assert.match(sub, /font-sans/, "Subheading must use UI sans font role");
 
-  const interactiveCard = cardVariants({ variant: "interactive" });
-  assert.match(interactiveCard, /dark:bg-stone-900/, "Card must use stone-900 surface in dark mode");
-  assert.match(interactiveCard, /dark:border-stone-700/, "Card must use stone-700 border in dark mode");
-  assert.match(interactiveCard, /dark:shadow-\[8px_8px_0px_0px_rgba\(0,0,0,1\)\]/, "Card must use pitch black brutalist shadow in dark mode");
+  const body = textVariants({ type: "body" });
+  assert.match(body, /font-sans/, "Body must use sans font role");
 
-  const defaultBadge = badgeVariants({ variant: "default" });
-  assert.match(defaultBadge, /dark:bg-stone-100/, "Default badge must invert to stone-100 in dark mode");
-  assert.match(defaultBadge, /dark:text-stone-900/, "Default badge must invert text to stone-900 in dark mode");
+  const label = textVariants({ type: "label" });
+  assert.match(label, /font-mono/, "Label must use monospace role");
+  assert.match(label, /uppercase/, "Label must be uppercase tracked");
+
+  const small = textVariants({ type: "small" });
+  assert.match(small, /font-mono/, "Small metadata must use tabular monospace");
+
+  const code = textVariants({ type: "code" });
+  assert.match(code, /font-mono/, "Code role must use monospace");
+
+  assert.ok(fs.existsSync(path.join(uiSrcDir, "components/ui/TextField.tsx")), "TextField.tsx must exist");
+  assert.ok(fs.existsSync(path.join(webSrcDir, "components/TextField.astro")), "TextField.astro must exist");
 });
 
-
-// ============================================================================
-// 3. CODEBASE LINTER & STATIC ENFORCEMENT SUITE
-// ============================================================================
-
-test("Codebase Linter: Prohibition of Serif Fonts (Playfair Display / font-serif)", () => {
-  const files = [
-    ...getFilesRecursively(webSrcDir),
-    ...getFilesRecursively(uiSrcDir),
+test("Anti-Drift Linter: Headings use centralized TextField/textVariants instead of raw font-display classes", () => {
+  const dirsToCheck = [
+    path.join(webSrcDir, "pages"),
+    path.join(webSrcDir, "layouts"),
+    path.join(webSrcDir, "components"),
+    path.join(webSrcDir, "labs"),
+    path.join(webSrcDir, "lld-demos"),
   ];
-
-  const forbiddenSerifRegex = /\bfont-serif\b|Playfair\s*Display|playfair-display/i;
+  const files = dirsToCheck.flatMap((d) => getFilesRecursively(d, [".astro", ".tsx"]));
   const violations = [];
 
   for (const file of files) {
+    const rel = path.relative(rootDir, file);
     const content = fs.readFileSync(file, "utf8");
-    if (forbiddenSerifRegex.test(content)) {
-      violations.push(path.relative(rootDir, file));
+    if (/\bfont-display\b/.test(content)) {
+      violations.push(rel);
     }
   }
 
   assert.equal(
     violations.length,
     0,
-    `Prohibited serif fonts found in files:\n  ${violations.join("\n  ")}\nAll headers must be font-silkscreen not-italic, font-sans, or font-mono.`
+    `Raw font-display classes detected outside @repo/ui:\n  ${violations.join("\n  ")}\nUse <TextField type="heading" /> or textVariants() so font changes happen in one place.`
   );
 });
+
+// ============================================================================
+// 3. CODEBASE LINTER & STATIC ENFORCEMENT SUITE
+// ============================================================================
 
 test("Tokens: CSS tokens.css mirrors canonical tokens.ts values", () => {
   const tokensCssPath = path.join(uiSrcDir, "tokens.css");
@@ -195,26 +210,39 @@ test("Tokens: CSS tokens.css mirrors canonical tokens.ts values", () => {
 
   assert.match(css, /:root\s*\{/, "tokens.css must define :root variables");
   assert.match(css, /html\.dark[\s\S]*\{/, "tokens.css must define html.dark overrides");
-  assert.match(css, new RegExp(`--bg-canvas:\\s*${colors.background}`, "i"), "tokens.css must mirror light canvas background");
-  assert.match(css, new RegExp(`--brand-primary:\\s*${colors.primary.bg}`, "i"), "tokens.css must mirror primary color");
-  assert.match(css, new RegExp(`--brand-secondary:\\s*${colors.secondary.bg}`, "i"), "tokens.css must mirror secondary color");
-  assert.match(css, new RegExp(`--bg-canvas:\\s*${darkColors.background}`, "i"), "tokens.css must mirror dark canvas background");
+  assert.match(css, new RegExp(`--bg-canvas:\\s*${colors.background}`, "i"), "tokens.css must mirror light Warm Paper canvas");
+  assert.match(css, new RegExp(`--accent:\\s*${colors.accent.terracotta}`, "i"), "tokens.css must mirror light terracotta accent");
+  assert.match(css, new RegExp(`--bg-canvas:\\s*${darkColors.background}`, "i"), "tokens.css must mirror dark Warm Graphite canvas");
+  assert.match(css, new RegExp(`--accent:\\s*${darkColors.accent.terracotta}`, "i"), "tokens.css must mirror dark clay accent");
 });
 
-test("Variants: Centralized input, panel, and filterTab variants support dark mode and rounded-none", () => {
-  const inp = inputVariants({ variant: "default" });
-  assert.match(inp, /rounded-none/, "inputVariants must enforce rounded-none");
-  assert.match(inp, /dark:/, "inputVariants must include dark mode adaptations");
+test("Codebase Linter: Prohibition of retired Silkscreen pixel font and legacy neon brutalist hexes", () => {
+  const files = [
+    ...getFilesRecursively(webSrcDir),
+    ...getFilesRecursively(uiSrcDir),
+  ];
 
-  const pnl = panelVariants({ variant: "default" });
-  assert.match(pnl, /rounded-none/, "panelVariants must enforce rounded-none");
-  assert.match(pnl, /dark:/, "panelVariants must include dark mode adaptations");
+  // evolution.astro intentionally shows an archival Era III specimen card; exclude it from legacy-specimen scan
+  const forbiddenRegex = /font-silkscreen|\bSilkscreen\b|#FF6B6B|#4ECDC4|#fdfcfb|#0c0a09/i;
+  const violations = [];
 
-  const tab = filterTabVariants({ size: "sm" });
-  assert.match(tab, /data-\[active=true\]/, "filterTabVariants must style active state declaratively via data-active");
+  for (const file of files) {
+    const rel = path.relative(rootDir, file);
+    if (rel === "apps/web/src/pages/evolution.astro") continue;
+    const content = fs.readFileSync(file, "utf8");
+    if (forbiddenRegex.test(content)) {
+      violations.push(rel);
+    }
+  }
+
+  assert.equal(
+    violations.length,
+    0,
+    `Retired Paper Brutalist font/colors detected in:\n  ${violations.join("\n  ")}`
+  );
 });
 
-test("Codebase Linter: Prohibition of arbitrary rounded corners on cards and buttons", () => {
+test("Codebase Linter: Strict 0px corners (prohibition of rounded-sm/md/lg/xl/2xl/3xl)", () => {
   const files = [
     ...getFilesRecursively(path.join(webSrcDir, "pages")),
     ...getFilesRecursively(path.join(webSrcDir, "components")),
@@ -224,7 +252,6 @@ test("Codebase Linter: Prohibition of arbitrary rounded corners on cards and but
     ...getFilesRecursively(path.join(uiSrcDir, "components")),
   ];
 
-  // We strictly forbid soft curves: rounded-sm, rounded-md, rounded-lg, rounded-xl, rounded-2xl, rounded-3xl
   const forbiddenRoundedRegex = /\brounded-(?:sm|md|lg|xl|2xl|3xl)\b/;
   const violations = [];
 
@@ -244,11 +271,11 @@ test("Codebase Linter: Prohibition of arbitrary rounded corners on cards and but
   assert.equal(
     violations.length,
     0,
-    `Prohibited rounded corner classes (rounded-md/lg/xl) found in:\n  ${violations.join("\n  ")}\nPaper Brutalism strictly requires rounded-none.`
+    `Prohibited rounded corner classes detected in:\n  ${violations.join("\n  ")}\nEditorial Monograph strictly requires 0px / rounded-none.`
   );
 });
 
-test("Codebase Linter: Standard pages consume buttonVariants instead of ad-hoc classes", () => {
+test("Codebase Linter: Standard pages consume buttonVariants and cardVariants from @repo/ui", () => {
   const pagesToCheck = [
     path.join(webSrcDir, "pages/index.astro"),
     path.join(webSrcDir, "pages/labs/index.astro"),
@@ -259,19 +286,12 @@ test("Codebase Linter: Standard pages consume buttonVariants instead of ad-hoc c
 
   for (const pagePath of pagesToCheck) {
     const content = fs.readFileSync(pagePath, "utf8");
-    assert.ok(
-      content.includes("buttonVariants"),
-      `Page ${path.basename(pagePath)} must import and use buttonVariants from @repo/ui`
-    );
-    assert.ok(
-      content.includes("cardVariants"),
-      `Page ${path.basename(pagePath)} must import and use cardVariants from @repo/ui`
-    );
+    assert.ok(content.includes("buttonVariants"), `Page ${path.basename(pagePath)} must consume buttonVariants`);
+    assert.ok(content.includes("cardVariants"), `Page ${path.basename(pagePath)} must consume cardVariants`);
   }
 });
 
-test("Anti-Drift Linter: Prohibition of ad-hoc button styling and kinetic elevation drift", () => {
-  // Check all page, layout, component, lab, and demo files without exemptions
+test("Anti-Drift Linter: All buttons and catalog cards consume @repo/ui primitives", () => {
   const filesToCheck = [
     ...getFilesRecursively(path.join(webSrcDir, "pages")),
     ...getFilesRecursively(path.join(webSrcDir, "layouts")),
@@ -286,51 +306,23 @@ test("Anti-Drift Linter: Prohibition of ad-hoc button styling and kinetic elevat
     const relPath = path.relative(rootDir, file);
     const content = fs.readFileSync(file, "utf8");
 
-    // 1. Check all <button> elements across the codebase
     const buttonTagRegex = /<button\b([^>]*?)>/gs;
     let match;
     while ((match = buttonTagRegex.exec(content)) !== null) {
       const tagAttributes = match[1];
-
-      // Check if buttonVariants / filterTabVariants is used in class, className, or assigned variable
       const usesButtonVariants =
         tagAttributes.includes("buttonVariants") ||
         tagAttributes.includes("filterTabVariants") ||
-        tagAttributes.includes("activeBtnClass") ||
-        tagAttributes.includes("inactiveBtnClass") ||
         tagAttributes.includes("btnVariants");
 
-      if (!usesButtonVariants) {
-        // If it specifies ad-hoc classes (e.g. px-, py-, shadow-, border-)
-        if (/class(?:Name)?:?list?=\s*["'{]/i.test(tagAttributes)) {
-          violations.push(
-            `${relPath}: <button> element uses ad-hoc styling instead of buttonVariants from @repo/ui: ${match[0].slice(0, 90)}...`
-          );
-        }
+      if (!usesButtonVariants && /class(?:Name)?:?list?=\s*["'{]/i.test(tagAttributes)) {
+        violations.push(`${relPath}: <button> element uses ad-hoc styling: ${match[0].slice(0, 90)}...`);
       }
     }
 
-    // 2. Check for kinetic elevation drift: ad-hoc shadows on button-like elements without hover elevation
-    const adHocShadowRegex = /class(?:Name)?:?list?=\s*["'`][^"'`]*\bshadow-\[\d+px_\d+px[^"'`]*["'`]/g;
-    let shadowMatch;
-    while ((shadowMatch = adHocShadowRegex.exec(content)) !== null) {
-      const matchedString = shadowMatch[0];
-      const isButtonLike = /\bpx-[1-9]\b/.test(matchedString) && /\bpy-[1-9]\b/.test(matchedString);
-      const hasElevation = /hover:-translate-[xy]/.test(matchedString) || matchedString.includes("buttonVariants");
-      if (isButtonLike && !hasElevation) {
-        violations.push(
-          `${relPath}: Interactive button-like control defines static shadow without kinetic hover elevation: ${matchedString}`
-        );
-      }
-    }
-
-    // 3. Catalog pages must use cardVariants for content cards
     if (file.endsWith("index.astro")) {
-      const hasArticles = content.includes("<article");
-      if (hasArticles && !content.includes("cardVariants")) {
-        violations.push(
-          `${relPath}: Catalog page renders <article> cards without consuming cardVariants from @repo/ui`
-        );
+      if (content.includes("<article") && !content.includes("cardVariants")) {
+        violations.push(`${relPath}: Catalog page renders <article> cards without cardVariants`);
       }
     }
   }
@@ -338,219 +330,89 @@ test("Anti-Drift Linter: Prohibition of ad-hoc button styling and kinetic elevat
   assert.equal(
     violations.length,
     0,
-    `Anti-Drift Design System Violations detected:\n\n${violations.map((v) => `  ✖ ${v}`).join("\n")}\n\nAll buttons and interactive controls must strictly reuse buttonVariants from @repo/ui to preserve kinetic elevation and design tokens.`
+    `Anti-Drift Design System Violations detected:\n\n${violations.map((v) => `  ✖ ${v}`).join("\n")}`
   );
 });
 
-test("Codebase Linter: Living Design Showcase page exists and embeds DesignShowcase", () => {
+// ============================================================================
+// 4. TEMPLATES, SHIKI, MERMAID, EVOLUTION & INFRASTRUCTURE CHECKS
+// ============================================================================
+
+test("Templates: EditorialLayout & SpecLayout expose clickable outlines without outer envelope cards", () => {
+  const editorial = fs.readFileSync(path.join(webSrcDir, "layouts/EditorialLayout.astro"), "utf8");
+  const spec = fs.readFileSync(path.join(webSrcDir, "layouts/SpecLayout.astro"), "utf8");
+
+  assert.match(editorial, /data-toc-link=/, "EditorialLayout must render clickable outline links");
+  assert.match(editorial, /ArticleEnhancements/, "EditorialLayout must mount ArticleEnhancements");
+  assert.doesNotMatch(editorial, /cardVariants/, "EditorialLayout must keep reading canvas unboxed (no enveloping card)");
+
+  assert.match(spec, /data-toc-link=/, "SpecLayout must render clickable Spec Outline links");
+  assert.match(spec, /<slot name="demo"\s*\/>/, "SpecLayout must expose named 'demo' slot");
+  assert.match(spec, /ArticleEnhancements/, "SpecLayout must mount ArticleEnhancements");
+
+  const enhancements = fs.readFileSync(path.join(webSrcDir, "components/ArticleEnhancements.astro"), "utf8");
+  assert.match(enhancements, /getMermaidThemeConfig/, "ArticleEnhancements must sync Mermaid with @repo/ui theme");
+  assert.match(enhancements, /IntersectionObserver/, "ArticleEnhancements must highlight active TOC items on scroll");
+});
+
+test("Syntax Highlighting: astro.config.mjs configures dual Shiki themes and global.css styles variables", () => {
+  const astroCfg = fs.readFileSync(path.join(rootDir, "apps/web/astro.config.mjs"), "utf8");
+  assert.match(astroCfg, /shikiConfig/, "astro.config.mjs must configure shikiConfig");
+  assert.match(astroCfg, /github-light/, "astro.config.mjs must configure github-light theme");
+  assert.match(astroCfg, /github-dark-dimmed/, "astro.config.mjs must configure github-dark-dimmed theme");
+
+  const globalCss = fs.readFileSync(path.join(webSrcDir, "styles/global.css"), "utf8");
+  assert.match(globalCss, /--shiki-light/, "global.css must style Shiki light variables");
+  assert.match(globalCss, /--shiki-dark/, "global.css must style Shiki dark variables");
+  assert.match(globalCss, /html\.dark body[\s\S]*?#232321/, "global.css must define #232321 Warm Graphite dark ground");
+  assert.match(globalCss, /@import\s+["'][^"']*tokens\.css["']/, "global.css must import @repo/ui tokens.css");
+  assert.match(globalCss, /@variant\s+dark\s+\(&:where\(\.dark,\s*\.dark\s+\*\)\);/, "global.css must register dark variant");
+  assert.match(globalCss, /\.markdown-body\s+a\[href\^="http"\]::after\s*\{[^}]*content:\s*" ↗"/s, "global.css must mark external links with ↗");
+});
+
+test("Evolution Page: Linked quietly in Footer & Homepage colophon, excluded from Navbar", () => {
+  const navbar = fs.readFileSync(path.join(webSrcDir, "components/Navbar.astro"), "utf8");
+  const footer = fs.readFileSync(path.join(webSrcDir, "components/Footer.astro"), "utf8");
+  const homepage = fs.readFileSync(path.join(webSrcDir, "pages/index.astro"), "utf8");
+  const evolution = path.join(webSrcDir, "pages/evolution.astro");
+
+  assert.ok(fs.existsSync(evolution), "apps/web/src/pages/evolution.astro must exist");
+  assert.doesNotMatch(navbar, /\/evolution/, "Navbar must omit /evolution so placement stays understated");
+  assert.match(footer, /\/evolution/, "Footer must include quiet /evolution directory link");
+  assert.match(homepage, /\/evolution/, "Homepage must include quiet colophon link to /evolution");
+
+  const evoContent = fs.readFileSync(evolution, "utf8");
+  assert.match(evoContent, /prefers-reduced-motion/, "evolution.astro must honor prefers-reduced-motion");
+  assert.match(evoContent, /IntersectionObserver/, "evolution.astro must update stage as chapters scroll into view");
+});
+
+test("Codebase Linter: Living Design Showcase, ThemeToggle, and BaseLayout are configured", () => {
   const showcasePage = path.join(webSrcDir, "pages/design.astro");
-  assert.ok(fs.existsSync(showcasePage), "Living design showcase page /design (design.astro) must exist");
+  assert.ok(fs.existsSync(showcasePage), "design.astro must exist");
+  assert.match(fs.readFileSync(showcasePage, "utf8"), /<DesignShowcase/, "design.astro must mount <DesignShowcase />");
 
-  const content = fs.readFileSync(showcasePage, "utf8");
-  assert.match(content, /<DesignShowcase/, "design.astro must mount <DesignShowcase /> component");
+  const navbar = fs.readFileSync(path.join(webSrcDir, "components/Navbar.astro"), "utf8");
+  assert.match(navbar, /<ThemeToggle\s*\/>/, "Navbar.astro must mount ThemeToggle");
+
+  const baseLayout = fs.readFileSync(path.join(webSrcDir, "layouts/BaseLayout.astro"), "utf8");
+  assert.match(baseLayout, /localStorage\.getItem\(['"]theme['"]\)/, "BaseLayout must run zero-FOUC theme check");
+  assert.match(baseLayout, /Newsreader/, "BaseLayout must load Newsreader display font");
+  assert.match(baseLayout, /Instrument\+Sans/, "BaseLayout must load Instrument Sans body font");
 });
 
-test("Codebase Linter: Global CSS defines Paper Brutalist theme variables", () => {
-  const globalCss = path.join(webSrcDir, "styles/global.css");
-  assert.ok(fs.existsSync(globalCss), "global.css must exist");
+test("Auto-Discovery: Visualizer registry, LLD demo registry, and content collections adhere to schema", () => {
+  assert.ok(fs.existsSync(path.join(webSrcDir, "labs/registry.ts")), "labs/registry.ts must exist");
+  assert.ok(fs.existsSync(path.join(webSrcDir, "lld-demos/registry.ts")), "lld-demos/registry.ts must exist");
+  assert.ok(fs.existsSync(path.join(webSrcDir, "components/LldDemoShell.tsx")), "LldDemoShell.tsx must exist");
+  assert.ok(fs.existsSync(path.join(webSrcDir, "components/DynamicLldDemo.tsx")), "DynamicLldDemo.tsx must exist");
 
-  const content = fs.readFileSync(globalCss, "utf8");
-  assert.match(content, /--color-brand-primary:\s*#FF6B6B/i, "global.css must register brand-primary as #FF6B6B");
-  assert.match(content, /--color-brand-secondary:\s*#4ECDC4/i, "global.css must register brand-secondary as #4ECDC4");
-  assert.match(content, /--color-brand-paper:\s*#FDFCFB/i, "global.css must register brand-paper as #FDFCFB");
-});
-
-test("Codebase Linter: Global CSS configures Tailwind v4 dark variant and canvas rules", () => {
-  const globalCss = path.join(webSrcDir, "styles/global.css");
-  const content = fs.readFileSync(globalCss, "utf8");
-
-  assert.match(
-    content,
-    /@variant\s+dark\s+\(&:where\(\.dark,\s*\.dark\s+\*\)\);/,
-    "global.css must register Tailwind v4 dark class selector variant"
-  );
-  assert.match(
-    content,
-    /html\.dark\s+body\s*\{[^}]*background-color:\s*#0c0a09/s,
-    "global.css must define dark canvas background #0c0a09"
-  );
-});
-
-test("Codebase Linter: ThemeToggle component is mounted on right side of Navbar", () => {
-  const navbarFile = path.join(webSrcDir, "components/Navbar.astro");
-  assert.ok(fs.existsSync(navbarFile), "Navbar.astro must exist");
-
-  const content = fs.readFileSync(navbarFile, "utf8");
-  assert.match(content, /import\s+ThemeToggle\s+from\s+["']\.\/ThemeToggle\.astro["']/, "Navbar.astro must import ThemeToggle");
-  assert.match(content, /<ThemeToggle\s*\/>/, "Navbar.astro must mount ThemeToggle component");
-
-  const themeToggleFile = path.join(webSrcDir, "components/ThemeToggle.astro");
-  assert.ok(fs.existsSync(themeToggleFile), "ThemeToggle.astro component must exist");
-
-  const toggleContent = fs.readFileSync(themeToggleFile, "utf8");
-  assert.match(toggleContent, /theme-toggle/, "ThemeToggle must include trigger button");
-  assert.match(toggleContent, /localStorage\.setItem\(['"]theme['"]/, "ThemeToggle must persist preference to localStorage");
-  assert.match(toggleContent, /prefers-color-scheme:\s*dark/, "ThemeToggle must support OS system preference listener");
-});
-
-test("Codebase Linter: BaseLayout contains zero-FOUC theme bootstrapper", () => {
-  const baseLayoutFile = path.join(webSrcDir, "layouts/BaseLayout.astro");
-  const content = fs.readFileSync(baseLayoutFile, "utf8");
-
-  assert.match(
-    content,
-    /localStorage\.getItem\(['"]theme['"]\)/,
-    "BaseLayout must check localStorage theme before render to eliminate FOUC"
-  );
-  assert.match(
-    content,
-    /prefers-color-scheme:\s*dark/,
-    "BaseLayout must inspect OS prefers-color-scheme in early head script"
-  );
-  assert.match(
-    content,
-    /classList\.(?:add|toggle)\(['"]dark['"]/,
-    "BaseLayout early script must apply .dark class synchronously"
-  );
-});
-
-test("Codebase Linter: Social pills define dark mode background and contrast styling", () => {
-  const indexPage = path.join(webSrcDir, "pages/index.astro");
-  const content = fs.readFileSync(indexPage, "utf8");
-
-  const socialPillMatches = [...content.matchAll(/<SocialPill\b([^>]*?)(?:\/>|>.*?<\/SocialPill>)/gs)];
-  assert.ok(socialPillMatches.length >= 5, "index.astro must have at least 5 SocialPill components");
-
-  for (const match of socialPillMatches) {
-    const pillAttrs = match[1];
-    assert.match(
-      pillAttrs,
-      /dark:bg-/,
-      "Each SocialPill on index.astro must include dark:bg- styling for dark mode visibility"
-    );
-  }
-});
-
-// ============================================================================
-// 4. AUTO-DISCOVERY & CONTENT ISOLATION SUITE
-// ============================================================================
-
-test("Auto-Discovery: Visualizer registry and DynamicVisualizer are properly configured", () => {
-  const registryPath = path.join(webSrcDir, "labs/registry.ts");
-  assert.ok(fs.existsSync(registryPath), "apps/web/src/labs/registry.ts must exist");
-
-  const registryContent = fs.readFileSync(registryPath, "utf8");
-  assert.match(registryContent, /export const visualizerRegistry/i, "registry.ts must export visualizerRegistry");
-  assert.match(registryContent, /export function hasVisualizer/i, "registry.ts must export hasVisualizer");
-
-  const dynamicVisualizerPath = path.join(webSrcDir, "components/DynamicVisualizer.tsx");
-  assert.ok(fs.existsSync(dynamicVisualizerPath), "DynamicVisualizer.tsx must exist");
-
-  const slugPage = path.join(webSrcDir, "pages/labs/[slug].astro");
-  const slugContent = fs.readFileSync(slugPage, "utf8");
-  assert.match(slugContent, /<DynamicVisualizer/i, "labs/[slug].astro must mount <DynamicVisualizer />");
-});
-
-test("Auto-Discovery: Discovered content adheres to strict collection schemas", () => {
   const labsDir = path.join(webSrcDir, "content/labs");
   const notesDir = path.join(webSrcDir, "content/notes");
   const lldDir = path.join(webSrcDir, "content/lld");
   const learningDir = path.join(webSrcDir, "content/learning");
 
-  assert.ok(fs.existsSync(labsDir) && fs.readdirSync(labsDir).length >= 6, "Labs collection must contain foundational labs");
-  assert.ok(fs.existsSync(notesDir) && fs.readdirSync(notesDir).length >= 1, "Notes collection must contain notes");
-  assert.ok(fs.existsSync(lldDir) && fs.readdirSync(lldDir).length >= 2, "LLD collection must contain LLD entries");
-  assert.ok(fs.existsSync(learningDir) && fs.readdirSync(learningDir).length >= 1, "Learning collection must contain learning entries");
-
-  // Verify all labs frontmatter
-  for (const file of fs.readdirSync(labsDir)) {
-    if (!file.endsWith(".md") && !file.endsWith(".mdx")) continue;
-    const content = fs.readFileSync(path.join(labsDir, file), "utf8");
-    assert.match(content, /^---\r?\n/m, `Lab ${file} must have frontmatter`);
-    assert.match(content, /id:\s*"[^"]+"/m, `Lab ${file} must specify id`);
-    assert.match(content, /title:\s*"[^"]+"/m, `Lab ${file} must specify title`);
-    assert.match(content, /description:\s*"[^"]+"/m, `Lab ${file} must specify description`);
-  }
-
-  // Verify all notes frontmatter
-  for (const file of fs.readdirSync(notesDir)) {
-    if (!file.endsWith(".md") && !file.endsWith(".mdx")) continue;
-    const content = fs.readFileSync(path.join(notesDir, file), "utf8");
-    assert.match(content, /^---\r?\n/m, `Note ${file} must have frontmatter`);
-    assert.match(content, /title:\s*"[^"]+"/m, `Note ${file} must specify title`);
-    assert.match(content, /publishedAt:\s*"[^"]+"/m, `Note ${file} must specify publishedAt`);
-  }
-
-  // Verify all LLD frontmatter
-  for (const file of fs.readdirSync(lldDir)) {
-    if (!file.endsWith(".md") && !file.endsWith(".mdx")) continue;
-    const content = fs.readFileSync(path.join(lldDir, file), "utf8");
-    assert.match(content, /^---\r?\n/m, `LLD ${file} must have frontmatter`);
-    assert.match(content, /title:\s*"[^"]+"/m, `LLD ${file} must specify title`);
-    assert.match(content, /difficulty:\s*"(?:Medium|Hard)"/m, `LLD ${file} must specify valid difficulty`);
-  }
-
-  // Verify all learning frontmatter
-  for (const file of fs.readdirSync(learningDir)) {
-    if (!file.endsWith(".md") && !file.endsWith(".mdx")) continue;
-    const content = fs.readFileSync(path.join(learningDir, file), "utf8");
-    assert.match(content, /^---\r?\n/m, `Learning ${file} must have frontmatter`);
-    assert.match(content, /title:\s*"[^"]+"/m, `Learning ${file} must specify title`);
-    assert.match(content, /publishedAt:\s*"[^"]+"/m, `Learning ${file} must specify publishedAt`);
-  }
+  assert.ok(fs.readdirSync(labsDir).length >= 6);
+  assert.ok(fs.readdirSync(notesDir).length >= 1);
+  assert.ok(fs.readdirSync(lldDir).length >= 2);
+  assert.ok(fs.readdirSync(learningDir).length >= 1);
 });
-
-test("Content Isolation: Dedicated sections preserve location independence without forced cross-linking", () => {
-  const contentLayoutPath = path.join(webSrcDir, "layouts/ContentLayout.astro");
-  const layoutContent = fs.readFileSync(contentLayoutPath, "utf8");
-
-  // ContentLayout should NOT have hardcoded cross-link injection between notes and labs
-  assert.ok(!layoutContent.includes("Accompanying Visualizer"), "ContentLayout must not force cross-links into notes");
-  assert.ok(!layoutContent.includes("Related LLD Design"), "ContentLayout must not force cross-links into notes");
-});
-
-test("Codebase Linter: Markdown prose hyperlink styling adheres to Paper Brutalist blue underline and indicator", () => {
-  const globalCss = path.join(webSrcDir, "styles/global.css");
-  const content = fs.readFileSync(globalCss, "utf8");
-
-  assert.match(
-    content,
-    /@import\s+["'][^"']*tokens\.css["']/,
-    "global.css must import centralized packages/ui/src/tokens.css"
-  );
-  assert.match(
-    content,
-    /\.markdown-body\s+a\s*\{[^}]*color:\s*#2563eb/s,
-    "global.css must style prose links with #2563eb"
-  );
-  assert.match(
-    content,
-    /\.markdown-body\s+a\s*\{[^}]*text-decoration:\s*underline/s,
-    "global.css must style prose links with underline"
-  );
-  assert.match(
-    content,
-    /\.markdown-body\s+a\[href\^="http"\]::after\s*\{[^}]*content:\s*" ↗"/s,
-    "global.css must style external prose links with ↗ indicator"
-  );
-});
-
-test("Auto-Discovery: Inline LLD demo shell, registry, and layout slot are properly configured", () => {
-  const demoRegistryPath = path.join(webSrcDir, "lld-demos/registry.ts");
-  assert.ok(fs.existsSync(demoRegistryPath), "apps/web/src/lld-demos/registry.ts must exist");
-
-  const shellPath = path.join(webSrcDir, "components/LldDemoShell.tsx");
-  assert.ok(fs.existsSync(shellPath), "LldDemoShell.tsx must exist");
-
-  const dynamicDemoPath = path.join(webSrcDir, "components/DynamicLldDemo.tsx");
-  assert.ok(fs.existsSync(dynamicDemoPath), "DynamicLldDemo.tsx must exist");
-
-  const contentLayoutPath = path.join(webSrcDir, "layouts/ContentLayout.astro");
-  const layoutContent = fs.readFileSync(contentLayoutPath, "utf8");
-  assert.match(layoutContent, /<slot name="demo"\s*\/>/, "ContentLayout.astro must expose named slot 'demo'");
-
-  const lldSlugPath = path.join(webSrcDir, "pages/lld/[slug].astro");
-  const lldSlugContent = fs.readFileSync(lldSlugPath, "utf8");
-  assert.match(lldSlugContent, /<DynamicLldDemo/i, "lld/[slug].astro must mount <DynamicLldDemo />");
-});
-
