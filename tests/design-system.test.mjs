@@ -357,7 +357,9 @@ test("Templates: EditorialLayout & SpecLayout expose clickable outlines without 
 
   const enhancements = fs.readFileSync(path.join(webSrcDir, "components/ArticleEnhancements.astro"), "utf8");
   assert.match(enhancements, /getMermaidThemeConfig/, "ArticleEnhancements must sync Mermaid with @repo/ui theme");
-  assert.match(enhancements, /IntersectionObserver/, "ArticleEnhancements must highlight active TOC items on scroll");
+  assert.match(enhancements, /from ['"]@repo\/ui\/tokens['"]/, "ArticleEnhancements must import from @repo/ui/tokens (not bare React barrel) so non-React pages load cleanly");
+  assert.match(enhancements, /updateActiveHeading/, "ArticleEnhancements must highlight active TOC items on scroll");
+  assert.match(enhancements, /keepActiveVisibleInRail/, "ArticleEnhancements must keep active outline items visible inside long rails");
 });
 
 test("Syntax Highlighting: astro.config.mjs configures dual Shiki themes and global.css styles variables", () => {

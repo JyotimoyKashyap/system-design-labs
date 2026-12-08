@@ -313,6 +313,15 @@ html.dark .astro-code span {
   font-weight: 600;
 }
 
+.toc-rail {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.toc-rail::-webkit-scrollbar {
+  display: none;
+}
+
 /* ==========================================================================
    Website Theme-Aware Markdown Images (#gh-dark-mode-only / #gh-light-mode-only)
    ========================================================================== */

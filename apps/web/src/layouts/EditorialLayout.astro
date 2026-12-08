@@ -107,7 +107,11 @@ const tocItems = filteredHeadings.length > 0 ? filteredHeadings : headings.filte
     <!-- Open-Canvas Two-Column Monograph Layout (No enveloping rectangle box) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
       {tocItems.length > 0 && (
-        <aside class="lg:col-span-3 lg:sticky lg:top-24" aria-label="Contents">
+        <aside
+          data-toc-rail
+          class="lg:col-span-3 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-2 toc-rail"
+          aria-label="Contents"
+        >
           <!-- Mobile Collapsible Outline -->
           <details class="lg:hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 mb-2">
             <summary class={textVariants({ type: 'label', tone: 'primary', className: 'cursor-pointer select-none' })}>

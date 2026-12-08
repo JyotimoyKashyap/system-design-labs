@@ -142,7 +142,11 @@ const specOutline = hasDemo
     <!-- Clickable Spec Outline Rail (3 cols) + Open Spec Body & Inline Mini-Lab (9 cols) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
       {specOutline.length > 0 && (
-        <aside class="lg:col-span-3 lg:sticky lg:top-24" aria-label="Spec Outline">
+        <aside
+          data-toc-rail
+          class="lg:col-span-3 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-2 toc-rail"
+          aria-label="Spec Outline"
+        >
           <details class="lg:hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 mb-4">
             <summary class={textVariants({ type: 'label', tone: 'primary', className: 'cursor-pointer select-none' })}>
               Spec Outline ({specOutline.length})
