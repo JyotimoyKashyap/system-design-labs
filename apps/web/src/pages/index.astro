@@ -45,7 +45,7 @@ const recentReadings = [
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
       <!-- Left Column: Narrative Bio & Links (8 of 12 cols) -->
       <div class="lg:col-span-8 space-y-6">
-        <div>
+        <div data-reveal="" data-reveal-step="0">
           <TextField type="label" tone="accent" as="p" class="mb-3">
             Engineering &amp; Architecture Monograph
           </TextField>
@@ -58,7 +58,7 @@ const recentReadings = [
         </div>
 
         <!-- Narrative Paragraphs -->
-        <div class={textVariants({ type: 'body', size: 'lg', className: 'space-y-4 max-w-3xl' })}>
+        <div data-reveal="" data-reveal-step="1" class={textVariants({ type: 'body', size: 'lg', className: 'space-y-4 max-w-3xl' })}>
           <p>
             I am a software engineer focused on <strong class="font-semibold text-[var(--ink-primary)]">distributed systems</strong>, high-throughput backend architectures, and database internals. I study how reliable systems behave under failure and explore the fundamental trade-offs in modern computing.
           </p>
@@ -71,7 +71,7 @@ const recentReadings = [
         </div>
 
         <!-- Social Buttons Group -->
-        <div class="pt-2 flex flex-wrap gap-2.5">
+        <div data-reveal="" data-reveal-step="2" class="pt-2 flex flex-wrap gap-2.5">
           <SocialPill href="https://github.com/JyotimoyKashyap" label="GitHub">
             <svg slot="icon" class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
               <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
@@ -112,30 +112,48 @@ const recentReadings = [
 
       <!-- Right Column: Architectural Profile Frame (4 of 12 cols) -->
       <div class="lg:col-span-4 flex flex-col items-center lg:items-end">
-        <div class={cardVariants({ variant: 'default', className: 'w-full max-w-[320px] p-3' })}>
+        <button
+          id="profile-status-btn"
+          type="button"
+          data-reveal=""
+          data-reveal-step="2"
+          data-state="idle"
+          aria-label="Jyotimoy Kashyap — Status: typing. Click to say hi"
+          class={buttonVariants({
+            variant: 'default',
+            className:
+              'group w-full max-w-[320px] p-3 flex flex-col items-stretch justify-start gap-0 text-left normal-case tracking-normal font-sans font-normal hover:bg-[var(--bg-surface)] hover:border-[var(--border-strong)]',
+          })}
+        >
           <div class="w-full aspect-square border border-[var(--border-subtle)] overflow-hidden bg-[var(--bg-surface-alt)] flex items-center justify-center">
             <img
               src={url('/profile.svg')}
               alt="Jyotimoy Kashyap"
-              class="w-full h-full object-cover select-none"
+              class="w-full h-full object-cover select-none transition-transform duration-200 group-hover:scale-[1.015]"
               loading="eager"
             />
           </div>
-          <div class="mt-3 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between">
+          <div class="mt-3 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2 w-full">
             <TextField type="label" size="sm">Status</TextField>
-            <TextField type="small" tone="success" class="flex items-center gap-1.5 font-medium">
-              <span class="w-1.5 h-1.5 bg-[var(--brand-emerald)] inline-block"></span>
-              Architecting &amp; Writing
-            </TextField>
+            <span class="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-[var(--brand-emerald)]">
+              <span class="w-1.5 h-1.5 bg-[var(--brand-emerald)] inline-block shrink-0" aria-hidden="true"></span>
+              <span id="profile-status-idle" class="inline-flex items-baseline whitespace-nowrap" aria-hidden="true">
+                <span>typing</span><span class="inline-flex w-[3ch]"><span class="typing-dot typing-dot-1">.</span><span class="typing-dot typing-dot-2">.</span><span class="typing-dot typing-dot-3">.</span></span>
+              </span>
+              <span id="profile-status-message" class="hidden items-baseline whitespace-nowrap" aria-hidden="true">
+                <span id="profile-typewriter-text"></span><span class="typewriter-cursor inline-block ml-[1px]">|</span>
+              </span>
+              <span id="profile-status-sr" class="sr-only" aria-live="polite">typing...</span>
+            </span>
           </div>
-        </div>
+        </button>
       </div>
     </div>
   </section>
 
   <!-- 2. EXPLORE WORK & WRITINGS SECTION -->
   <section class="mb-20">
-    <div class="mb-8 pb-3 border-b border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+    <div data-reveal="" data-reveal-step="0" class="mb-8 pb-3 border-b border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-end justify-between gap-2">
       <div>
         <TextField type="heading">
           Explore Work &amp; Writings
@@ -154,6 +172,7 @@ const recentReadings = [
         title="Interactive Labs"
         description="Visual in-browser simulations of Raft elections, Consistent Hashing rings, Bloom filters, and message queues."
         actionText="Launch labs"
+        revealStep={0}
       />
 
       <ExploreCard
@@ -163,6 +182,7 @@ const recentReadings = [
         title="Learning Vault"
         description="Core concepts, algorithms, clippings, and technical notes synced from my personal engineering knowledge vault."
         actionText="Explore learning"
+        revealStep={1}
       />
 
       <ExploreCard
@@ -172,6 +192,7 @@ const recentReadings = [
         title="Low-Level Design"
         description="Production-grade object-oriented patterns, thread-safe in-memory cache architectures, and domain-driven specs."
         actionText="Explore LLD"
+        revealStep={2}
       />
 
       <ExploreCard
@@ -181,6 +202,7 @@ const recentReadings = [
         title="System Design Labs"
         description="Containerized Docker topologies, Spring Boot microservices, Kafka cluster nodes, and Redis caches."
         actionText="View repository"
+        revealStep={3}
       />
     </div>
   </section>
@@ -189,7 +211,7 @@ const recentReadings = [
   <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-12 items-start mb-20">
     <!-- Left Column: All 6 Interactive Labs (7 of 12 cols) -->
     <div class="lg:col-span-7">
-      <div class="flex items-baseline justify-between border-b border-[var(--border-subtle)] pb-3 mb-7">
+      <div data-reveal="" data-reveal-step="0" class="flex items-baseline justify-between border-b border-[var(--border-subtle)] pb-3 mb-7">
         <TextField type="heading">
           Interactive Labs
         </TextField>
@@ -200,7 +222,7 @@ const recentReadings = [
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
         {labs.map((lab) => (
-          <div class={cardVariants({ variant: 'interactive', className: 'p-5 sm:p-6' })}>
+          <div data-reveal="" class={cardVariants({ variant: 'interactive', className: 'p-5 sm:p-6' })}>
             <div>
               <span class={badgeVariants({ variant: 'secondary', size: 'xs', className: 'mb-3' })}>
                 {lab.data.tag}
@@ -238,7 +260,7 @@ const recentReadings = [
 
     <!-- Right Column: Low Level Design (5 of 12 cols) -->
     <div class="lg:col-span-5">
-      <div class="flex items-baseline justify-between border-b border-[var(--border-subtle)] pb-3 mb-7">
+      <div data-reveal="" data-reveal-step="0" class="flex items-baseline justify-between border-b border-[var(--border-subtle)] pb-3 mb-7">
         <TextField type="heading">
           Low Level Design
         </TextField>
@@ -249,7 +271,7 @@ const recentReadings = [
 
       <div class="space-y-4">
         {lldList.slice(0, 4).map((item) => (
-          <div class={cardVariants({ variant: 'interactive', className: 'p-5' })}>
+          <div data-reveal="" class={cardVariants({ variant: 'interactive', className: 'p-5' })}>
             <div>
               <span class={badgeVariants({ variant: 'outline', size: 'xs', className: 'mb-2.5' })}>
                 {item.data.language} &middot; {item.data.difficulty}
@@ -283,7 +305,7 @@ const recentReadings = [
 
   <!-- 4. RECENT READINGS: LEARNING VAULT & SYSTEM NOTES -->
   <section>
-    <div class="flex items-baseline justify-between border-b border-[var(--border-subtle)] pb-3 mb-7">
+    <div data-reveal="" data-reveal-step="0" class="flex items-baseline justify-between border-b border-[var(--border-subtle)] pb-3 mb-7">
       <div>
         <TextField type="heading">
           Recent Readings &amp; Notes
@@ -301,7 +323,7 @@ const recentReadings = [
 
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
       {recentReadings.map((entry) => (
-        <article class={cardVariants({ variant: 'interactive', className: 'p-5' })}>
+        <article data-reveal="" class={cardVariants({ variant: 'interactive', className: 'p-5' })}>
           <div>
             <span class={badgeVariants({ variant: 'secondary', size: 'xs', className: 'mb-3' })}>
               {entry.badge}
@@ -327,4 +349,95 @@ const recentReadings = [
       ))}
     </div>
   </section>
+
+  <script>
+    function setupProfileStatus() {
+      const btn = document.getElementById('profile-status-btn');
+      const idleEl = document.getElementById('profile-status-idle');
+      const msgEl = document.getElementById('profile-status-message');
+      const textEl = document.getElementById('profile-typewriter-text');
+      const srEl = document.getElementById('profile-status-sr');
+
+      if (!btn || !idleEl || !msgEl || !textEl || !srEl) return;
+      if (btn.dataset.listenerAttached === 'true') return;
+      btn.dataset.listenerAttached = 'true';
+
+      const greeting = 'hi, how are you';
+      let typingTimer: number | null = null;
+      let resetTimer: number | null = null;
+
+      const clearTimers = () => {
+        if (typingTimer !== null) {
+          window.clearTimeout(typingTimer);
+          typingTimer = null;
+        }
+        if (resetTimer !== null) {
+          window.clearTimeout(resetTimer);
+          resetTimer = null;
+        }
+      };
+
+      const setIdle = () => {
+        clearTimers();
+        btn.dataset.state = 'idle';
+        idleEl.classList.remove('hidden');
+        idleEl.classList.add('inline-flex');
+        msgEl.classList.add('hidden');
+        msgEl.classList.remove('inline-flex');
+        textEl.textContent = '';
+        srEl.textContent = 'typing...';
+        btn.setAttribute('aria-label', 'Jyotimoy Kashyap — Status: typing. Click to say hi');
+      };
+
+      const startGreeting = () => {
+        clearTimers();
+        btn.dataset.state = 'greeting';
+        idleEl.classList.add('hidden');
+        idleEl.classList.remove('inline-flex');
+        msgEl.classList.remove('hidden');
+        msgEl.classList.add('inline-flex');
+        srEl.textContent = greeting;
+        btn.setAttribute('aria-label', 'hi, how are you. Click to return to typing');
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          textEl.textContent = greeting;
+          resetTimer = window.setTimeout(setIdle, 4500);
+          return;
+        }
+
+        let index = 0;
+        textEl.textContent = '';
+
+        const typeNext = () => {
+          index += 1;
+          textEl.textContent = greeting.slice(0, index);
+          if (index < greeting.length) {
+            const ch = greeting[index - 1];
+            const delay = ch === ',' ? 220 : 65;
+            typingTimer = window.setTimeout(typeNext, delay);
+          } else {
+            typingTimer = null;
+            resetTimer = window.setTimeout(setIdle, 4500);
+          }
+        };
+
+        typingTimer = window.setTimeout(typeNext, 45);
+      };
+
+      btn.addEventListener('click', () => {
+        if (btn.dataset.state === 'greeting') {
+          setIdle();
+        } else {
+          startGreeting();
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', setupProfileStatus);
+    } else {
+      setupProfileStatus();
+    }
+    document.addEventListener('astro:page-load', setupProfileStatus);
+  </script>
 </BaseLayout>

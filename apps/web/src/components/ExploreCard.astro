@@ -9,6 +9,7 @@ interface Props {
   title: string;
   description: string;
   actionText: string;
+  revealStep?: number;
 }
 
 const {
@@ -18,11 +19,14 @@ const {
   title,
   description,
   actionText,
+  revealStep,
 } = Astro.props;
 ---
 
 <a
   href={href}
+  data-reveal=""
+  data-reveal-step={revealStep !== undefined ? String(revealStep) : undefined}
   class={cardVariants({ variant: 'interactive', className: 'group h-full p-6 no-underline relative select-none' })}
 >
   <div class="flex items-center justify-between gap-2 mb-4">
