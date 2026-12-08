@@ -144,7 +144,7 @@ const specOutline = hasDemo
       {specOutline.length > 0 && (
         <aside
           data-toc-rail
-          class="lg:col-span-3 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-2 toc-rail"
+          class="lg:col-span-3 lg:order-2 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-2 toc-rail"
           aria-label="Spec Outline"
         >
           <details class="lg:hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 mb-4">
@@ -196,7 +196,7 @@ const specOutline = hasDemo
         </aside>
       )}
 
-      <div class:list={[specOutline.length > 0 ? 'lg:col-span-9' : 'lg:col-span-12', 'min-w-0']}>
+      <div class:list={[specOutline.length > 0 ? 'lg:col-span-9 lg:order-1' : 'lg:col-span-12', 'min-w-0']}>
         {hasDemo && (
           <div id="interactive-demo" class="scroll-mt-24 mb-10">
             <slot name="demo" />

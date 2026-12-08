@@ -9,7 +9,9 @@
 
   let isRendering = false;
   let pendingThemeChange = false;
+  let mermaidStarted = false;
   let teardownScrollSpy: (() => void) | null = null;
+  let mermaidObserver: IntersectionObserver | null = null;
 
   async function initMermaid() {
     const mermaidNodes = document.querySelectorAll<HTMLElement>(
@@ -24,15 +26,57 @@
 
       const wrapper = document.createElement('div');
       wrapper.className =
-        'mermaid-wrapper my-8 p-4 sm:p-6 border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex justify-center overflow-x-auto';
+        'mermaid-wrapper my-8 p-4 sm:p-6 min-h-[140px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-center overflow-x-auto';
       wrapper.dataset.mermaidCode = code;
+      wrapper.innerHTML =
+        '<span class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-subtle)]">Rendering diagram...</span>';
       pre.replaceWith(wrapper);
     }
 
-    await renderAllMermaids();
+    const wrappers = document.querySelectorAll<HTMLElement>('.mermaid-wrapper[data-mermaid-code]');
+    if (wrappers.length === 0) return;
+
+    const triggerMermaid = () => {
+      if (mermaidStarted) return;
+      mermaidStarted = true;
+      if (mermaidObserver) {
+        mermaidObserver.disconnect();
+        mermaidObserver = null;
+      }
+      renderAllMermaids();
+    };
+
+    const hasInteractiveDemo = Boolean(document.getElementById('interactive-demo'));
+    if (!hasInteractiveDemo) {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(() => triggerMermaid(), { timeout: 250 });
+      } else {
+        window.setTimeout(triggerMermaid, 40);
+      }
+      return;
+    }
+
+    // Defer heavy Mermaid/ELK compilation until the interactive mini-lab finishes booting
+    // OR the user scrolls down near a diagram wrapper.
+    window.addEventListener('lld-demo:boot-complete', triggerMermaid, { once: true });
+
+    if ('IntersectionObserver' in window) {
+      mermaidObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            triggerMermaid();
+          }
+        },
+        { rootMargin: '350px 0px' }
+      );
+      wrappers.forEach((w) => mermaidObserver?.observe(w));
+    }
+
+    window.setTimeout(triggerMermaid, 6500);
   }
 
   async function renderAllMermaids() {
+    if (!mermaidStarted) return;
     if (isRendering) {
       pendingThemeChange = true;
       return;
@@ -59,6 +103,8 @@
           const id = `mermaid-${Date.now()}-${i}-${Math.random().toString(36).substring(2, 7)}`;
           const { svg } = await mermaid.render(id, code);
           wrapper.innerHTML = svg;
+          // Yield to keep scroll & UI frames responsive across multi-diagram specs
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
         } catch (err) {
           console.warn('Mermaid rendering skipped for block', i, err);
         }

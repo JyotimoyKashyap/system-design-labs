@@ -35,7 +35,7 @@ const demoAvailable = hasLldDemo(entry.id);
   {demoAvailable && (
     <div slot="demo">
       <DynamicLldDemo
-        client:only="react"
+        client:load
         slug={entry.id}
         title={entry.data.title}
       />
