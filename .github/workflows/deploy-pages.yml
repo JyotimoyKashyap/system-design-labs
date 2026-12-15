@@ -23,8 +23,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Fast Static Build & Deploy to GitHub Pages (<45s)
-  build-and-deploy-pages:
+  # Fast Static Build (<45s)
+  build-pages:
+    name: Build Web & Upload Pages Artifact
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -34,6 +35,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: 'npm'
 
       - name: Install Dependencies
         run: npm install
@@ -46,6 +48,15 @@ jobs:
         with:
           path: apps/web/dist
 
+  # Separate deploy job avoids artifact-API propagation races and duplicate artifacts on re-runs
+  deploy-pages:
+    name: Deploy to GitHub Pages
+    needs: build-pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
