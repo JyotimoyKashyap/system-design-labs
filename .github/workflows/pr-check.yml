@@ -4,6 +4,14 @@ on:
   pull_request:
     branches: ["main"]
 
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: Test Suite (Anti-Drift)
@@ -16,6 +24,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: 'npm'
 
       - name: Install Dependencies
         run: npm install
@@ -23,16 +32,57 @@ jobs:
       - name: Run Test Suite
         run: npm test
 
-  docker-build:
-    name: Docker Build Validation
+  web-build:
+    name: Web Build (Astro)
     runs-on: ubuntu-latest
-    needs: test
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Build Web Application
+        run: npm run build:web
+
+  docker-build:
+    name: Docker Build Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check if Docker-Relevant Files Changed
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            docker:
+              - 'Dockerfile'
+              - '.dockerignore'
+              - 'nginx.conf'
+              - 'docker-compose.yml'
+              - '**/package.json'
+              - 'package-lock.json'
+              - 'scripts/auto-discover-content.mjs'
+              - 'apps/web/astro.config.mjs'
+              - '.github/workflows/pr-check.yml'
+              - '.github/workflows/deploy-pages.yml'
+
+      - name: Checkout
+        if: steps.filter.outputs.docker == 'true'
+        uses: actions/checkout@v4
+
       - name: Test Docker Build
+        if: steps.filter.outputs.docker == 'true'
         run: |
-          echo "Testing multi-stage Docker build..."
+          echo "Docker-relevant files changed; testing multi-stage Docker build..."
           docker build -t test-build-image .
           echo "Build successful! The PR is safe to merge."
+
+      - name: Skip Docker Build
+        if: steps.filter.outputs.docker != 'true'
+        run: echo "No container, dependency, or build-pipeline files changed; skipping Docker build."
