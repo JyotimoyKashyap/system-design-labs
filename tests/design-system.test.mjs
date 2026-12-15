@@ -423,3 +423,40 @@ test("Auto-Discovery: Visualizer registry, LLD demo registry, and content collec
   assert.ok(fs.readdirSync(lldDir).length >= 2);
   assert.ok(fs.readdirSync(learningDir).length >= 1);
 });
+
+test("OG Preview Engine: Mirrors Editorial Monograph tokens and covers all routes", () => {
+  const ogScriptPath = path.join(rootDir, "scripts/generate-all-og-images.py");
+  assert.ok(fs.existsSync(ogScriptPath), "scripts/generate-all-og-images.py must exist");
+  const ogScript = fs.readFileSync(ogScriptPath, "utf8");
+
+  assert.doesNotMatch(
+    ogScript,
+    /#fdfcfb|#ff6b6b|#4ecdc4|#1c1917|Arial Black|Silkscreen/i,
+    "OG generator must not retain retired Paper Brutalist palette or fonts"
+  );
+  assert.match(ogScript, new RegExp(colors.background, "i"), "OG generator must mirror Warm Paper canvas token");
+  assert.match(ogScript, new RegExp(colors.ink, "i"), "OG generator must mirror Ink Primary token");
+  assert.match(ogScript, new RegExp(colors.accent.terracotta, "i"), "OG generator must mirror Terracotta accent token");
+  assert.match(ogScript, new RegExp(colors.border, "i"), "OG generator must mirror subtle hairline border token");
+
+  const publicDir = path.join(rootDir, "apps/web/public");
+  assert.ok(fs.existsSync(path.join(publicDir, "og-image.png")), "Master og-image.png must exist");
+  for (const section of ["labs", "lld", "notes", "learning", "evolution", "design"]) {
+    assert.ok(
+      fs.existsSync(path.join(publicDir, "og/sections", `${section}.png`)),
+      `Section OG image og/sections/${section}.png must exist`
+    );
+  }
+  for (const collection of ["labs", "lld", "notes", "learning"]) {
+    const entries = fs
+      .readdirSync(path.join(webSrcDir, "content", collection))
+      .filter((f) => f.endsWith(".md") || f.endsWith(".mdx"));
+    for (const file of entries) {
+      const slug = file.replace(/\.(md|mdx)$/, "");
+      assert.ok(
+        fs.existsSync(path.join(publicDir, "og", collection, `${slug}.png`)),
+        `OG preview image missing for ${collection}/${slug}.png (run: npm run build:og)`
+      );
+    }
+  }
+});
