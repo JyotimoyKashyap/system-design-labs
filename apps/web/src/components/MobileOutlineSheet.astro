@@ -1,0 +1,86 @@
+---
+import { buttonVariants, textVariants } from '@repo/ui';
+
+export interface OutlineHeading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  items: OutlineHeading[];
+  title?: string;
+}
+
+const { items, title = 'Contents' } = Astro.props;
+---
+
+{items.length > 0 && (
+  <>
+    <button
+      type="button"
+      data-mobile-toc-trigger
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      class={buttonVariants({
+        variant: 'primary',
+        size: 'sm',
+        className: 'lg:hidden fixed bottom-5 right-4 z-40 border border-[var(--border-strong)] px-3.5 py-2',
+      })}
+    >
+      <svg class="w-3.5 h-3.5 stroke-current fill-none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+        <line x1="8" y1="6" x2="21" y2="6"></line>
+        <line x1="8" y1="12" x2="21" y2="12"></line>
+        <line x1="8" y1="18" x2="21" y2="18"></line>
+        <line x1="3" y1="6" x2="3.01" y2="6"></line>
+        <line x1="3" y1="12" x2="3.01" y2="12"></line>
+        <line x1="3" y1="18" x2="3.01" y2="18"></line>
+      </svg>
+      <span>{title} ({items.length})</span>
+    </button>
+
+    <dialog
+      data-mobile-toc-dialog
+      closedby="any"
+      aria-label={`${title} outline`}
+      class="lg:hidden fixed inset-x-0 bottom-0 top-auto w-full max-w-none m-0 p-0 bg-[var(--bg-canvas)] text-[var(--ink-primary)] border-t border-[var(--border-strong)] rounded-none"
+    >
+      <div class="flex flex-col max-h-[75dvh]">
+        <div class="px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] flex items-center justify-between gap-3 shrink-0">
+          <span class={textVariants({ type: 'label', tone: 'primary' })}>
+            {title} ({items.length})
+          </span>
+          <button
+            type="button"
+            data-mobile-toc-close
+            autofocus
+            aria-label={`Close ${title.toLowerCase()} outline`}
+            class={buttonVariants({ variant: 'default', size: 'icon' })}
+          >
+            <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="overflow-y-auto px-4 py-3 space-y-1 overscroll-contain" aria-label={`Mobile ${title}`}>
+          {items.map((heading) => (
+            <a
+              href={`#${heading.slug}`}
+              data-toc-link={heading.slug}
+              class={textVariants({
+                type: 'body',
+                size: 'sm',
+                tone: 'inherit',
+                className: `block py-2 leading-snug no-underline ${heading.depth === 3 ? 'pl-6 text-xs' : 'pl-3'}`,
+              })}
+            >
+              {heading.text}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </dialog>
+  </>
+)}

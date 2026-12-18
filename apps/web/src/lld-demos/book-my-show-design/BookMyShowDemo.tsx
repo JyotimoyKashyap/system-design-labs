@@ -240,8 +240,8 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
           })}
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <TextField type="label" className="inline-flex items-center gap-1 mr-1">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <TextField type="label" className="inline-flex items-center gap-1 mr-1 whitespace-nowrap">
             <Users size={13} /> Acting As:
           </TextField>
           {DEMO_USERS.map((user) => {
@@ -253,7 +253,7 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
                 onClick={() => handleUserSwitch(user.id)}
                 data-active={active ? 'true' : 'false'}
                 aria-pressed={active}
-                className={filterTabVariants({ size: 'xs' })}
+                className={filterTabVariants({ size: 'xs', className: 'whitespace-nowrap' })}
               >
                 {user.name}
               </Button>
@@ -267,7 +267,7 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
         {/* Auditorium Seat Map */}
         <div className="lg:col-span-7 space-y-4">
           {/* Screen Bar */}
-          <div className="border-2 border-stone-900 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 py-1.5 text-center font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-stone-600 dark:text-stone-300">
+          <div className="border-2 border-stone-900 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 px-2 py-1.5 text-center font-mono text-[10px] font-bold uppercase tracking-[0.14em] sm:tracking-[0.25em] text-stone-600 dark:text-stone-300 whitespace-nowrap overflow-hidden text-ellipsis">
             ▲ {currentShow.screenName} · Screen This Way ▲
           </div>
 
@@ -277,8 +277,8 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
               const tier = rowSeats[0]?.tier ?? 'STANDARD';
               const price = rowSeats[0]?.price ?? 250;
               return (
-                <div key={rowLabel} className="flex items-center gap-2 sm:gap-3">
-                  <div className="w-20 shrink-0 text-right pr-1">
+                <div key={rowLabel} className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+                  <div className="flex items-baseline justify-between sm:block sm:w-20 shrink-0 sm:text-right sm:pr-1">
                     <div className="font-mono text-xs font-black text-stone-900 dark:text-stone-100">
                       Row {rowLabel}
                     </div>
@@ -449,7 +449,7 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
                 </div>
               </div>
 
-              <div className="flex gap-2 pt-1">
+              <div className="flex flex-wrap gap-2 pt-1">
                 <Button
                   type="button"
                   onClick={handleConfirmBooking}
@@ -506,7 +506,7 @@ export default function BookMyShowDemo({ onStatus }: LldDemoComponentProps) {
                 </div>
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button
                   type="button"
                   onClick={() => {

@@ -827,7 +827,7 @@ export default function ParkingSpotDemo({ onStatus }: LldDemoComponentProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex-1 min-w-[165px] max-w-[240px]">
+          <div className="flex-1 min-w-[140px] sm:min-w-[165px] max-w-full sm:max-w-[240px]">
             <Input
               value={plateInput}
               onChange={(e) => setPlateInput(e.target.value.toUpperCase())}
@@ -853,7 +853,7 @@ export default function ParkingSpotDemo({ onStatus }: LldDemoComponentProps) {
             <span>+1h Clock</span>
           </Button>
 
-          <div className="ml-auto flex flex-wrap items-center gap-1.5">
+          <div className="ml-0 sm:ml-auto flex flex-wrap items-center gap-1.5">
             {(Object.keys(poolAvailability) as SpotCategory[]).map((cat) => {
               const info = poolAvailability[cat];
               return (
@@ -894,7 +894,7 @@ export default function ParkingSpotDemo({ onStatus }: LldDemoComponentProps) {
                   </span>
                 )}
               </div>
-              <TextField type="small" className="text-[11px] block truncate mt-0.5">
+              <TextField type="small" className="text-[11px] block truncate max-sm:whitespace-normal max-sm:overflow-visible max-sm:text-clip mt-0.5">
                 {item.desc}
               </TextField>
             </div>
@@ -911,7 +911,8 @@ export default function ParkingSpotDemo({ onStatus }: LldDemoComponentProps) {
             </TextField>
           </div>
           <TextField type="small" className="text-[11px]">
-            Click any parked vehicle on the map (or in the list below) to dispatch it to the Exit Gate
+            <span className="sm:hidden">Swipe horizontally or tap Fullscreen / Rotate above</span>
+            <span className="hidden sm:inline">Click any parked vehicle on the map (or in the list below) to dispatch it to the Exit Gate</span>
           </TextField>
         </div>
 

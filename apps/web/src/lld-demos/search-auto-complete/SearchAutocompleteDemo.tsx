@@ -279,7 +279,7 @@ export default function SearchAutocompleteDemo({ onStatus }: LldDemoComponentPro
 
           {/* Live Suggestions Dropdown Box */}
           <Panel variant="default">
-            <div className="px-3 py-2 bg-[var(--bg-surface-muted)] border-b-2 border-[var(--border-color)] flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+            <div className="px-3 py-2 bg-[var(--bg-surface-muted)] border-b-2 border-[var(--border-color)] flex flex-wrap items-center justify-between gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
               <span>
                 {queryInput.trim()
                   ? `Suggestions for "${queryInput.trim().toLowerCase()}"`

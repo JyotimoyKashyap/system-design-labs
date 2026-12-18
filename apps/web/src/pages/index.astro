@@ -211,11 +211,11 @@ const recentReadings = [
   <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-12 items-start mb-20">
     <!-- Left Column: All 6 Interactive Labs (7 of 12 cols) -->
     <div class="lg:col-span-7">
-      <div data-reveal="" data-reveal-step="0" class="flex items-baseline justify-between border-b border-[var(--border-subtle)] pb-3 mb-7">
+      <div data-reveal="" data-reveal-step="0" class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border-subtle)] pb-3 mb-7">
         <TextField type="heading">
           Interactive Labs
         </TextField>
-        <a href={url('/labs')} class={textVariants({ type: 'label', tone: 'accent', className: 'hover:underline' })}>
+        <a href={url('/labs')} class={textVariants({ type: 'label', tone: 'accent', className: 'hover:underline whitespace-nowrap shrink-0' })}>
           All Labs ({labs.length}) &rarr;
         </a>
       </div>
@@ -260,11 +260,11 @@ const recentReadings = [
 
     <!-- Right Column: Low Level Design (5 of 12 cols) -->
     <div class="lg:col-span-5">
-      <div data-reveal="" data-reveal-step="0" class="flex items-baseline justify-between border-b border-[var(--border-subtle)] pb-3 mb-7">
+      <div data-reveal="" data-reveal-step="0" class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border-subtle)] pb-3 mb-7">
         <TextField type="heading">
           Low Level Design
         </TextField>
-        <a href={url('/lld')} class={textVariants({ type: 'label', tone: 'accent', className: 'hover:underline' })}>
+        <a href={url('/lld')} class={textVariants({ type: 'label', tone: 'accent', className: 'hover:underline whitespace-nowrap shrink-0' })}>
           All LLD ({lldList.length}) &rarr;
         </a>
       </div>
@@ -286,7 +286,7 @@ const recentReadings = [
               </TextField>
             </div>
 
-            <div class="pt-3.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
+            <div class="pt-3.5 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
               <a
                 href={url(`/lld/${item.id}`)}
                 class={buttonVariants({ variant: 'secondary', size: 'sm' })}
@@ -305,7 +305,7 @@ const recentReadings = [
 
   <!-- 4. RECENT READINGS: LEARNING VAULT & SYSTEM NOTES -->
   <section>
-    <div data-reveal="" data-reveal-step="0" class="flex items-baseline justify-between border-b border-[var(--border-subtle)] pb-3 mb-7">
+    <div data-reveal="" data-reveal-step="0" class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border-subtle)] pb-3 mb-7">
       <div>
         <TextField type="heading">
           Recent Readings &amp; Notes
@@ -314,8 +314,8 @@ const recentReadings = [
           Latest curated clippings, algorithms, and system architecture writeups.
         </TextField>
       </div>
-      <div class="flex items-center gap-4">
-        <a href={url('/learning')} class={textVariants({ type: 'label', tone: 'accent', className: 'hover:underline' })}>
+      <div class="flex items-center gap-4 shrink-0">
+        <a href={url('/learning')} class={textVariants({ type: 'label', tone: 'accent', className: 'hover:underline whitespace-nowrap' })}>
           Learning ({learningList.length}) &rarr;
         </a>
       </div>

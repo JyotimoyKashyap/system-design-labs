@@ -17,6 +17,8 @@
     "test:metadata": "node --test --test-reporter=spec tests/metadata-linter.test.mjs",
     "pretest:discovery": "node scripts/auto-discover-content.mjs",
     "test:discovery": "node --test --test-reporter=spec tests/auto-discovery.test.mjs",
+    "test:ui": "node scripts/verify-ui-deterministic.mjs",
+    "test:ui:baseline": "node scripts/verify-ui-deterministic.mjs --capture-baseline",
     "sync": "node scripts/auto-discover-content.mjs",
     "sync:labs": "node scripts/auto-discover-content.mjs",
     "build:docs": "node scripts/auto-discover-content.mjs && node scripts/build-docs.mjs",

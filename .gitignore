@@ -43,3 +43,6 @@ apps/web/src/content/
 apps/web/src/labs/registry.ts
 apps/web/src/lld-demos/registry.ts
 apps/web/public/assets/
+
+# Local deterministic UI pixel baselines (geometry baseline is tracked in tests/fixtures/)
+.ui-baseline/

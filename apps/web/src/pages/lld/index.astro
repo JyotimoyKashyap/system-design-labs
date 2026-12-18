@@ -71,7 +71,7 @@ const lldList = (await getCollection('lld')).sort(
             </div>
           </div>
 
-          <div class="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
+          <div class="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
             <a
               href={url(`/lld/${item.id}`)}
               class={buttonVariants({ variant: 'secondary', size: 'sm' })}

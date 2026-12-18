@@ -1,0 +1,1206 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "capturedAt": "2026-12-18T10:31:47.431Z",
+  "routes": {
+    "/": {
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "headerRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 65
+      },
+      "desktopNavVisible": true,
+      "navLinks": [
+        {
+          "text": "Portfolio",
+          "rect": {
+            "x": 915,
+            "y": 15,
+            "w": 77,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "Learning",
+          "rect": {
+            "x": 1007,
+            "y": 15,
+            "w": 78,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "LLD",
+          "rect": {
+            "x": 1101,
+            "y": 15,
+            "w": 47,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "Labs",
+          "rect": {
+            "x": 1164,
+            "y": 15,
+            "w": 51,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "GitHub ↗",
+          "rect": {
+            "x": 1235,
+            "y": 19,
+            "w": 101,
+            "h": 27
+          },
+          "visible": true
+        }
+      ],
+      "mainRect": {
+        "x": 0,
+        "y": 65,
+        "w": 1440,
+        "h": 2795
+      },
+      "footerRect": {
+        "x": 0,
+        "y": 2956,
+        "w": 1440,
+        "h": 368
+      },
+      "tocRailRect": null,
+      "desktopTocVisible": false,
+      "articleRect": {
+        "x": 48,
+        "y": 2494,
+        "w": 321,
+        "h": 310
+      },
+      "tableCount": 0,
+      "mermaidCount": 0,
+      "hasLldShell": false,
+      "lldShellRect": null,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Hey, I am Jyotimoy",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "48px",
+          "rect": {
+            "x": 48,
+            "y": 150,
+            "w": 877,
+            "h": 52
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "Explore Work & Writings",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "30px",
+          "rect": {
+            "x": 48,
+            "y": 765,
+            "w": 376,
+            "h": 35
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "Interactive Labs",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "30px",
+          "rect": {
+            "x": 48,
+            "y": 1199,
+            "w": 194,
+            "h": 35
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "Low Level Design",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "30px",
+          "rect": {
+            "x": 860,
+            "y": 1199,
+            "w": 216,
+            "h": 35
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "Recent Readings & Notes",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "30px",
+          "rect": {
+            "x": 48,
+            "y": 2394,
+            "w": 458,
+            "h": 35
+          }
+        }
+      ]
+    },
+    "/learning": {
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "headerRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 65
+      },
+      "desktopNavVisible": true,
+      "navLinks": [
+        {
+          "text": "Portfolio",
+          "rect": {
+            "x": 915,
+            "y": 15,
+            "w": 77,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "Learning",
+          "rect": {
+            "x": 1007,
+            "y": 15,
+            "w": 78,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "LLD",
+          "rect": {
+            "x": 1101,
+            "y": 15,
+            "w": 47,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "Labs",
+          "rect": {
+            "x": 1164,
+            "y": 15,
+            "w": 51,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "GitHub ↗",
+          "rect": {
+            "x": 1235,
+            "y": 19,
+            "w": 101,
+            "h": 27
+          },
+          "visible": true
+        }
+      ],
+      "mainRect": {
+        "x": 0,
+        "y": 65,
+        "w": 1440,
+        "h": 2656
+      },
+      "footerRect": {
+        "x": 0,
+        "y": 2817,
+        "w": 1440,
+        "h": 368
+      },
+      "tocRailRect": null,
+      "desktopTocVisible": false,
+      "articleRect": {
+        "x": 48,
+        "y": 399,
+        "w": 321,
+        "h": 427
+      },
+      "tableCount": 0,
+      "mermaidCount": 0,
+      "hasLldShell": false,
+      "lldShellRect": null,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Learning Hub",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "48px",
+          "rect": {
+            "x": 48,
+            "y": 150,
+            "w": 1344,
+            "h": 52
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "PostgreSQL Partitioning Under Memory Pressure",
+          "fontFamily": "\"Instrument Sans\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, sans-serif",
+          "fontSize": "16px",
+          "rect": {
+            "x": 73,
+            "y": 463,
+            "w": 271,
+            "h": 66
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "BookMyShow Cinema Ticketing Engine",
+          "fontFamily": "\"Instrument Sans\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, sans-serif",
+          "fontSize": "16px",
+          "rect": {
+            "x": 414,
+            "y": 463,
+            "w": 271,
+            "h": 66
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "API Servers at Scale — The Full Picture",
+          "fontFamily": "\"Instrument Sans\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, sans-serif",
+          "fontSize": "16px",
+          "rect": {
+            "x": 755,
+            "y": 463,
+            "w": 271,
+            "h": 66
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "YouTube Thumbnail A/B Testing & Browser Privacy",
+          "fontFamily": "\"Instrument Sans\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, sans-serif",
+          "fontSize": "16px",
+          "rect": {
+            "x": 1096,
+            "y": 463,
+            "w": 271,
+            "h": 66
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "Twelve years of distributed SQLite",
+          "fontFamily": "\"Instrument Sans\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, sans-serif",
+          "fontSize": "16px",
+          "rect": {
+            "x": 73,
+            "y": 909,
+            "w": 271,
+            "h": 66
+          }
+        }
+      ]
+    },
+    "/learning/api-servers-at-scale": {
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "headerRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 65
+      },
+      "desktopNavVisible": true,
+      "navLinks": [
+        {
+          "text": "Portfolio",
+          "rect": {
+            "x": 915,
+            "y": 15,
+            "w": 77,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "Learning",
+          "rect": {
+            "x": 1007,
+            "y": 15,
+            "w": 78,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "LLD",
+          "rect": {
+            "x": 1101,
+            "y": 15,
+            "w": 47,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "Labs",
+          "rect": {
+            "x": 1164,
+            "y": 15,
+            "w": 51,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "GitHub ↗",
+          "rect": {
+            "x": 1235,
+            "y": 19,
+            "w": 101,
+            "h": 27
+          },
+          "visible": true
+        }
+      ],
+      "mainRect": {
+        "x": 0,
+        "y": 65,
+        "w": 1440,
+        "h": 8003
+      },
+      "footerRect": {
+        "x": 0,
+        "y": 8164,
+        "w": 1440,
+        "h": 368
+      },
+      "tocRailRect": {
+        "x": 1092,
+        "y": 475,
+        "w": 300,
+        "h": 427
+      },
+      "desktopTocVisible": true,
+      "articleRect": {
+        "x": 48,
+        "y": 475,
+        "w": 996,
+        "h": 7537
+      },
+      "tableCount": 3,
+      "mermaidCount": 7,
+      "hasLldShell": false,
+      "lldShellRect": null,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "API Servers at Scale — The Full Picture",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "48px",
+          "rect": {
+            "x": 48,
+            "y": 245,
+            "w": 1344,
+            "h": 54
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "Level 0: The Naive Setup — No Pools At All",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "27px",
+          "rect": {
+            "x": 48,
+            "y": 548,
+            "w": 996,
+            "h": 41
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "Level 1 → Level 2: From Pooled Server to Fleet",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "27px",
+          "rect": {
+            "x": 48,
+            "y": 1734,
+            "w": 996,
+            "h": 41
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "The Full Scaled Architecture",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "27px",
+          "rect": {
+            "x": 48,
+            "y": 2391,
+            "w": 996,
+            "h": 41
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "Inside a Single API Server Process",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "27px",
+          "rect": {
+            "x": 48,
+            "y": 3442,
+            "w": 996,
+            "h": 41
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "Consistent Hashing — How the Load Balancer Routes",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "27px",
+          "rect": {
+            "x": 48,
+            "y": 4719,
+            "w": 996,
+            "h": 41
+          }
+        }
+      ]
+    },
+    "/lld/book-my-show-design": {
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "headerRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 65
+      },
+      "desktopNavVisible": true,
+      "navLinks": [
+        {
+          "text": "Portfolio",
+          "rect": {
+            "x": 915,
+            "y": 15,
+            "w": 77,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "Learning",
+          "rect": {
+            "x": 1007,
+            "y": 15,
+            "w": 78,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "LLD",
+          "rect": {
+            "x": 1101,
+            "y": 15,
+            "w": 47,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "Labs",
+          "rect": {
+            "x": 1164,
+            "y": 15,
+            "w": 51,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "GitHub ↗",
+          "rect": {
+            "x": 1235,
+            "y": 19,
+            "w": 101,
+            "h": 27
+          },
+          "visible": true
+        }
+      ],
+      "mainRect": {
+        "x": 0,
+        "y": 65,
+        "w": 1440,
+        "h": 13868
+      },
+      "footerRect": {
+        "x": 0,
+        "y": 14029,
+        "w": 1440,
+        "h": 368
+      },
+      "tocRailRect": {
+        "x": 1092,
+        "y": 448,
+        "w": 300,
+        "h": 763
+      },
+      "desktopTocVisible": true,
+      "articleRect": {
+        "x": 48,
+        "y": 910,
+        "w": 996,
+        "h": 12934
+      },
+      "tableCount": 2,
+      "mermaidCount": 3,
+      "hasLldShell": true,
+      "lldShellRect": {
+        "x": 48,
+        "y": 448,
+        "w": 996,
+        "h": 422
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "BookMyShow Cinema Ticketing Engine",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "48px",
+          "rect": {
+            "x": 48,
+            "y": 239,
+            "w": 885,
+            "h": 54
+          }
+        },
+        {
+          "tag": "H1",
+          "text": "BookMyShow Cinema Ticketing Engine — Low-Level Design",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "34px",
+          "rect": {
+            "x": 48,
+            "y": 910,
+            "w": 996,
+            "h": 50
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "1. Problem Statement",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "27px",
+          "rect": {
+            "x": 48,
+            "y": 1005,
+            "w": 996,
+            "h": 41
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "2. Requirements & Scope Boundaries",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "27px",
+          "rect": {
+            "x": 48,
+            "y": 1702,
+            "w": 996,
+            "h": 41
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "3. Domain Modeling & Architecture",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "27px",
+          "rect": {
+            "x": 48,
+            "y": 3275,
+            "w": 996,
+            "h": 41
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "4. Two-Phase Reservation State Machine",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "27px",
+          "rect": {
+            "x": 48,
+            "y": 5450,
+            "w": 996,
+            "h": 41
+          }
+        }
+      ]
+    },
+    "/lld/parking-spot-lld": {
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "headerRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 65
+      },
+      "desktopNavVisible": true,
+      "navLinks": [
+        {
+          "text": "Portfolio",
+          "rect": {
+            "x": 915,
+            "y": 15,
+            "w": 77,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "Learning",
+          "rect": {
+            "x": 1007,
+            "y": 15,
+            "w": 78,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "LLD",
+          "rect": {
+            "x": 1101,
+            "y": 15,
+            "w": 47,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "Labs",
+          "rect": {
+            "x": 1164,
+            "y": 15,
+            "w": 51,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "GitHub ↗",
+          "rect": {
+            "x": 1235,
+            "y": 19,
+            "w": 101,
+            "h": 27
+          },
+          "visible": true
+        }
+      ],
+      "mainRect": {
+        "x": 0,
+        "y": 65,
+        "w": 1440,
+        "h": 42757
+      },
+      "footerRect": {
+        "x": 0,
+        "y": 42918,
+        "w": 1440,
+        "h": 368
+      },
+      "tocRailRect": {
+        "x": 1092,
+        "y": 478,
+        "w": 300,
+        "h": 780
+      },
+      "desktopTocVisible": true,
+      "articleRect": {
+        "x": 48,
+        "y": 1455,
+        "w": 996,
+        "h": 41310
+      },
+      "tableCount": 1,
+      "mermaidCount": 4,
+      "hasLldShell": true,
+      "lldShellRect": {
+        "x": 48,
+        "y": 478,
+        "w": 996,
+        "h": 938
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Parking Lot Low-Level Design",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "48px",
+          "rect": {
+            "x": 48,
+            "y": 239,
+            "w": 885,
+            "h": 54
+          }
+        },
+        {
+          "tag": "H1",
+          "text": "Parking Lot System — Low-Level Design (LLD)",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "34px",
+          "rect": {
+            "x": 48,
+            "y": 1455,
+            "w": 996,
+            "h": 50
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "1. Problem Statement & Real-World Context",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "27px",
+          "rect": {
+            "x": 48,
+            "y": 1550,
+            "w": 996,
+            "h": 41
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "2. Requirements & Scope Boundaries",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "27px",
+          "rect": {
+            "x": 48,
+            "y": 2909,
+            "w": 996,
+            "h": 41
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "3. Requirement Clarifications & Architectural Decisions",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "27px",
+          "rect": {
+            "x": 48,
+            "y": 3898,
+            "w": 996,
+            "h": 41
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "4. Step 1: The Core Domain Models (Defining the Foundations)",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "27px",
+          "rect": {
+            "x": 48,
+            "y": 5722,
+            "w": 996,
+            "h": 41
+          }
+        }
+      ]
+    },
+    "/labs/api-rate-limiter": {
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "headerRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 65
+      },
+      "desktopNavVisible": true,
+      "navLinks": [
+        {
+          "text": "Portfolio",
+          "rect": {
+            "x": 915,
+            "y": 15,
+            "w": 77,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "Learning",
+          "rect": {
+            "x": 1007,
+            "y": 15,
+            "w": 78,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "LLD",
+          "rect": {
+            "x": 1101,
+            "y": 15,
+            "w": 47,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "Labs",
+          "rect": {
+            "x": 1164,
+            "y": 15,
+            "w": 51,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "GitHub ↗",
+          "rect": {
+            "x": 1235,
+            "y": 19,
+            "w": 101,
+            "h": 27
+          },
+          "visible": true
+        }
+      ],
+      "mainRect": {
+        "x": 0,
+        "y": 65,
+        "w": 1440,
+        "h": 835
+      },
+      "footerRect": null,
+      "tocRailRect": null,
+      "desktopTocVisible": false,
+      "articleRect": null,
+      "tableCount": 0,
+      "mermaidCount": 0,
+      "hasLldShell": false,
+      "lldShellRect": null,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "API Rate Limiter",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "18px",
+          "rect": {
+            "x": 282,
+            "y": 79,
+            "w": 125,
+            "h": 18
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "Rate Limiter",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "30px",
+          "rect": {
+            "x": 40,
+            "y": 194,
+            "w": 465,
+            "h": 35
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "Proxy",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "18px",
+          "rect": {
+            "x": 962,
+            "y": 486,
+            "w": 63,
+            "h": 25
+          }
+        }
+      ]
+    },
+    "/labs/consistent-hashing": {
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "headerRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 65
+      },
+      "desktopNavVisible": true,
+      "navLinks": [
+        {
+          "text": "Portfolio",
+          "rect": {
+            "x": 915,
+            "y": 15,
+            "w": 77,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "Learning",
+          "rect": {
+            "x": 1007,
+            "y": 15,
+            "w": 78,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "LLD",
+          "rect": {
+            "x": 1101,
+            "y": 15,
+            "w": 47,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "Labs",
+          "rect": {
+            "x": 1164,
+            "y": 15,
+            "w": 51,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "GitHub ↗",
+          "rect": {
+            "x": 1235,
+            "y": 19,
+            "w": 101,
+            "h": 27
+          },
+          "visible": true
+        }
+      ],
+      "mainRect": {
+        "x": 0,
+        "y": 65,
+        "w": 1440,
+        "h": 835
+      },
+      "footerRect": null,
+      "tocRailRect": null,
+      "desktopTocVisible": false,
+      "articleRect": null,
+      "tableCount": 0,
+      "mermaidCount": 0,
+      "hasLldShell": false,
+      "lldShellRect": null,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Consistent Hashing Visualizer",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "18px",
+          "rect": {
+            "x": 334,
+            "y": 79,
+            "w": 218,
+            "h": 18
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "Consistent Hashing",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "30px",
+          "rect": {
+            "x": 40,
+            "y": 191,
+            "w": 465,
+            "h": 38
+          }
+        }
+      ]
+    },
+    "/evolution": {
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "headerRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 65
+      },
+      "desktopNavVisible": true,
+      "navLinks": [
+        {
+          "text": "Portfolio",
+          "rect": {
+            "x": 915,
+            "y": 15,
+            "w": 77,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "Learning",
+          "rect": {
+            "x": 1007,
+            "y": 15,
+            "w": 78,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "LLD",
+          "rect": {
+            "x": 1101,
+            "y": 15,
+            "w": 47,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "Labs",
+          "rect": {
+            "x": 1164,
+            "y": 15,
+            "w": 51,
+            "h": 34
+          },
+          "visible": true
+        },
+        {
+          "text": "GitHub ↗",
+          "rect": {
+            "x": 1235,
+            "y": 19,
+            "w": 101,
+            "h": 27
+          },
+          "visible": true
+        }
+      ],
+      "mainRect": {
+        "x": 0,
+        "y": 65,
+        "w": 1440,
+        "h": 2023
+      },
+      "footerRect": {
+        "x": 0,
+        "y": 2184,
+        "w": 1440,
+        "h": 368
+      },
+      "tocRailRect": null,
+      "desktopTocVisible": false,
+      "articleRect": {
+        "x": 48,
+        "y": 488,
+        "w": 532,
+        "h": 259
+      },
+      "tableCount": 0,
+      "mermaidCount": 0,
+      "hasLldShell": true,
+      "lldShellRect": null,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "How this website evolved",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "48px",
+          "rect": {
+            "x": 48,
+            "y": 229,
+            "w": 896,
+            "h": 53
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "One Interactive PostgreSQL & Consensus Sandbox",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "24px",
+          "rect": {
+            "x": 74,
+            "y": 539,
+            "w": 481,
+            "h": 66
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "Drop-in Folder Auto-Discovery & Route Separation",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "24px",
+          "rect": {
+            "x": 74,
+            "y": 823,
+            "w": 481,
+            "h": 66
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "Centralized Tokens, Obsidian Night, & Anti-Drift Suite",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "24px",
+          "rect": {
+            "x": 74,
+            "y": 1174,
+            "w": 481,
+            "h": 66
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "Bringing Live TypeScript Engines Inside LLD Writeups",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "24px",
+          "rect": {
+            "x": 74,
+            "y": 1473,
+            "w": 481,
+            "h": 66
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "Unboxed Reading Canvas, Clickable Outlines, & Quiet Precisio",
+          "fontFamily": "Newsreader, Georgia, \"Times New Roman\", serif",
+          "fontSize": "24px",
+          "rect": {
+            "x": 74,
+            "y": 1773,
+            "w": 481,
+            "h": 66
+          }
+        }
+      ]
+    }
+  }
+}

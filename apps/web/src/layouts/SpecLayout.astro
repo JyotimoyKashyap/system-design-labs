@@ -1,6 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import ArticleEnhancements from '../components/ArticleEnhancements.astro';
+import MobileOutlineSheet from '../components/MobileOutlineSheet.astro';
 import TextField from '../components/TextField.astro';
 import { buttonVariants, badgeVariants, tagVariants, textVariants } from '@repo/ui';
 import { url } from '../utils/url';
@@ -57,7 +58,7 @@ const specOutline = hasDemo
 <BaseLayout title={`${title} • Jyotimoy Kashyap`} description={description} image={image}>
   <div class="w-full">
     <!-- Top Breadcrumb Bar -->
-    <div class="mb-8 pb-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-4">
+    <div class="mb-5 sm:mb-8 pb-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-4">
       <a
         href={url(backLink)}
         class={buttonVariants({ variant: 'ghost', size: 'sm', className: 'px-0 hover:bg-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)]' })}
@@ -92,7 +93,7 @@ const specOutline = hasDemo
     </div>
 
     <!-- Structured Spec Masthead (8 cols Headline + 4 cols Metadata Matrix) -->
-    <header class="pb-10 mb-10 border-b border-[var(--border-subtle)] grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <header class="pb-7 sm:pb-10 mb-7 sm:mb-10 border-b border-[var(--border-subtle)] grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
       <div class="lg:col-span-8">
         <div class="flex flex-wrap items-center gap-2.5 mb-4">
           <span class={badgeVariants({ variant: 'secondary', size: 'sm' })}>
@@ -140,34 +141,13 @@ const specOutline = hasDemo
     </header>
 
     <!-- Clickable Spec Outline Rail (3 cols) + Open Spec Body & Inline Mini-Lab (9 cols) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
       {specOutline.length > 0 && (
         <aside
           data-toc-rail
-          class="lg:col-span-3 lg:order-2 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-2 toc-rail"
+          class="hidden lg:block lg:col-span-3 lg:order-2 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-2 toc-rail"
           aria-label="Spec Outline"
         >
-          <details class="lg:hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 mb-4">
-            <summary class={textVariants({ type: 'label', tone: 'primary', className: 'cursor-pointer select-none' })}>
-              Spec Outline ({specOutline.length})
-            </summary>
-            <nav class="mt-3 pt-3 border-t border-[var(--border-subtle)] space-y-1.5">
-              {specOutline.map((heading) => (
-                <a
-                  href={`#${heading.slug}`}
-                  data-toc-link={heading.slug}
-                  class={textVariants({
-                    type: 'small',
-                    tone: 'inherit',
-                    className: `block py-1 no-underline ${heading.depth === 3 ? 'pl-5' : 'pl-3'}`,
-                  })}
-                >
-                  {heading.text}
-                </a>
-              ))}
-            </nav>
-          </details>
-
           <nav class="hidden lg:block border-t border-[var(--border-strong)] pt-4">
             <TextField type="label" size="sm" as="div" class="mb-3">
               Spec Outline
@@ -211,5 +191,6 @@ const specOutline = hasDemo
     </div>
   </div>
 
+  <MobileOutlineSheet items={specOutline} title="Spec Outline" />
   <ArticleEnhancements />
 </BaseLayout>
