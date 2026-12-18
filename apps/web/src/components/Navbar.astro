@@ -24,14 +24,14 @@ const isActive = (href: string) => {
 ---
 
 <header class="sticky top-0 z-50 bg-[var(--bg-canvas)]/95 backdrop-blur-sm border-b border-[var(--border-subtle)]">
-  <div class="max-w-[1520px] mx-auto px-4 sm:px-8 xl:px-12 h-16 flex items-center justify-between gap-4">
+  <div class="max-w-[1520px] mx-auto px-4 sm:px-8 xl:px-12 h-16 flex items-center justify-between gap-3 sm:gap-4">
     <!-- Left: Vertical Spine & Editorial Ink Fade Wordmark -->
-    <a href={url('/')} class="group text-[var(--ink-primary)] no-underline">
+    <a href={url('/')} class="group text-[var(--ink-primary)] no-underline min-w-0 shrink">
       <BrandMark size="md" showSubtitle={true} />
     </a>
 
     <!-- Right Actions & Navigation -->
-    <div class="flex items-center gap-3 sm:gap-5">
+    <div class="flex items-center gap-2 sm:gap-5 shrink-0">
       <!-- Desktop Navigation -->
       <nav class="hidden md:flex items-center gap-4">
         {navLinks.map((link) => {
@@ -62,30 +62,140 @@ const isActive = (href: string) => {
         </a>
       </nav>
 
-      <!-- Mobile Navigation -->
-      <div class="flex items-center gap-1.5 md:hidden">
-        <a
-          href={url('/learning')}
-          class={buttonVariants({ variant: 'outline', size: 'xs' })}
-        >
-          Learning
-        </a>
-        <a
-          href={url('/labs')}
-          class={buttonVariants({ variant: 'primary', size: 'xs' })}
-        >
-          Labs
-        </a>
-        <a
-          href={url('/lld')}
-          class={buttonVariants({ variant: 'outline', size: 'xs' })}
-        >
-          LLD
-        </a>
-      </div>
+      <!-- Mobile Menu Trigger -->
+      <button
+        id="mobile-nav-toggle"
+        type="button"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav-dialog"
+        class={buttonVariants({ variant: 'default', size: 'icon', className: 'md:hidden' })}
+      >
+        <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="18" x2="20" y2="18"></line>
+        </svg>
+      </button>
 
       <!-- Theme Toggle (Right side on all viewports) -->
       <ThemeToggle />
     </div>
   </div>
 </header>
+
+<!-- Mobile Navigation Dialog (Light-dismiss + Top Layer) -->
+<dialog
+  id="mobile-nav-dialog"
+  closedby="any"
+  aria-label="Site navigation"
+  class="md:hidden fixed inset-x-0 top-0 bottom-auto w-full max-w-none m-0 p-0 bg-[var(--bg-canvas)] text-[var(--ink-primary)] border-b border-[var(--border-strong)] rounded-none"
+>
+  <div class="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3">
+    <a href={url('/')} class="no-underline text-[var(--ink-primary)]">
+      <BrandMark size="sm" showSubtitle={false} />
+    </a>
+    <button
+      id="mobile-nav-close"
+      type="button"
+      autofocus
+      aria-label="Close navigation menu"
+      class={buttonVariants({ variant: 'default', size: 'icon' })}
+    >
+      <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+
+  <nav class="px-4 py-4 flex flex-col gap-1.5" aria-label="Mobile navigation">
+    {navLinks.map((link) => {
+      const active = isActive(link.href);
+      return (
+        <a
+          href={link.href}
+          data-active={active ? 'true' : 'false'}
+          aria-current={active ? 'page' : undefined}
+          class:list={[
+            'px-3 py-2.5 border-l-2 font-sans text-sm font-medium no-underline transition-colors flex items-center justify-between',
+            active
+              ? 'border-[var(--accent)] bg-[var(--bg-surface)] text-[var(--ink-primary)] font-semibold'
+              : 'border-transparent text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-alt)]/50',
+          ]}
+        >
+          <span>{link.name}</span>
+          <span class="font-mono text-xs text-[var(--ink-muted)]">&rarr;</span>
+        </a>
+      );
+    })}
+
+    <div class="pt-3 mt-2 border-t border-[var(--border-subtle)]">
+      <a
+        href="https://github.com/JyotimoyKashyap/system-design-labs"
+        target="_blank"
+        rel="noopener noreferrer"
+        class={buttonVariants({ variant: 'outline', size: 'sm', className: 'w-full justify-between' })}
+      >
+        <span>GitHub Repository</span>
+        <span>↗</span>
+      </a>
+    </div>
+  </nav>
+</dialog>
+
+<script>
+  function setupMobileNav() {
+    const toggle = document.getElementById('mobile-nav-toggle') as HTMLButtonElement | null;
+    const dialog = document.getElementById('mobile-nav-dialog') as HTMLDialogElement | null;
+    const closeBtn = document.getElementById('mobile-nav-close') as HTMLButtonElement | null;
+    if (!toggle || !dialog || !closeBtn) return;
+    if (toggle.dataset.listenerAttached === 'true') return;
+    toggle.dataset.listenerAttached = 'true';
+
+    const openMenu = () => {
+      if (!dialog.open) {
+        dialog.showModal();
+        toggle.setAttribute('aria-expanded', 'true');
+      }
+    };
+
+    const closeMenu = () => {
+      if (dialog.open) {
+        dialog.close();
+      }
+    };
+
+    toggle.addEventListener('click', openMenu);
+    closeBtn.addEventListener('click', closeMenu);
+
+    dialog.addEventListener('close', () => {
+      toggle.setAttribute('aria-expanded', 'false');
+    });
+
+    // Mandatory fallback for browsers without closedby="any" support (e.g., Safari)
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      dialog.addEventListener('click', (event) => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        const inside =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!inside) closeMenu();
+      });
+    }
+
+    dialog.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupMobileNav);
+  } else {
+    setupMobileNav();
+  }
+  document.addEventListener('astro:page-load', setupMobileNav);
+</script>

@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TextField from '../../components/TextField.astro';
 import { getCollection } from 'astro:content';
-import { buttonVariants, badgeVariants } from '@repo/ui';
+import { buttonVariants, badgeVariants, cardVariants } from '@repo/ui';
 import DynamicVisualizer from '../../components/DynamicVisualizer';
 import { url } from '../../utils/url';
 
@@ -23,37 +23,38 @@ const { lab } = Astro.props;
   image={`/og/labs/${lab.data.id}.png`}
   fullscreen={true}
 >
-  <div class="flex flex-col h-[calc(100vh-65px)] bg-[var(--bg-canvas)]">
+  <div class="flex flex-col min-h-[calc(100dvh-65px)] md:h-[calc(100vh-65px)] bg-[var(--bg-canvas)]" data-lab-shell>
     <!-- Top Action Toolbar -->
-    <div class="bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0 z-30">
-      <div class="flex items-center gap-3">
+    <div class="bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 shrink-0 z-30">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <a
           href={url('/labs')}
-          class={buttonVariants({ variant: 'outline', size: 'xs' })}
+          class={buttonVariants({ variant: 'outline', size: 'xs', className: 'shrink-0 whitespace-nowrap' })}
         >
           <span>&larr;</span>
-          <span>Labs Directory</span>
+          <span class="hidden sm:inline">Labs Directory</span>
+          <span class="sm:hidden">Labs</span>
         </a>
 
         <div class="h-4 w-px bg-[var(--border-subtle)] hidden sm:block"></div>
 
-        <div class="flex items-center gap-2.5">
-          <span class={badgeVariants({ variant: 'secondary', size: 'xs' })}>
+        <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <span class={badgeVariants({ variant: 'secondary', size: 'xs', className: 'hidden sm:inline-flex shrink-0' })}>
             {lab.data.tag}
           </span>
-          <TextField type="heading" size="sm" as="h1" class="leading-none">
+          <TextField type="heading" size="sm" as="h1" class="leading-none max-sm:truncate">
             {lab.data.title}
           </TextField>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <TextField type="small" class="hidden md:inline">
           Interactive Simulation
         </TextField>
         <a
           href={url(`/labs/${lab.data.id}/docs`)}
-          class={buttonVariants({ variant: 'secondary', size: 'xs' })}
+          class={buttonVariants({ variant: 'secondary', size: 'xs', className: 'whitespace-nowrap' })}
         >
           <span>Read Docs</span>
         </a>
@@ -61,16 +62,93 @@ const { lab } = Astro.props;
           href={lab.data.githubRepo || `https://github.com/JyotimoyKashyap/system-design-labs/tree/main/${lab.data.id}`}
           target="_blank"
           rel="noopener noreferrer"
-          class={buttonVariants({ variant: 'outline', size: 'xs' })}
+          class={buttonVariants({ variant: 'outline', size: 'xs', className: 'whitespace-nowrap' })}
         >
-          GitHub Repo ↗
+          <span class="hidden sm:inline">GitHub Repo ↗</span>
+          <span class="sm:hidden">GitHub ↗</span>
         </a>
       </div>
     </div>
 
+    <!-- Mobile Desktop-Optimized Notice (< md) -->
+    <div
+      data-mobile-lab-gate
+      class="md:hidden flex-1 flex items-center justify-center p-5 bg-[var(--bg-canvas)]"
+    >
+      <div class={cardVariants({ variant: 'default', className: 'w-full max-w-md p-6 space-y-5' })}>
+        <div class="space-y-2.5">
+          <span class={badgeVariants({ variant: 'secondary', size: 'xs' })}>
+            Desktop Experience · {lab.data.tag}
+          </span>
+          <TextField type="heading" size="lg" as="p" class="leading-snug">
+            {lab.data.title}
+          </TextField>
+          <TextField type="body" size="sm" tone="muted">
+            {lab.data.description}
+          </TextField>
+        </div>
+
+        <div class="p-3.5 border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)]/60">
+          <TextField type="small" tone="primary" as="p" class="leading-relaxed">
+            This multi-pane interactive simulation is designed for desktop and tablet viewports (&ge; 768px). For mobile reading, jump into the full architecture documentation.
+          </TextField>
+        </div>
+
+        <div class="flex flex-col gap-2.5 pt-1">
+          <a
+            href={url(`/labs/${lab.data.id}/docs`)}
+            class={buttonVariants({ variant: 'primary', size: 'default', className: 'w-full' })}
+          >
+            <span>Read Architecture Docs</span>
+            <span>&rarr;</span>
+          </a>
+          <a
+            href={url('/labs')}
+            class={buttonVariants({ variant: 'secondary', size: 'sm', className: 'w-full' })}
+          >
+            <span>&larr; Back to Labs Directory</span>
+          </a>
+          <button
+            type="button"
+            data-mobile-lab-preview-btn
+            class={buttonVariants({ variant: 'ghost', size: 'xs', className: 'w-full mt-1 text-[var(--ink-muted)]' })}
+          >
+            Preview Canvas Anyway
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Main Interactive Simulation Island View -->
-    <div class="flex-1 w-full h-full min-h-0 relative overflow-hidden bg-[var(--bg-canvas)]">
+    <div
+      data-lab-canvas
+      class="hidden md:block flex-1 w-full md:h-full md:min-h-0 relative overflow-y-auto md:overflow-hidden bg-[var(--bg-canvas)]"
+    >
       <DynamicVisualizer client:only="react" slug={lab.data.id} />
     </div>
   </div>
+
+  <script>
+    function setupMobileLabGate() {
+      const gate = document.querySelector<HTMLElement>('[data-mobile-lab-gate]');
+      const canvas = document.querySelector<HTMLElement>('[data-lab-canvas]');
+      const previewBtn = document.querySelector<HTMLButtonElement>('[data-mobile-lab-preview-btn]');
+      if (!gate || !canvas || !previewBtn) return;
+      if (previewBtn.dataset.listenerAttached === 'true') return;
+      previewBtn.dataset.listenerAttached = 'true';
+
+      previewBtn.addEventListener('click', () => {
+        gate.style.display = 'none';
+        canvas.classList.remove('hidden');
+        canvas.classList.add('block');
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', setupMobileLabGate);
+    } else {
+      setupMobileLabGate();
+    }
+    document.addEventListener('astro:page-load', setupMobileLabGate);
+  </script>
 </BaseLayout>

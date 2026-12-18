@@ -227,6 +227,18 @@ html.dark .astro-code span {
 }
 
 /* Tables (Hairline Editorial Grid) */
+.markdown-body .table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 2rem 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.markdown-body .table-wrapper > table {
+  margin: 0;
+}
+
 .markdown-body table {
   width: 100%;
   border-collapse: collapse;
@@ -526,5 +538,76 @@ html[data-theme-transition="to-light"]::view-transition-old(root) {
 
   .typewriter-cursor {
     animation: status-cursor-blink 0.8s steps(1, end) infinite;
+  }
+}
+
+/* ==========================================================================
+   Native Modal Dialog Scroll Containment & Backdrop
+   ========================================================================== */
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgba(24, 24, 23, 0.55);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* ==========================================================================
+   Mobile-Only Reading Optimizations (Desktop >= 768px 100% unchanged)
+   ========================================================================== */
+
+@media (max-width: 767px) {
+  .markdown-body {
+    font-size: 1rem;
+    line-height: 1.72;
+  }
+
+  .markdown-body h1 {
+    font-size: 1.65rem;
+    margin-top: 2rem;
+  }
+
+  .markdown-body h2 {
+    font-size: 1.375rem;
+    margin-top: 2.15rem;
+  }
+
+  .markdown-body h3 {
+    font-size: 1.15rem;
+    margin-top: 1.65rem;
+  }
+
+  .markdown-body pre,
+  .markdown-body pre.astro-code {
+    margin: 1.25rem 0;
+    padding: 0.9rem 1rem;
+  }
+
+  .markdown-body .table-wrapper {
+    margin: 1.5rem 0;
+  }
+
+  .markdown-body th,
+  .markdown-body td {
+    padding: 8px 10px;
+    font-size: 0.84rem;
+  }
+
+  .markdown-body :not(pre) > code {
+    overflow-wrap: anywhere;
+  }
+
+  .mermaid-wrapper[data-wide-diagram="true"] {
+    justify-content: flex-start;
+  }
+
+  .mermaid-wrapper[data-wide-diagram="true"] svg {
+    max-width: none;
+    min-width: 540px;
+    height: auto;
   }
 }

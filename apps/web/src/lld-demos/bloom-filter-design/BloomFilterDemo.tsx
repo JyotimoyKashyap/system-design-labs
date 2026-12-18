@@ -213,7 +213,7 @@ export default function BloomFilterDemo({ onStatus }: LldDemoComponentProps) {
       {/* Top Config Strip: BloomFilterConfig(n, p) -> m & k */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-dashed border-stone-300 dark:border-stone-800">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
               Expected (n):
             </span>
@@ -231,7 +231,7 @@ export default function BloomFilterDemo({ onStatus }: LldDemoComponentProps) {
             ))}
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
               Target FPR (p):
             </span>
@@ -385,7 +385,7 @@ export default function BloomFilterDemo({ onStatus }: LldDemoComponentProps) {
             </div>
 
             {/* Bit Cells */}
-            <div className="grid grid-cols-10 sm:grid-cols-12 md:grid-cols-16 gap-1">
+            <div className="grid grid-cols-8 sm:grid-cols-12 md:grid-cols-16 gap-1">
               {bits.map((isSet, idx) => {
                 const isActive = activeSet.has(idx);
                 const isMissedZero = zeroSet.has(idx);

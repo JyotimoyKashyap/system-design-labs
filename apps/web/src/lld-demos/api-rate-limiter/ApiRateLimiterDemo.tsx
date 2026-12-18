@@ -265,7 +265,7 @@ export default function ApiRateLimiterDemo({ onStatus }: LldDemoComponentProps) 
             </div>
 
             {/* Discrete Capacity Cells */}
-            <div className="grid grid-cols-12 gap-1.5">
+            <div className="grid grid-cols-6 sm:grid-cols-12 gap-1.5">
               {Array.from({ length: activeSnapshot.capacity }, (_, i) => {
                 const filled = i < activeSnapshot.remaining;
                 return (

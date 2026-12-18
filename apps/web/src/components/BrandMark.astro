@@ -10,14 +10,14 @@ interface Props {
 const { size = 'md', showSubtitle = false } = Astro.props;
 ---
 
-<div class="flex items-center gap-3">
+<div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
   <span class={brandMarkVariants(size)} aria-hidden="true"></span>
-  <div class="flex flex-col">
-    <span class={brandWordmarkVariants(size)}>
+  <div class="flex flex-col min-w-0">
+    <span class={brandWordmarkVariants(size, 'whitespace-nowrap')}>
       Jyotimoy Kashyap
     </span>
     {showSubtitle && (
-      <TextField type="label" size="sm" class="mt-1 tracking-[0.14em]">
+      <TextField type="label" size="sm" class="hidden sm:block leading-none tracking-[0.14em] whitespace-nowrap">
         Systems &amp; Architecture
       </TextField>
     )}

@@ -103,6 +103,18 @@
           const id = `mermaid-${Date.now()}-${i}-${Math.random().toString(36).substring(2, 7)}`;
           const { svg } = await mermaid.render(id, code);
           wrapper.innerHTML = svg;
+          const renderedSvg = wrapper.querySelector('svg');
+          if (renderedSvg) {
+            const vb = renderedSvg.getAttribute('viewBox');
+            const vbParts = vb ? vb.trim().split(/[\s,]+/).map(Number) : [];
+            const naturalWidth =
+              vbParts.length === 4 && Number.isFinite(vbParts[2])
+                ? vbParts[2]
+                : renderedSvg.getBoundingClientRect().width;
+            if (naturalWidth > 460) {
+              wrapper.dataset.wideDiagram = 'true';
+            }
+          }
           // Yield to keep scroll & UI frames responsive across multi-diagram specs
           await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
         } catch (err) {
@@ -255,9 +267,73 @@
     }
   });
 
+  function wrapResponsiveTables() {
+    const tables = document.querySelectorAll<HTMLTableElement>('.markdown-body table');
+    tables.forEach((table) => {
+      if (table.closest('.table-wrapper')) return;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'table-wrapper';
+      wrapper.setAttribute('tabindex', '0');
+      wrapper.setAttribute('role', 'region');
+      wrapper.setAttribute('aria-label', 'Scrollable data table');
+      table.parentNode?.insertBefore(wrapper, table);
+      wrapper.appendChild(table);
+    });
+  }
+
+  function setupMobileTocSheet() {
+    const trigger = document.querySelector<HTMLButtonElement>('[data-mobile-toc-trigger]');
+    const dialog = document.querySelector<HTMLDialogElement>('[data-mobile-toc-dialog]');
+    const closeBtn = document.querySelector<HTMLButtonElement>('[data-mobile-toc-close]');
+    if (!trigger || !dialog || !closeBtn) return;
+    if (trigger.dataset.listenerAttached === 'true') return;
+    trigger.dataset.listenerAttached = 'true';
+
+    const openSheet = () => {
+      if (!dialog.open) {
+        dialog.showModal();
+        trigger.setAttribute('aria-expanded', 'true');
+      }
+    };
+
+    const closeSheet = () => {
+      if (dialog.open) {
+        dialog.close();
+      }
+    };
+
+    trigger.addEventListener('click', openSheet);
+    closeBtn.addEventListener('click', closeSheet);
+
+    dialog.addEventListener('close', () => {
+      trigger.setAttribute('aria-expanded', 'false');
+    });
+
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      dialog.addEventListener('click', (event) => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        const inside =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!inside) closeSheet();
+      });
+    }
+
+    dialog.querySelectorAll('a[data-toc-link]').forEach((link) => {
+      link.addEventListener('click', () => {
+        closeSheet();
+      });
+    });
+  }
+
   function initArticleEnhancements() {
+    wrapResponsiveTables();
     initMermaid();
     setupTocObserver();
+    setupMobileTocSheet();
   }
 
   if (document.readyState === 'loading') {
