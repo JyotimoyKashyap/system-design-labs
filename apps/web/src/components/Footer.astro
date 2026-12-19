@@ -1,5 +1,5 @@
 ---
-import { textVariants } from '@repo/ui';
+import { buttonVariants, textVariants } from '@repo/ui';
 import BrandMark from './BrandMark.astro';
 import TextField from './TextField.astro';
 import { url } from '../utils/url';
@@ -16,6 +16,30 @@ const currentYear = new Date().getFullYear();
         <TextField type="body" size="sm" tone="muted" class="max-w-md">
           Software engineer exploring distributed systems, low-level design, and high-performance backend architecture. Building open-source visualizers and practical mental models for complex systems.
         </TextField>
+        <div class="pt-1">
+          <a
+            href="https://buymeacoffee.com/jyotimoykashyap"
+            target="_blank"
+            rel="noopener noreferrer"
+            class={buttonVariants({ variant: 'tonal', size: 'xs' })}
+          >
+            <svg
+              class="w-3.5 h-3.5 stroke-current fill-none shrink-0"
+              viewBox="0 0 24 24"
+              stroke-width="2"
+              stroke-linecap="square"
+              stroke-linejoin="miter"
+              aria-hidden="true"
+            >
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+              <line x1="6" y1="2" x2="6" y2="4"></line>
+              <line x1="10" y1="2" x2="10" y2="4"></line>
+              <line x1="14" y1="2" x2="14" y2="4"></line>
+            </svg>
+            <span>Buy me a coffee ↗</span>
+          </a>
+        </div>
         <TextField type="small" tone="subtle" as="div">
           Built with Astro 5 &bull; Editorial Monograph Design
         </TextField>

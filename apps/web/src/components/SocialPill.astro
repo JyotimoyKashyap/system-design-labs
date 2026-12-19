@@ -1,20 +1,21 @@
 ---
-import { buttonVariants, tagVariants } from '@repo/ui';
+import { buttonVariants, tagVariants, type ButtonVariant } from '@repo/ui';
 
 interface Props {
   href: string;
   label: string;
   count?: string;
+  variant?: ButtonVariant;
 }
 
-const { href, label, count } = Astro.props;
+const { href, label, count, variant = 'outline' } = Astro.props;
 ---
 
 <a
   href={href}
   target="_blank"
   rel="noopener noreferrer"
-  class={buttonVariants({ variant: 'outline', size: 'sm' })}
+  class={buttonVariants({ variant, size: 'sm' })}
 >
   <slot name="icon" />
   <span>{label}</span>
