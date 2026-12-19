@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import SpecLayout from '../../layouts/SpecLayout.astro';
 import DynamicLldDemo from '../../components/DynamicLldDemo';
 import { hasLldDemo } from '../../lld-demos/registry';
+import { url } from '../../utils/url';
 
 export async function getStaticPaths() {
   const lldItems = await getCollection('lld');
@@ -15,6 +16,8 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const demoAvailable = hasLldDemo(entry.id);
+const siteURL = Astro.site ? Astro.site.toString() : 'https://jyotimoykashyap.me';
+const demoShareUrl = new URL(url(`/lld/${entry.id}/demo`), siteURL).toString();
 ---
 
 <SpecLayout
@@ -38,6 +41,7 @@ const demoAvailable = hasLldDemo(entry.id);
         client:load
         slug={entry.id}
         title={entry.data.title}
+        shareUrl={demoShareUrl}
       />
     </div>
   )}

@@ -10,6 +10,7 @@ interface DynamicLldDemoProps {
   slug: string;
   title?: string;
   subtitle?: string;
+  shareUrl?: string;
 }
 
 interface ErrorBoundaryState {
@@ -60,7 +61,7 @@ class DemoErrorBoundary extends Component<{ children: ReactNode; onRetry: () => 
   }
 }
 
-export default function DynamicLldDemo({ slug, title, subtitle }: DynamicLldDemoProps) {
+export default function DynamicLldDemo({ slug, title, subtitle, shareUrl }: DynamicLldDemoProps) {
   const DemoComponent = lldDemoRegistry[slug];
   const [resetKey, setResetKey] = useState(0);
   const [collapsed, setCollapsed] = useState(false);
@@ -118,6 +119,7 @@ export default function DynamicLldDemo({ slug, title, subtitle }: DynamicLldDemo
       collapsed={collapsed}
       onToggleCollapse={() => setCollapsed((prev) => !prev)}
       onReset={bootComplete ? handleReset : undefined}
+      shareUrl={shareUrl}
     >
       <DemoErrorBoundary onRetry={handleReset}>
         <div className="relative">

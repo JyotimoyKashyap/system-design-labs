@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { buttonVariants, cardVariants, badgeVariants, panelVariants, TextField, type PanelVariant } from '@repo/ui';
-import { RotateCcw, ChevronUp, ChevronDown, Terminal, Maximize2, RotateCw, X } from 'lucide-react';
+import { RotateCcw, ChevronUp, ChevronDown, Terminal, Maximize2, RotateCw, X, Share2, Check } from 'lucide-react';
 
 export interface LldDemoStatus {
   tone: 'neutral' | 'success' | 'warning' | 'error';
@@ -18,6 +18,7 @@ interface LldDemoShellProps {
   collapsed?: boolean;
   onToggleCollapse?: () => void;
   onReset?: () => void;
+  shareUrl?: string;
   children: React.ReactNode;
 }
 
@@ -35,10 +36,43 @@ export default function LldDemoShell({
   collapsed = false,
   onToggleCollapse,
   onReset,
+  shareUrl,
   children,
 }: LldDemoShellProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isRotated, setIsRotated] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyShareUrl = async () => {
+    if (!shareUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = shareUrl;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+    setCopied(true);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
+  };
 
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const inlineSlotRef = useRef<HTMLDivElement | null>(null);
@@ -140,6 +174,23 @@ export default function LldDemoShell({
               >
                 <Maximize2 size={12} />
                 <span>Fullscreen / Rotate</span>
+              </button>
+            )}
+
+            {shareUrl && (
+              <button
+                type="button"
+                data-lld-share-btn
+                onClick={handleCopyShareUrl}
+                className={buttonVariants({
+                  variant: copied ? 'tonal' : 'tertiary',
+                  size: 'xs',
+                })}
+                aria-label={`Copy shareable link ${shareUrl}`}
+                title={copied ? 'Copied!' : `Copy link: ${shareUrl}`}
+              >
+                {copied ? <Check size={12} /> : <Share2 size={12} />}
+                <span>{copied ? 'Copied' : 'Share'}</span>
               </button>
             )}
 
