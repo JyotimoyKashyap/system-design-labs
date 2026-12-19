@@ -8,34 +8,7 @@ description: An in-depth Low-Level Design (LLD) of an enterprise Task Management
 
 # Task Management System: Low-Level Design (LLD)
 
-![Java](https://img.shields.io/badge/Java-21%2B-ED8B00?logo=openjdk&logoColor=white)
-![Gradle](https://img.shields.io/badge/Gradle-8%2B-02303A?logo=gradle&logoColor=white)
-![Architecture](https://img.shields.io/badge/Architecture-Layered%20%2F%20DDD-blue)
-![Design Patterns](https://img.shields.io/badge/Patterns-Repository%20|%20DAO%20|%20Builder%20|%20Singleton%20|%20Observer%20|%20DDD%20Domain%20Events-green)
-
 A modular, production-grade Low-Level Design (LLD) of an in-memory **Task Management System** built in pure Java. This project models core enterprise patterns for managing task lifecycles, state transitions, and assignments, reinforced with an integrated, custom **Least Recently Used (LRU) Cache** backed by a **Doubly Linked List** and **HashMap**, and a **Domain-Driven Design (DDD) Event-Driven Notification Subsystem** based on the **Observer Pattern**.
-
----
-
-## 📌 Table of Contents
-- [What We Are Building](#-what-we-are-building)
-- [System Architecture](#-system-architecture)
-- [Class Blueprint & Domain Models](#-class-blueprint--domain-models)
-- [Design Patterns Applied](#-design-patterns-applied)
-  - [1. Domain-Driven Design: Aggregate Root & Domain Events](#1-domain-driven-design-aggregate-root--domain-events)
-  - [2. Observer Pattern: Generic Event Publisher & Subscribers](#2-observer-pattern-generic-event-publisher--subscribers)
-  - [3. Data Transfer Object (DTO) Pattern: The Web Client Gate](#3-data-transfer-object-dto-pattern-the-web-client-gate)
-  - [4. Repository Pattern](#4-repository-pattern)
-  - [5. Data Access Object (DAO) Pattern](#5-data-access-object-dao-pattern)
-  - [6. Singleton Pattern (Double-Checked Locking)](#6-singleton-pattern-double-checked-locking)
-  - [7. Builder Pattern](#7-builder-pattern)
-  - [8. Cache-Aside & Write-Through Caching](#8-cache-aside--write-through-caching)
-  - [9. O(1) LRU Eviction via Doubly Linked List](#9-o1-lru-eviction-via-doubly-linked-list)
-- [Notification Subsystem & Event Architecture](#-notification-subsystem--event-architecture)
-- [Core Workflows & Sequence Diagrams](#-core-workflows--sequence-diagrams)
-- [Complexity Analysis](#-complexity-analysis)
-- [Project Structure](#-project-structure)
-- [Running the Application](#-running-the-application)
 
 ---
 
