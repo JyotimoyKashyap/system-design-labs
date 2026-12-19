@@ -29,7 +29,7 @@ Expense-sharing applications like **Splitwise** must coordinate financial obliga
      • EQUAL, EXACT, %       • BigDecimal Cent Dist.  • SELECT ... FOR UPDATE
 ```
 
-1. **The Penny-Rounding Dilemma (Zero Financial Drift):** When $\$100.00$ is split equally among 3 users ($\$33.3333\dots$), simple division yields $\$99.99$, losing 1 cent. The system must allocate remainder cents deterministically so that:
+1. **The Penny-Rounding Dilemma (Zero Financial Drift):** When \$100.00 is split equally among 3 users (\$33.3333...), simple division yields \$99.99, losing 1 cent. The system must allocate remainder cents deterministically so that:
    $$\sum \text{splits} \equiv \text{totalAmount}$$
 2. **Circular-Wait Deadlock Avoidance:** When Alice splits an expense with Bob while Bob simultaneously splits an expense with Alice, concurrent database transactions updating `(Alice, Bob)` and `(Bob, Alice)` in opposite directions produce circular waits that crash worker threads.
 3. **The Spring AOP Proxy & Uncommitted Insert Trap:** Java `synchronized` methods release object monitors *before* the surrounding Spring `@Transactional` commits. Under concurrent load, multiple threads attempting to create the initial pairwise balance row collide on unique index constraints.
@@ -243,15 +243,15 @@ sequenceDiagram
 
 ### 5.1 The 1-Cent Penny Distribution Algorithm
 
-When dividing $\$100.00$ among 3 users:
-1. Base share: $\lfloor 100.00 / 3 \rfloor = \$33.33$.
-2. Total accounted: $\$33.33 \times 3 = \$99.99$.
-3. Remainder cents: $\$100.00 - \$99.99 = \$0.01$ (1 cent).
+When dividing \$100.00 among 3 users:
+1. Base share: $\lfloor 100.00 / 3 \rfloor = 33.33$ (\$33.33).
+2. Total accounted: \$33.33 × 3 = \$99.99.
+3. Remainder cents: \$100.00 − \$99.99 = \$0.01 (1 cent).
 4. The engine converts remainder to integer cents (`remainder.movePointRight(2).intValueExact()`) and distributes 1 cent to the first $N$ participants:
-    * User 1: $\$33.34$
-    * User 2: $\$33.33$
-    * User 3: $\$33.33$
-    * Sum $\equiv \$100.00$ (Zero drift).
+    * User 1: \$33.34
+    * User 2: \$33.33
+    * User 3: \$33.33
+    * Sum ≡ \$100.00 (Zero drift).
 
 ### 5.2 Canonical Database Lock Ordering
 
@@ -335,8 +335,8 @@ CREATE TABLE expense_splits (
 The test suite validates both mathematical invariants and multithreaded contention:
 
 ### 7.1 Algorithmic & Unit Verification (`SplitStrategyTest`)
-* **3-Way Equal Split:** Asserts 1-cent allocation ($\$33.34, \$33.33, \$33.33$) sums to exactly $\$100.00$.
-* **6-Way Equal Split:** Asserts 4 remainder cents distributed across first 4 users ($\$16.67 \times 4 + \$16.66 \times 2 = \$100.00$).
+* **3-Way Equal Split:** Asserts 1-cent allocation (\$33.34, \$33.33, \$33.33) sums to exactly \$100.00.
+* **6-Way Equal Split:** Asserts 4 remainder cents distributed across first 4 users (\$16.67 × 4 + \$16.66 × 2 = \$100.00).
 * **Exact Split Mismatch:** Validates `IllegalArgumentException` when split sum $\neq$ total amount.
 * **Percent Split Mismatch:** Validates `IllegalArgumentException` when percentages $\neq 100.00\%$.
 
@@ -344,10 +344,10 @@ The test suite validates both mathematical invariants and multithreaded contenti
 * **Simultaneous Opposing Expenses (20 Threads):**
     * Launches 20 parallel worker threads using `Executors.newFixedThreadPool(20)`.
     * Threads are synchronized using a `CountDownLatch` barrier and fired at the exact same millisecond.
-    * Even threads: Alice pays $\$10.00$ split with Bob ($+\$5.00$).
-    * Odd threads: Bob pays $\$10.00$ split with Alice ($-\$5.00$).
+    * Even threads: Alice pays \$10.00 split with Bob (+\$5.00).
+    * Odd threads: Bob pays \$10.00 split with Alice (−\$5.00).
     * **Result:** All 20 threads complete with **0 deadlocks, 0 aborted transactions**.
-    * **Final Assertion:** Alice Net Balance $\equiv \$0.00$, Bob Net Balance $\equiv \$0.00$, and System Invariant $A_{\text{net}} + B_{\text{net}} \equiv 0.00$.
+    * **Final Assertion:** Alice Net Balance ≡ \$0.00, Bob Net Balance ≡ \$0.00, and System Invariant $A_{\text{net}} + B_{\text{net}} \equiv 0.00$.
 
 ---
 
