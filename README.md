@@ -10,6 +10,7 @@
 [![Built with Astro 5](https://img.shields.io/badge/Astro-5.0-BC52EE.svg?style=flat-square&logo=astro&logoColor=white)](https://astro.build)
 [![UI: Paper Brutalist](https://img.shields.io/badge/UI-Paper_Brutalist-f97316.svg?style=flat-square)](packages/ui)
 [![Tests: node:test](https://img.shields.io/badge/Tests-Passing_(<200ms)-10b981.svg?style=flat-square)](tests)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=flat-square&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/jyotimoykashyap)
 
 [Explore Interactive Hub](https://jyotimoykashyap.github.io/system-design-labs/) • [Contributing Guide](CONTRIBUTING.md) • [Design System](packages/ui) • [AI Pair Programming](AGENTS.md)
 
@@ -162,6 +163,14 @@ We ship dedicated agent personas and domain skills in [`.agents/`](.agents/) tha
 
 > [!TIP]
 > Read **[`AGENTS.md`](AGENTS.md)** for detailed instructions on agent personas, prompt templates, and the automated guardrails enforced by our test suite.
+
+---
+
+## ☕ Support
+
+If these interactive labs, LLD designs, or engineering notes helped you learn something new, consider buying me a coffee to support continued open-source work:
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/jyotimoykashyap)
 
 ---
 
