@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import ArticleEnhancements from '../components/ArticleEnhancements.astro';
 import MobileOutlineSheet from '../components/MobileOutlineSheet.astro';
+import SupportNote from '../components/SupportNote.astro';
 import TextField from '../components/TextField.astro';
 import { buttonVariants, badgeVariants, tagVariants, textVariants } from '@repo/ui';
 import { url } from '../utils/url';
@@ -147,6 +148,7 @@ const tocItems = filteredHeadings.length > 0 ? filteredHeadings : headings.filte
         <div class="markdown-body w-full">
           <slot />
         </div>
+        <SupportNote />
       </article>
     </div>
   </div>

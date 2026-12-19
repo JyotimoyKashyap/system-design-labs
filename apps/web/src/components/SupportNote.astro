@@ -1,0 +1,43 @@
+---
+import { buttonVariants } from '@repo/ui';
+import TextField from './TextField.astro';
+
+const BUY_ME_A_COFFEE_URL = 'https://buymeacoffee.com/jyotimoykashyap';
+---
+
+<aside
+  aria-label="Support this work"
+  class="mt-12 pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+>
+  <div class="space-y-1">
+    <TextField type="label" size="sm" tone="accent" as="p">
+      Support
+    </TextField>
+    <TextField type="body" size="sm" tone="muted" as="p">
+      If this writeup saved you time or clarified a concept, consider supporting my open-source engineering notes and visualizers.
+    </TextField>
+  </div>
+
+  <a
+    href={BUY_ME_A_COFFEE_URL}
+    target="_blank"
+    rel="noopener noreferrer"
+    class={buttonVariants({ variant: 'tonal', size: 'sm', className: 'shrink-0 self-start sm:self-center whitespace-nowrap' })}
+  >
+    <svg
+      class="w-3.5 h-3.5 stroke-current fill-none shrink-0"
+      viewBox="0 0 24 24"
+      stroke-width="2"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+      aria-hidden="true"
+    >
+      <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+      <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+      <line x1="6" y1="2" x2="6" y2="4"></line>
+      <line x1="10" y1="2" x2="10" y2="4"></line>
+      <line x1="14" y1="2" x2="14" y2="4"></line>
+    </svg>
+    <span>Buy me a coffee ↗</span>
+  </a>
+</aside>
