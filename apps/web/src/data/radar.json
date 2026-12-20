@@ -2,88 +2,112 @@
   "schemaVersion": 1,
   "title": "The Systems Dispatch",
   "subtitle": "Daily Engineering Radar",
-  "lastUpdated": "2026-12-20T07:52:11.799Z",
+  "lastUpdated": "2026-12-20T08:08:38.864Z",
   "maxItems": 50,
   "editions": [
     {
-      "editionNumber": 1,
+      "editionNumber": 2,
       "date": "2026-12-20",
-      "publishedAt": "2026-12-20T07:52:11.799Z",
-      "editorNote": "Today's edition examines non-intrusive runtime extensions in PostgreSQL internals alongside infrastructure isolation models for autonomous execution environments.",
+      "publishedAt": "2026-12-20T08:08:38.864Z",
+      "editorNote": "Today's edition examines BGP resilience during an RPKI outage, site-aware PostgreSQL failover, isolated observability pipelines, and runtime trade-offs in core infrastructure.",
       "candidatesReviewed": 10,
       "sourcesScanned": 15,
       "picks": [
         {
-          "id": "postgresql-pg-yaap-v0-0-5-independent-vectorized-olap-engine-as-a-postgresq",
-          "title": "pg_yaap v0.0.5 — independent vectorized OLAP engine as a PostgreSQL 18 extension",
-          "source": "PostgreSQL News",
+          "id": "cloudflare-observing-bgp-during-an-rpki-outage",
+          "title": "Observing BGP during an RPKI outage",
+          "source": "Cloudflare Blog",
           "sourceType": "blog",
-          "url": "https://postgresql.org/about/news/pg_yaap-v005-independent-vectorized-olap-engine-as-a-postgresql-18-extension-3495",
-          "publishedAt": "2026-12-18T00:00:00.000Z",
-          "section": "Databases",
-          "summary": "pg_yaap embeds an independent query optimizer and multi-process vectorized execution engine into PostgreSQL 18. It accelerates analytical workloads directly on native heap tables using public extension hooks without modifying kernel source or requiring columnar replicas.",
+          "url": "https://blog.cloudflare.com/bgp-during-rpki-outage",
+          "publishedAt": "2026-12-18T16:45:08.000Z",
+          "section": "Incidents",
+          "summary": "Cloudflare analyzes how the November 18, 2026 RIPE NCC renewed RPKI Trust Anchor certificate outage affected BGP routing, outlining practical mitigations for network operators.",
           "takeaways": [
-            "Executes vectorized parallel query pipelines directly over native PostgreSQL heap storage.",
-            "Supplies an independent cost-based optimizer supporting subquery decorrelation and CTE reuse.",
-            "Integrates via public extension hooks, DSM/DSA, and ParallelContext without core patches."
+            "Reviews real-world BGP behavior triggered by a renewed RPKI Trust Anchor certificate.",
+            "Details how an RPKI outage propagated impact across affected networks.",
+            "Proposes operational mitigations to limit routing disruption during future certificate failures."
           ],
           "tags": [
-            "databases",
-            "postgresql",
-            "olap",
-            "query-engine"
+            "bgp",
+            "rpki",
+            "incidents",
+            "networking"
           ],
-          "readTimeMinutes": 6,
+          "readTimeMinutes": 8,
           "hnScore": null,
           "hnCommentsUrl": null,
           "isLead": true
         },
         {
-          "id": "postgresql-pg-log-streamer-1-0-0-released",
-          "title": "pg_log_streamer 1.0.0 released",
+          "id": "postgresql-patroni-5-0-0-released",
+          "title": "Patroni 5.0.0 released",
           "source": "PostgreSQL News",
           "sourceType": "blog",
-          "url": "https://postgresql.org/about/news/pg_log_streamer-100-released-3490",
-          "publishedAt": "2026-12-15T00:00:00.000Z",
+          "url": "https://postgresql.org/about/news/patroni-500-released-3494",
+          "publishedAt": "2026-12-16T00:00:00.000Z",
           "section": "Databases",
-          "summary": "pg_log_streamer captures structured ErrorData from PostgreSQL backends and streams MessagePack-encoded records to remote receivers via QUIC. To preserve database throughput, messages traverse a lock-free shared-memory ring buffer configured to drop records under backpressure.",
+          "summary": "Patroni 5.0.0 introduces site-aware cluster management for PostgreSQL high availability, alongside expanded configuration options and updated synchronous replication and promotion behavior.",
           "takeaways": [
-            "Captures complete structured ErrorData fields directly at the source via emit_log_hook.",
-            "Buffers records through lock-free shared memory that drops telemetry before blocking transactions.",
-            "Transmits serialized MessagePack payloads over TLS 1.3-secured QUIC with automatic reconnects."
+            "Uses per-member site values to prefer local clone sources during bootstrap and reinitialization.",
+            "Prefers the former leader's site during automatic failover when candidates are equally up to date.",
+            "Adds site preference flags to patronictl switchover and the REST API without enforcing strict placement guarantees."
           ],
           "tags": [
-            "databases",
             "postgresql",
-            "quic",
-            "observability"
+            "patroni",
+            "high-availability",
+            "databases"
           ],
-          "readTimeMinutes": 5,
+          "readTimeMinutes": 7,
           "hnScore": null,
           "hnCommentsUrl": null,
           "isLead": false
         },
         {
-          "id": "netflix-techblog-isolating-observing-and-controlling-ai-agents",
-          "title": "Isolating, observing and controlling AI agents",
+          "id": "netflix-techblog-how-netflix-sees-inside-genai-requests",
+          "title": "How Netflix Sees Inside GenAI Requests",
           "source": "Netflix TechBlog",
           "sourceType": "blog",
-          "url": "https://netflixtechblog.com/isolating-observing-and-controlling-ai-agents-c8f6e4c505e7",
-          "publishedAt": "2026-12-15T18:05:53.000Z",
-          "section": "Infrastructure",
-          "summary": "Netflix outlines an infrastructure pattern for sandboxing autonomous execution agents across heterogeneous frameworks. The platform decouples agent privileges from human developer credentials by enforcing explicit identity boundaries and continuous operational observability.",
+          "url": "https://netflixtechblog.com/how-netflix-sees-inside-genai-requests-09a835d6335a",
+          "publishedAt": "2026-12-15T18:05:43.000Z",
+          "section": "Distributed Systems",
+          "summary": "Netflix details how its centralized GenAI gateways capture large multimodal payloads and streaming responses for offline analysis without threatening serving availability.",
           "takeaways": [
-            "Prevents execution agents from implicitly inheriting developer credentials and infrastructure trust.",
-            "Implements framework-agnostic sandboxing to support diverse and unmandated developer runtime tooling.",
-            "Assigns discrete identities to autonomous agents to enforce least-privilege system access."
+            "Decouples analytical record capture from the critical serving path at centralized gateways.",
+            "Handles large multimodal bodies, long-lived streams, and heterogeneous provider formats.",
+            "Prioritizes serving availability so model requests complete even when capture is slow or over budget."
           ],
           "tags": [
-            "infrastructure",
-            "security",
-            "sandboxing",
-            "observability"
+            "observability",
+            "distributed-systems",
+            "gateways",
+            "reliability"
           ],
-          "readTimeMinutes": 7,
+          "readTimeMinutes": 9,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "planetscale-go-vs-rust-what-happens-under-the-hood",
+          "title": "Go vs Rust: What happens under the hood",
+          "source": "PlanetScale Blog",
+          "sourceType": "blog",
+          "url": "https://planetscale.com/blog/go-vs-rust",
+          "publishedAt": "2026-12-16T00:00:00.000Z",
+          "section": "Systems",
+          "summary": "PlanetScale examines why engineering teams rewrite core infrastructure in Go or Rust and contrasts the underlying runtime mechanics of both languages.",
+          "takeaways": [
+            "Compares execution and runtime behavior under the hood in Go and Rust.",
+            "Frames the trade-offs driving infrastructure rewrites across both ecosystems."
+          ],
+          "tags": [
+            "go",
+            "rust",
+            "systems",
+            "performance"
+          ],
+          "readTimeMinutes": 10,
           "hnScore": null,
           "hnCommentsUrl": null,
           "isLead": false
