@@ -48,7 +48,8 @@ jobs:
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run == true) }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: gemini-flash-latest
+          GEMINI_MODEL: gemini-helium
+          GEMINI_THINKING_LEVEL: low
         run: |
           if [ -z "$GEMINI_API_KEY" ]; then
             echo "::notice::GEMINI_API_KEY secret is not configured; running deterministic dry-run instead."

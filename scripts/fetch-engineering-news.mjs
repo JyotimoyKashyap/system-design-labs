@@ -602,6 +602,7 @@ export async function curateWithGemini(
   {
     apiKey,
     model,
+    thinkingLevel = null,
     temperature = 0.2,
     timeoutMs = 120000,
     maxRetries = 3,
@@ -619,6 +620,15 @@ export async function curateWithGemini(
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const prompt = buildGeminiPrompt(candidates, editionDate, minPicks, maxPicks);
 
+  const generationConfig = {
+    temperature,
+    responseMimeType: "application/json",
+    maxOutputTokens: 4096,
+  };
+  if (thinkingLevel) {
+    generationConfig.thinkingConfig = { thinkingLevel };
+  }
+
   let lastErr = null;
   const totalAttempts = Math.max(1, maxRetries + 1);
 
@@ -634,11 +644,7 @@ export async function curateWithGemini(
           },
           body: JSON.stringify({
             contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature,
-              responseMimeType: "application/json",
-              maxOutputTokens: 4096,
-            },
+            generationConfig,
           }),
         },
         timeoutMs
@@ -881,12 +887,14 @@ async function main() {
     throw new Error("GEMINI_API_KEY environment variable is missing.");
   }
 
-  const model = process.env.GEMINI_MODEL || config.gemini?.defaultModel || "gemini-flash-latest";
-  console.log(`[radar] Calling ${model} (single-shot structured JSON) for ${topCandidates.length} candidate(s)...`);
+  const model = process.env.GEMINI_MODEL || config.gemini?.defaultModel || "gemini-helium";
+  const thinkingLevel = process.env.GEMINI_THINKING_LEVEL || config.gemini?.thinkingLevel || null;
+  console.log(`[radar] Calling ${model}${thinkingLevel ? ` (thinking: ${thinkingLevel})` : ""} (single-shot structured JSON) for ${topCandidates.length} candidate(s)...`);
 
   const curated = await curateWithGemini(topCandidates, {
     apiKey,
     model,
+    thinkingLevel,
     temperature: config.gemini?.temperature ?? 0.2,
     timeoutMs: config.gemini?.timeoutMs ?? 120000,
     maxRetries: config.gemini?.maxRetries ?? 3,

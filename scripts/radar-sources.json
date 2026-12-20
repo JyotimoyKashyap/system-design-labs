@@ -14,7 +14,8 @@
     "maxEditions": 30
   },
   "gemini": {
-    "defaultModel": "gemini-flash-latest",
+    "defaultModel": "gemini-helium",
+    "thinkingLevel": "low",
     "temperature": 0.2,
     "timeoutMs": 120000,
     "maxRetries": 3,
