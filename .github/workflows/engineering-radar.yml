@@ -1,0 +1,88 @@
+name: Engineering Radar (Daily Dispatch)
+
+on:
+  schedule:
+    # Daily morning edition at 02:00 UTC (07:30 IST)
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Fetch and rank candidates without calling Gemini or committing"
+        type: boolean
+        required: false
+        default: false
+
+# Strictly scoped to scheduled / manual runs — never triggered by untrusted fork PRs
+permissions:
+  contents: write
+
+concurrency:
+  group: "engineering-radar"
+  cancel-in-progress: false
+
+jobs:
+  curate-and-publish:
+    name: Fetch, Curate & Publish Edition
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Run Radar Dry Run
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
+        run: node scripts/fetch-engineering-news.mjs --dry-run
+
+      - name: Fetch & Curate Daily Edition (Single-Shot Gemini Flash)
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run == true) }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-helium
+          GEMINI_THINKING_LEVEL: low
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::notice::GEMINI_API_KEY secret is not configured; running deterministic dry-run instead."
+            node scripts/fetch-engineering-news.mjs --dry-run
+            exit 0
+          fi
+          node scripts/fetch-engineering-news.mjs
+
+      - name: Check for Radar Data Updates
+        id: radar_diff
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run == true) }}
+        run: |
+          if git diff --quiet apps/web/src/data/radar.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No new edition written; skipping verification and commit."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run Test Suite
+        if: steps.radar_diff.outputs.changed == 'true'
+        run: npm test
+
+      - name: Verify Web Build
+        if: steps.radar_diff.outputs.changed == 'true'
+        run: npm run build:web
+
+      - name: Commit & Push Daily Edition
+        if: steps.radar_diff.outputs.changed == 'true'
+        run: |
+          EDITION_DATE=$(date -u +%Y-%m-%d)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/web/src/data/radar.json
+          git commit -m "chore(radar): publish daily edition (${EDITION_DATE})"
+          git push origin main

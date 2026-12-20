@@ -812,6 +812,16 @@ def process_content_files(force: bool = False):
             ["Concepts", "Algorithms", "System Designs", "Clippings"],
         ),
         (
+            "radar",
+            "ENGINEERING RADAR",
+            "terracotta",
+            "DAILY BROADSHEET",
+            "THE SYSTEMS DISPATCH",
+            "The Systems Dispatch",
+            "Daily engineering broadsheet curating high-signal postmortems, distributed systems papers, and architecture write-ups from HN and engineering blogs.",
+            ["Hacker News", "Postmortems", "Databases", "Architecture"],
+        ),
+        (
             "evolution",
             "COLOPHON",
             "terracotta",

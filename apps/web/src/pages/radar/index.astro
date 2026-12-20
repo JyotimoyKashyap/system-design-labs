@@ -1,0 +1,663 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TextField from '../../components/TextField.astro';
+import {
+  badgeVariants,
+  buttonVariants,
+  cardVariants,
+  filterTabVariants,
+  panelVariants,
+  tagVariants,
+  textVariants,
+  type BadgeVariant,
+} from '@repo/ui';
+import radarData from '../../data/radar.json';
+import sourcesConfig from '../../../../../scripts/radar-sources.json';
+
+interface RadarPick {
+  id: string;
+  title: string;
+  source: string;
+  sourceType: string;
+  url: string;
+  publishedAt: string;
+  section: string;
+  summary: string;
+  takeaways: string[];
+  tags: string[];
+  readTimeMinutes?: number;
+  hnScore?: number | null;
+  hnCommentsUrl?: string | null;
+  isLead?: boolean;
+}
+
+interface RadarEdition {
+  editionNumber: number;
+  date: string;
+  publishedAt: string;
+  editorNote: string;
+  candidatesReviewed: number;
+  sourcesScanned: number;
+  picks: RadarPick[];
+}
+
+const editions = (radarData.editions || []) as RadarEdition[];
+const latestEdition = editions[0] || null;
+const previousEditions = editions.slice(1);
+const leadStory = latestEdition?.picks?.[0] || null;
+const frontPageBriefs = latestEdition?.picks?.slice(1) || [];
+
+const archivedStories = previousEditions.flatMap((ed) =>
+  (ed.picks || []).map((pick) => ({
+    ...pick,
+    editionNumber: ed.editionNumber,
+    editionDate: ed.date,
+  }))
+);
+
+const uniqueSections = Array.from(new Set(archivedStories.map((d) => d.section))).sort();
+const enabledSources = (sourcesConfig.feeds || []).filter((f) => f.enabled !== false);
+
+const getSectionBadgeVariant = (section: string): BadgeVariant => {
+  switch (section) {
+    case 'Reliability':
+    case 'Incidents':
+      return 'orange';
+    case 'Databases':
+      return 'emerald';
+    case 'Distributed Systems':
+      return 'blue';
+    case 'Networking':
+      return 'purple';
+    case 'Infrastructure':
+      return 'amber';
+    case 'Architecture':
+      return 'secondary';
+    default:
+      return 'outline';
+  }
+};
+
+const formatLongDate = (dateStr: string) => {
+  const parsed = new Date(`${dateStr}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return dateStr;
+  return new Intl.DateTimeFormat('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(parsed);
+};
+
+const formatShortDate = (isoStr: string) => {
+  const parsed = new Date(isoStr);
+  if (Number.isNaN(parsed.getTime())) return isoStr;
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(parsed);
+};
+
+const formatEditionNo = (num: number) => `No. ${String(num).padStart(3, '0')}`;
+const filterBtnClass = filterTabVariants({ size: 'sm', className: 'radar-filter-btn' });
+const sectionBtnClass = filterTabVariants({ size: 'xs', className: 'radar-section-btn' });
+---
+
+<BaseLayout
+  title="The Systems Dispatch • Engineering Radar"
+  description="Daily broadsheet of high-signal distributed systems papers, production postmortems, database internals, and backend architecture news from Hacker News and curated engineering blogs."
+  image="/og/sections/radar.png"
+>
+  <div class="w-full">
+    <!-- ================================================================== -->
+    <!-- BROADSHEET MASTHEAD                                                -->
+    <!-- ================================================================== -->
+    <header data-reveal="" data-reveal-step="0" class="mb-10 sm:mb-12">
+      <!-- Top Folio Line -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-subtle)]">
+        <div class="flex items-center gap-2.5">
+          <TextField type="label" tone="accent">
+            Vol. I &middot; {latestEdition ? formatEditionNo(latestEdition.editionNumber) : 'Pre-Issue'}
+          </TextField>
+          <span class="text-[var(--border-muted)] hidden sm:inline">|</span>
+          <TextField type="small" tone="muted" class="hidden sm:inline">
+            Curated Engineering Radar
+          </TextField>
+        </div>
+        <TextField type="small" tone="muted">
+          {latestEdition ? formatLongDate(latestEdition.date) : 'Daily Morning Edition'}
+        </TextField>
+        <div class="hidden md:flex items-center gap-2">
+          <TextField type="small" tone="subtle">
+            Daily Morning Edition
+          </TextField>
+        </div>
+      </div>
+
+      <!-- Newspaper Titleplate -->
+      <div class="py-7 sm:py-9 text-center border-b-2 border-[var(--ink-primary)]">
+        <TextField type="label" tone="muted" class="block mb-2.5 tracking-[0.22em]">
+          Daily Broadsheet &middot; Distributed Systems, Databases &amp; Reliability
+        </TextField>
+        <h1 class={textVariants({ type: 'heading', size: 'hero', className: 'text-4xl sm:text-6xl lg:text-[4.25rem] tracking-[-0.03em] leading-[1.02] mb-3' })}>
+          The Systems Dispatch
+        </h1>
+        {latestEdition ? (
+          <TextField type="heading" size="sm" as="p" tone="secondary" class="max-w-3xl mx-auto italic font-normal">
+            &ldquo;{latestEdition.editorNote}&rdquo;
+          </TextField>
+        ) : (
+          <TextField type="subheading" size="lg" as="p" tone="muted" class="max-w-2xl mx-auto">
+            High-signal postmortems, architecture write-ups, and systems engineering links curated each morning.
+          </TextField>
+        )}
+      </div>
+
+      <!-- Double Hairline Closure -->
+      <div class="h-1 border-b border-[var(--border-subtle)]" aria-hidden="true"></div>
+    </header>
+
+    {!latestEdition ? (
+      <section class={panelVariants({ variant: 'muted', className: 'p-10 sm:p-14 text-center mb-14' })}>
+        <TextField type="label" tone="accent" class="block mb-3">
+          Coming Soon
+        </TextField>
+        <TextField type="heading" size="lg" as="h2" class="mb-3">
+          First edition is on the way
+        </TextField>
+        <TextField type="body" tone="muted" class="max-w-xl mx-auto">
+          Check back soon for the first daily roundup of engineering stories and architecture write-ups.
+        </TextField>
+      </section>
+    ) : (
+      <>
+        <!-- ============================================================== -->
+        <!-- FRONT PAGE: LEAD STORY + SECONDARY COLUMN                      -->
+        <!-- ============================================================== -->
+        <section aria-label="Front Page Edition" class="mb-14 pb-12 border-b border-[var(--border-strong)]">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0">
+            <!-- Left 8 Columns: Lead Dispatch -->
+            {leadStory && (
+              <div class="lg:col-span-8 lg:pr-10 lg:border-r lg:border-[var(--border-subtle)] flex flex-col justify-between">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-4">
+                    <span class={badgeVariants({ variant: 'accent', size: 'sm' })}>
+                      Lead Story
+                    </span>
+                    <span class={badgeVariants({ variant: getSectionBadgeVariant(leadStory.section), size: 'sm' })}>
+                      {leadStory.section}
+                    </span>
+                    <span class={tagVariants({ variant: 'muted' })}>
+                      {leadStory.source}
+                    </span>
+                    {leadStory.readTimeMinutes && (
+                      <span class={tagVariants({ variant: 'muted' })}>
+                        {leadStory.readTimeMinutes} min read
+                      </span>
+                    )}
+                    {leadStory.hnScore != null && (
+                      <span class={tagVariants({ variant: 'active' })}>
+                        ▲ {leadStory.hnScore} pts
+                      </span>
+                    )}
+                  </div>
+
+                  <h2 class="mb-4">
+                    <a
+                      href={leadStory.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class={textVariants({
+                        type: 'heading',
+                        size: 'hero',
+                        className: 'hover:text-[var(--accent)] transition-colors no-underline block leading-[1.08]',
+                      })}
+                    >
+                      {leadStory.title}
+                    </a>
+                  </h2>
+
+                  <TextField type="subheading" size="lg" as="p" tone="secondary" class="mb-6 max-w-3xl leading-relaxed">
+                    {leadStory.summary}
+                  </TextField>
+
+                  <!-- Numbered Broadsheet Key Takeaways -->
+                  <div class="border-t border-b border-[var(--border-subtle)] py-5 mb-6">
+                    <TextField type="label" tone="muted" class="block mb-3">
+                      Technical Takeaways
+                    </TextField>
+                    <ol class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                      {leadStory.takeaways.map((point, idx) => (
+                        <li class="flex flex-col gap-1.5 sm:border-l sm:first:border-l-0 sm:pl-4 sm:first:pl-0 border-[var(--border-subtle)]">
+                          <TextField type="label" size="sm" tone="accent">
+                            {String(idx + 1).padStart(2, '0')}
+                          </TextField>
+                          <TextField type="body" size="sm" tone="primary" class="leading-snug">
+                            {point}
+                          </TextField>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-1.5 mb-6">
+                    {leadStory.tags.map((tag) => (
+                      <span class={tagVariants({ variant: 'default' })}>
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[var(--border-subtle)]">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <a
+                      href={leadStory.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class={buttonVariants({ variant: 'primary', size: 'default' })}
+                    >
+                      <span>Read Original</span>
+                      <span>↗</span>
+                    </a>
+                    {leadStory.hnCommentsUrl && (
+                      <a
+                        href={leadStory.hnCommentsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class={buttonVariants({ variant: 'outline', size: 'default' })}
+                      >
+                        <span>HN Discussion</span>
+                        <span>↗</span>
+                      </a>
+                    )}
+                  </div>
+                  <TextField type="small" tone="subtle">
+                    Published {formatShortDate(leadStory.publishedAt)}
+                  </TextField>
+                </div>
+              </div>
+            )}
+
+            <!-- Right 4 Columns: Secondary Front-Page Stories -->
+            <aside class="lg:col-span-4 lg:pl-8 flex flex-col">
+              <div class="flex items-center justify-between pb-3 mb-4 border-b border-[var(--ink-primary)]">
+                <TextField type="label" tone="primary">
+                  Also in Today&apos;s Issue
+                </TextField>
+                <TextField type="small" tone="muted">
+                  {`${frontPageBriefs.length} ${frontPageBriefs.length === 1 ? 'Story' : 'Stories'}`}
+                </TextField>
+              </div>
+
+              <div class="flex flex-col divide-y divide-[var(--border-subtle)]">
+                {frontPageBriefs.map((item, idx) => (
+                  <article class={cardVariants({ variant: 'default', className: 'py-5 first:pt-1 last:pb-1 border-0 bg-transparent dark:bg-transparent' })}>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <span class={badgeVariants({ variant: getSectionBadgeVariant(item.section), size: 'xs' })}>
+                        {item.section}
+                      </span>
+                      <TextField type="small" size="sm" tone="subtle">
+                        {String(idx + 2).padStart(2, '0')} &middot; {item.source}
+                      </TextField>
+                    </div>
+                    <h3 class="mb-2">
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class={textVariants({
+                          type: 'heading',
+                          size: 'sm',
+                          className: 'hover:text-[var(--accent)] transition-colors no-underline block leading-snug',
+                        })}
+                      >
+                        {item.title}
+                      </a>
+                    </h3>
+                    <TextField type="body" size="sm" tone="muted" class="mb-3 leading-snug">
+                      {item.summary}
+                    </TextField>
+                    <div class="flex items-center justify-between gap-2">
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)] hover:underline underline-offset-4 no-underline"
+                      >
+                        Read Original ↗
+                      </a>
+                      {item.hnScore != null ? (
+                        <TextField type="small" size="sm" tone="muted">
+                          ▲ {item.hnScore} pts
+                        </TextField>
+                      ) : item.readTimeMinutes ? (
+                        <TextField type="small" size="sm" tone="subtle">
+                          {item.readTimeMinutes}m read
+                        </TextField>
+                      ) : null}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- PREVIOUS EDITIONS (Rendered automatically from Edition 2+)     -->
+        <!-- ============================================================== -->
+        {archivedStories.length > 0 && (
+          <section aria-label="Previous Editions" class="mb-14">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-8 border-b border-[var(--border-subtle)]">
+              <div>
+                <TextField type="label" tone="accent" class="block mb-2">
+                  Previous Editions &middot; Latest {radarData.maxItems ?? 50} Stories
+                </TextField>
+                <TextField type="heading" size="lg" as="h2">
+                  Earlier Stories
+                </TextField>
+              </div>
+
+              <!-- Source Filter Tabs -->
+              <div class="flex flex-wrap items-center gap-2" id="radar-source-filters" role="group" aria-label="Filter by source">
+                <button type="button" data-source-filter="all" data-active="true" aria-pressed="true" class={filterBtnClass}>
+                  All Sources
+                </button>
+                <button type="button" data-source-filter="blog" data-active="false" aria-pressed="false" class={filterBtnClass}>
+                  Engineering Blogs
+                </button>
+                <button type="button" data-source-filter="hn" data-active="false" aria-pressed="false" class={filterBtnClass}>
+                  Hacker News
+                </button>
+              </div>
+            </div>
+
+            <!-- Topic Filter Strip -->
+            <div class="flex flex-wrap items-center gap-2 mb-8" id="radar-section-filters" role="group" aria-label="Filter by topic">
+              <TextField type="label" size="sm" tone="subtle" class="mr-1">
+                Topic:
+              </TextField>
+              <button type="button" data-section-filter="all" data-active="true" aria-pressed="true" class={sectionBtnClass}>
+                All
+              </button>
+              {uniqueSections.map((sec) => (
+                <button
+                  type="button"
+                  data-section-filter={sec.toLowerCase()}
+                  data-active="false"
+                  aria-pressed="false"
+                  class={sectionBtnClass}
+                >
+                  {sec}
+                </button>
+              ))}
+            </div>
+
+            <!-- Archived Stories Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="radar-dispatch-grid">
+              {archivedStories.map((item) => (
+                <article
+                  data-reveal=""
+                  data-source-type={item.sourceType}
+                  data-section={item.section.toLowerCase()}
+                  class={cardVariants({
+                    variant: 'interactive',
+                    className: 'p-6 radar-dispatch-card',
+                  })}
+                >
+                  <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                      <span class={badgeVariants({ variant: getSectionBadgeVariant(item.section), size: 'sm' })}>
+                        {item.section}
+                      </span>
+                      <TextField type="small" size="sm" tone="subtle">
+                        {formatEditionNo(item.editionNumber)} &middot; {formatShortDate(item.publishedAt)}
+                      </TextField>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                      <TextField type="label" size="sm" tone="muted">
+                        {item.source}
+                      </TextField>
+                      {item.hnScore != null && (
+                        <span class={tagVariants({ variant: 'active' })}>
+                          ▲ {item.hnScore}
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 class="mb-2.5">
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class={textVariants({
+                          type: 'heading',
+                          size: 'md',
+                          className: 'hover:text-[var(--accent)] transition-colors no-underline block leading-snug',
+                        })}
+                      >
+                        {item.title}
+                      </a>
+                    </h3>
+
+                    <TextField type="body" size="sm" tone="muted" class="mb-4">
+                      {item.summary}
+                    </TextField>
+
+                    <ul class="space-y-1.5 mb-5 pl-3.5 border-l border-[var(--border-subtle)]">
+                      {item.takeaways.map((bullet) => (
+                        <li class={textVariants({ type: 'body', size: 'sm', tone: 'secondary', className: 'text-[13px] leading-snug' })}>
+                          {bullet}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <div class="flex flex-wrap gap-1.5 mb-4">
+                      {item.tags.map((tag) => (
+                        <span class={tagVariants({ variant: 'default' })}>
+                          #{tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div class="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class={buttonVariants({ variant: 'primary', size: 'xs' })}
+                      >
+                        <span>Read Original</span>
+                        <span>↗</span>
+                      </a>
+                      <div class="flex items-center gap-2">
+                        {item.hnCommentsUrl && (
+                          <a
+                            href={item.hnCommentsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class={buttonVariants({ variant: 'ghost', size: 'xs' })}
+                          >
+                            HN ↗
+                          </a>
+                        )}
+                        {item.readTimeMinutes && (
+                          <TextField type="small" size="sm" tone="subtle">
+                            {item.readTimeMinutes}m
+                          </TextField>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div id="radar-empty-filter" class={panelVariants({ variant: 'muted', className: 'hidden p-8 text-center mt-4' })}>
+              <TextField type="heading" size="sm" as="p" class="mb-1.5">
+                No earlier stories match those filters
+              </TextField>
+              <TextField type="body" size="sm" tone="muted">
+                Try switching back to <span class="font-medium text-[var(--ink-primary)]">All Sources</span> or <span class="font-medium text-[var(--ink-primary)]">All</span> topics.
+              </TextField>
+            </div>
+          </section>
+        )}
+
+        <!-- Past Issues Index (Visible once Edition 2+ exists) -->
+        {previousEditions.length > 0 && (
+          <section aria-label="Past Issues" class="mb-14">
+            <div class="pb-3 mb-5 border-b border-[var(--border-subtle)] flex items-center justify-between">
+              <TextField type="label" tone="primary">
+                Past Issues
+              </TextField>
+              <TextField type="small" tone="muted">
+                {`${previousEditions.length} Earlier ${previousEditions.length === 1 ? 'Issue' : 'Issues'}`}
+              </TextField>
+            </div>
+            <div class="border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              {previousEditions.map((ed) => (
+                <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <TextField type="label" tone="accent">
+                      {formatEditionNo(ed.editionNumber)}
+                    </TextField>
+                    <TextField type="small" tone="muted">
+                      {formatShortDate(ed.date + 'T00:00:00Z')}
+                    </TextField>
+                    <TextField type="body" size="sm" tone="secondary">
+                      {ed.editorNote}
+                    </TextField>
+                  </div>
+                  <TextField type="small" tone="subtle" class="shrink-0">
+                    {`${ed.picks.length} ${ed.picks.length === 1 ? 'story' : 'stories'}`}
+                  </TextField>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </>
+    )}
+
+    <!-- ================================================================== -->
+    <!-- COLOPHON & SOURCES DIRECTORY                                       -->
+    <!-- ================================================================== -->
+    <footer class={panelVariants({ variant: 'muted', className: 'p-6 sm:p-8' })}>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5">
+          <TextField type="label" tone="accent" class="block mb-2">
+            About This Page
+          </TextField>
+          <TextField type="heading" size="sm" as="h3" class="mb-2">
+            Daily Engineering Digest
+          </TextField>
+          <TextField type="body" size="sm" tone="muted" class="leading-relaxed">
+            A daily selection of noteworthy engineering write-ups, postmortems, and architecture reads from across the web. Summaries are kept brief for quick scanning; full articles remain on their publishers&apos; sites.
+          </TextField>
+        </div>
+        <div class="lg:col-span-7 lg:pl-8 lg:border-l lg:border-[var(--border-subtle)]">
+          <TextField type="label" tone="muted" class="block mb-3">
+            Sources Followed ({enabledSources.length + 1})
+          </TextField>
+          <div class="flex flex-wrap gap-2">
+            <a
+              href="https://news.ycombinator.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              class={tagVariants({ variant: 'active', className: 'no-underline hover:opacity-80' })}
+            >
+              Hacker News ↗
+            </a>
+            {enabledSources.map((src) => (
+              <a
+                href={src.homeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class={tagVariants({ variant: 'default', className: 'no-underline hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]' })}
+              >
+                {src.name} ↗
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+</BaseLayout>
+
+<script>
+  function setupRadarFilters() {
+    const sourceButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('#radar-source-filters .radar-filter-btn')
+    );
+    const sectionButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('#radar-section-filters .radar-section-btn')
+    );
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.radar-dispatch-card'));
+    const emptyState = document.getElementById('radar-empty-filter');
+
+    if (sourceButtons.length === 0 || cards.length === 0) return;
+
+    let activeSource = 'all';
+    let activeSection = 'all';
+
+    const applyFilters = () => {
+      let visibleCount = 0;
+      for (const card of cards) {
+        const cardSource = card.dataset.sourceType || '';
+        const cardSection = card.dataset.section || '';
+        const matchSource = activeSource === 'all' || cardSource === activeSource;
+        const matchSection = activeSection === 'all' || cardSection === activeSection;
+        const show = matchSource && matchSection;
+        card.classList.toggle('hidden', !show);
+        if (show) visibleCount += 1;
+      }
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', visibleCount > 0);
+      }
+    };
+
+    const setGroupActive = (buttons: HTMLButtonElement[], target: HTMLButtonElement) => {
+      for (const btn of buttons) {
+        const isSelected = btn === target;
+        btn.dataset.active = isSelected ? 'true' : 'false';
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      }
+    };
+
+    sourceButtons.forEach((btn) => {
+      if (btn.dataset.listenerAttached === 'true') return;
+      btn.dataset.listenerAttached = 'true';
+      btn.addEventListener('click', () => {
+        activeSource = btn.dataset.sourceFilter || 'all';
+        setGroupActive(sourceButtons, btn);
+        applyFilters();
+      });
+    });
+
+    sectionButtons.forEach((btn) => {
+      if (btn.dataset.listenerAttached === 'true') return;
+      btn.dataset.listenerAttached = 'true';
+      btn.addEventListener('click', () => {
+        activeSection = btn.dataset.sectionFilter || 'all';
+        setGroupActive(sectionButtons, btn);
+        applyFilters();
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupRadarFilters);
+  } else {
+    setupRadarFilters();
+  }
+  document.addEventListener('astro:page-load', setupRadarFilters);
+</script>
