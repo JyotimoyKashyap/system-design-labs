@@ -1,0 +1,926 @@
+#!/usr/bin/env node
+/**
+ * Deterministic Engineering Radar Fetcher & Single-Shot Gemini Flash Curator.
+ *
+ * Pipeline:
+ * 1. Fetch Hacker News (Algolia API) above score threshold matching systems keywords.
+ * 2. Fetch curated engineering blog RSS/Atom feeds defined in scripts/radar-sources.json.
+ * 3. Deduplicate against apps/web/src/data/radar.json and knowledge/Inbox/*.md URLs.
+ * 4. Early exit with code 0 when 0 new qualifying candidates exist ($0 LLM run).
+ * 5. Send top N candidate metadata + capped excerpts to Gemini Flash in ONE structured JSON call.
+ * 6. Validate returned picks strictly against input candidates (zero hallucinated URLs).
+ * 7. Prepend the new edition to apps/web/src/data/radar.json with rolling history caps.
+ *
+ * Usage:
+ *   node scripts/fetch-engineering-news.mjs
+ *   node scripts/fetch-engineering-news.mjs --dry-run
+ *   node scripts/fetch-engineering-news.mjs --fetch-only --out /tmp/candidates.json
+ *   node scripts/fetch-engineering-news.mjs --date 2026-12-20
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, "..");
+
+const DEFAULT_CONFIG_PATH = path.join(ROOT_DIR, "scripts", "radar-sources.json");
+const DEFAULT_OUTPUT_PATH = path.join(ROOT_DIR, "apps", "web", "src", "data", "radar.json");
+const DEFAULT_INBOX_DIR = path.join(ROOT_DIR, "knowledge", "Inbox");
+
+const USER_AGENT = "SystemDesignLabs-EngineeringRadar/1.0 (+https://jyotimoykashyap.me/radar)";
+const FETCH_TIMEOUT_MS = 12000;
+
+const ALLOWED_SECTIONS = [
+  "Distributed Systems",
+  "Databases",
+  "Architecture",
+  "Incidents",
+  "Reliability",
+  "Infrastructure",
+  "Networking",
+  "Systems",
+];
+
+// ============================================================================
+// TEXT & URL HELPERS
+// ============================================================================
+
+export function decodeHtmlEntities(input = "") {
+  return String(input)
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, num) => String.fromCodePoint(parseInt(num, 10)))
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#39;/g, "'")
+    .replace(/&rsquo;/g, "'")
+    .replace(/&lsquo;/g, "'")
+    .replace(/&rdquo;/g, '"')
+    .replace(/&ldquo;/g, '"')
+    .replace(/&mdash;/g, "—")
+    .replace(/&ndash;/g, "–")
+    .replace(/&hellip;/g, "…")
+    .replace(/&nbsp;/g, " ");
+}
+
+export function stripHtml(input = "") {
+  return decodeHtmlEntities(input)
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function truncateText(text = "", maxChars = 900) {
+  const clean = String(text).replace(/\s+/g, " ").trim();
+  if (clean.length <= maxChars) return clean;
+  const sliced = clean.slice(0, maxChars);
+  const lastSpace = sliced.lastIndexOf(" ");
+  return `${(lastSpace > maxChars * 0.6 ? sliced.slice(0, lastSpace) : sliced).trim()}…`;
+}
+
+export function normalizeUrl(rawUrl = "") {
+  if (!rawUrl || typeof rawUrl !== "string") return "";
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+    parsed.hash = "";
+    const trackingPrefixes = ["utm_", "mc_"];
+    const trackingKeys = new Set(["ref", "ref_src", "fbclid", "gclid", "source", "s"]);
+    for (const key of Array.from(parsed.searchParams.keys())) {
+      const lower = key.toLowerCase();
+      if (trackingPrefixes.some((p) => lower.startsWith(p)) || trackingKeys.has(lower)) {
+        parsed.searchParams.delete(key);
+      }
+    }
+    parsed.hostname = parsed.hostname.toLowerCase().replace(/^www\./, "");
+    const pathname = parsed.pathname.replace(/\/+$/, "") || "/";
+    const search = parsed.searchParams.toString();
+    return `${parsed.protocol}//${parsed.hostname}${pathname}${search ? `?${search}` : ""}`;
+  } catch {
+    return "";
+  }
+}
+
+export function slugify(text = "") {
+  return (
+    String(text)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 64) || "dispatch-item"
+  );
+}
+
+// ============================================================================
+// XML / RSS / ATOM PARSING (ZERO DEPENDENCIES)
+// ============================================================================
+
+function extractTag(block, tagNames) {
+  for (const tag of tagNames) {
+    const escaped = tag.replace(/:/g, "\\:");
+    const regex = new RegExp(`<${escaped}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${escaped}>`, "i");
+    const match = block.match(regex);
+    if (match && match[1]) {
+      return match[1].trim();
+    }
+  }
+  return "";
+}
+
+function extractAtomLink(block) {
+  const linkTags = block.match(/<link\b[^>]*\/?>/gi) || [];
+  let fallback = "";
+  for (const tag of linkTags) {
+    const hrefMatch = tag.match(/\bhref\s*=\s*["']([^"']+)["']/i);
+    if (!hrefMatch) continue;
+    const relMatch = tag.match(/\brel\s*=\s*["']([^"']+)["']/i);
+    const rel = relMatch ? relMatch[1].toLowerCase() : "alternate";
+    if (rel === "alternate") return decodeHtmlEntities(hrefMatch[1]).trim();
+    if (!fallback) fallback = decodeHtmlEntities(hrefMatch[1]).trim();
+  }
+  return fallback;
+}
+
+function parseDateIso(rawDate) {
+  if (!rawDate) return null;
+  const clean = decodeHtmlEntities(rawDate).trim();
+  const parsed = new Date(clean);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toISOString();
+}
+
+export function parseRssOrAtom(xml, source, maxExcerptChars = 900) {
+  if (!xml || typeof xml !== "string") return [];
+  const items = [];
+
+  // RSS 2.0 <item>
+  const rssBlocks = xml.match(/<item\b[\s\S]*?<\/item>/gi) || [];
+  for (const block of rssBlocks) {
+    const title = stripHtml(extractTag(block, ["title"]));
+    const rawLink = decodeHtmlEntities(extractTag(block, ["link", "guid"])).trim();
+    const publishedAt =
+      parseDateIso(extractTag(block, ["pubDate", "dc:date", "published", "updated"])) ||
+      new Date().toISOString();
+    const rawSummary = extractTag(block, ["description", "content:encoded", "summary"]);
+    const excerpt = truncateText(stripHtml(rawSummary), maxExcerptChars);
+    const url = normalizeUrl(rawLink);
+
+    if (!title || !url) continue;
+    items.push({
+      id: `${source.id}-${slugify(title)}`,
+      title,
+      source: source.name,
+      sourceId: source.id,
+      sourceType: "blog",
+      url,
+      publishedAt,
+      defaultSection: source.defaultSection || "Systems",
+      excerpt,
+      hnScore: null,
+      hnCommentsUrl: null,
+    });
+  }
+
+  if (items.length > 0) return items;
+
+  // Atom <entry>
+  const atomBlocks = xml.match(/<entry\b[\s\S]*?<\/entry>/gi) || [];
+  for (const block of atomBlocks) {
+    const title = stripHtml(extractTag(block, ["title"]));
+    const rawLink = extractAtomLink(block) || decodeHtmlEntities(extractTag(block, ["id"])).trim();
+    const publishedAt =
+      parseDateIso(extractTag(block, ["published", "updated"])) || new Date().toISOString();
+    const rawSummary = extractTag(block, ["summary", "content"]);
+    const excerpt = truncateText(stripHtml(rawSummary), maxExcerptChars);
+    const url = normalizeUrl(rawLink);
+
+    if (!title || !url) continue;
+    items.push({
+      id: `${source.id}-${slugify(title)}`,
+      title,
+      source: source.name,
+      sourceId: source.id,
+      sourceType: "blog",
+      url,
+      publishedAt,
+      defaultSection: source.defaultSection || "Systems",
+      excerpt,
+      hnScore: null,
+      hnCommentsUrl: null,
+    });
+  }
+
+  return items;
+}
+
+// ============================================================================
+// RELEVANCE, DEDUPLICATION & INBOX SCAN
+// ============================================================================
+
+export function scoreRelevance(text = "", keywords = []) {
+  const lower = String(text).toLowerCase();
+  const matched = new Set();
+  for (const kw of keywords) {
+    const needle = kw.toLowerCase().trim();
+    if (!needle) continue;
+    if (needle.length <= 3) {
+      const wordRe = new RegExp(`\\b${needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+      if (wordRe.test(lower)) matched.add(needle);
+    } else if (lower.includes(needle)) {
+      matched.add(needle);
+    }
+  }
+  return matched.size;
+}
+
+export function isSystemDesignRelevant(title = "", excerpt = "", keywords = []) {
+  return scoreRelevance(`${title} ${excerpt}`, keywords) >= 1;
+}
+
+export function collectInboxUrls(inboxDir = DEFAULT_INBOX_DIR) {
+  const urls = new Set();
+  if (!fs.existsSync(inboxDir)) return urls;
+
+  const files = fs.readdirSync(inboxDir).filter((f) => f.endsWith(".md"));
+  for (const file of files) {
+    try {
+      const content = fs.readFileSync(path.join(inboxDir, file), "utf8");
+      const fmMatch = content.match(/^---\s*\n([\s\S]*?)\n---/);
+      if (!fmMatch) continue;
+      const sourceMatches = fmMatch[1].matchAll(/^(?:source|sourceUrl|url)\s*:\s*["']?(https?:\/\/[^\s"']+)["']?/gm);
+      for (const m of sourceMatches) {
+        const normalized = normalizeUrl(m[1]);
+        if (normalized) urls.add(normalized);
+      }
+    } catch {
+      // Ignore unreadable individual markdown files
+    }
+  }
+  return urls;
+}
+
+export function collectExistingRadarUrls(radarData) {
+  const urls = new Set();
+  if (!radarData || !Array.isArray(radarData.editions)) return urls;
+  for (const edition of radarData.editions) {
+    for (const pick of edition.picks || []) {
+      const normalized = normalizeUrl(pick.url);
+      if (normalized) urls.add(normalized);
+    }
+  }
+  return urls;
+}
+
+export function dedupeCandidates(candidates, existingUrls = new Set()) {
+  const seen = new Set(existingUrls);
+  const unique = [];
+  for (const candidate of candidates) {
+    const key = normalizeUrl(candidate.url);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    unique.push({ ...candidate, url: key });
+  }
+  return unique;
+}
+
+export function filterByAge(candidates, maxAgeDays = 7, nowMs = Date.now()) {
+  const maxAgeMs = maxAgeDays * 24 * 60 * 60 * 1000;
+  return candidates.filter((c) => {
+    const ts = new Date(c.publishedAt).getTime();
+    if (Number.isNaN(ts)) return false;
+    return nowMs - ts <= maxAgeMs && ts <= nowMs + 24 * 60 * 60 * 1000;
+  });
+}
+
+// ============================================================================
+// NETWORK FETCHERS
+// ============================================================================
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      "User-Agent": USER_AGENT,
+      ...(options.headers || {}),
+    },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!response.ok) {
+    let detail = "";
+    try {
+      const body = await response.text();
+      if (body) detail = ` — ${body.slice(0, 300).replace(/\s+/g, " ").trim()}`;
+    } catch {
+      // Ignore body read failures
+    }
+    const err = new Error(`HTTP ${response.status} ${response.statusText} for ${url}${detail}`);
+    err.status = response.status;
+    err.retryAfterMs = parseRetryAfterMs(response.headers.get("retry-after"));
+    throw err;
+  }
+  return response;
+}
+
+function parseRetryAfterMs(headerValue) {
+  if (!headerValue) return null;
+  const seconds = Number(headerValue);
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    return Math.min(seconds * 1000, 60000);
+  }
+  const dateMs = Date.parse(headerValue);
+  if (!Number.isNaN(dateMs)) {
+    return Math.max(0, Math.min(dateMs - Date.now(), 60000));
+  }
+  return null;
+}
+
+export function isRetryableGeminiError(err) {
+  if (!err) return false;
+  if (typeof err.status === "number") {
+    return err.status === 429 || err.status >= 500;
+  }
+  const name = String(err.name || "");
+  const msg = String(err.message || "");
+  return (
+    name === "TimeoutError" ||
+    name === "AbortError" ||
+    /timeout|aborted|fetch failed|network|econnreset|etimedout/i.test(msg)
+  );
+}
+
+const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export async function fetchHackerNewsCandidates(config) {
+  const hnCfg = config.hackerNews;
+  if (!hnCfg || !hnCfg.enabled) return [];
+
+  const minScore = config.limits?.minHnScore ?? 100;
+  const maxStories = config.limits?.maxHnStories ?? 30;
+  const lookbackHours = hnCfg.lookbackHours ?? 48;
+  const sinceSec = Math.floor(Date.now() / 1000) - lookbackHours * 3600;
+  const keywords = hnCfg.keywords || [];
+  const maxExcerptChars = config.limits?.maxExcerptChars ?? 900;
+
+  const query = new URLSearchParams({
+    tags: hnCfg.tags || "story",
+    numericFilters: `created_at_i>${sinceSec},points>=${minScore}`,
+    hitsPerPage: String(Math.max(maxStories, 50)),
+  });
+
+  const apiUrl = `${hnCfg.algoliaEndpoint}?${query.toString()}`;
+  const res = await fetchWithTimeout(apiUrl);
+  const payload = await res.json();
+  const hits = Array.isArray(payload.hits) ? payload.hits : [];
+
+  const candidates = [];
+  for (const hit of hits) {
+    const title = String(hit.title || "").trim();
+    const rawUrl = hit.url || "";
+    const url = normalizeUrl(rawUrl);
+    if (!title || !url) continue;
+
+    // Skip HN self-posts / job posts without external engineering link
+    if (url.startsWith("https://news.ycombinator.com/")) continue;
+
+    const storyText = stripHtml(hit.story_text || "");
+    const relevance = scoreRelevance(`${title} ${storyText} ${url}`, keywords);
+    if (relevance < 1) continue;
+
+    let hostname = "Hacker News";
+    try {
+      hostname = new URL(url).hostname.replace(/^www\./, "");
+    } catch {
+      // Keep default label
+    }
+
+    candidates.push({
+      id: `hn-${hit.objectID}`,
+      title,
+      source: `HN · ${hostname}`,
+      sourceId: "hacker-news",
+      sourceType: "hn",
+      url,
+      publishedAt: hit.created_at || new Date().toISOString(),
+      defaultSection: "Systems",
+      excerpt: truncateText(
+        storyText || `Trending on Hacker News (${hit.points} pts, ${hit.num_comments || 0} comments) from ${hostname}.`,
+        maxExcerptChars
+      ),
+      hnScore: Number(hit.points) || 0,
+      hnCommentsUrl: `https://news.ycombinator.com/item?id=${hit.objectID}`,
+      relevanceScore: relevance,
+    });
+  }
+
+  return candidates
+    .sort((a, b) => (b.relevanceScore * 100 + (b.hnScore || 0)) - (a.relevanceScore * 100 + (a.hnScore || 0)))
+    .slice(0, maxStories);
+}
+
+export async function fetchFeedCandidates(source, limits = {}) {
+  const maxItems = limits.maxItemsPerFeed ?? 6;
+  const maxExcerptChars = limits.maxExcerptChars ?? 900;
+  const res = await fetchWithTimeout(source.url, {
+    headers: { Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml, */*" },
+  });
+  const xml = await res.text();
+  return parseRssOrAtom(xml, source, maxExcerptChars).slice(0, maxItems);
+}
+
+export function selectTopCandidates(candidates, keywords = [], maxCandidates = 10) {
+  const scored = candidates.map((c) => {
+    const kwScore = c.relevanceScore ?? scoreRelevance(`${c.title} ${c.excerpt}`, keywords);
+    const hnBonus = c.sourceType === "hn" ? Math.min((c.hnScore || 0) / 100, 4) : 0;
+    const recencyHours = Math.max(0, (Date.now() - new Date(c.publishedAt).getTime()) / 3600000);
+    const recencyBonus = Math.max(0, 3 - recencyHours / 48);
+    // Favor curated engineering blogs slightly when keywords match, while still welcoming strong HN posts
+    const blogBonus = c.sourceType === "blog" ? 1.5 : 0;
+    return {
+      ...c,
+      rankScore: kwScore * 2 + hnBonus + recencyBonus + blogBonus,
+    };
+  });
+
+  scored.sort((a, b) => b.rankScore - a.rankScore);
+
+  // Enforce source diversity (max 2 items per source in the LLM candidate batch)
+  const perSource = new Map();
+  const picked = [];
+  for (const item of scored) {
+    const count = perSource.get(item.sourceId) || 0;
+    if (count >= 2) continue;
+    perSource.set(item.sourceId, count + 1);
+    picked.push(item);
+    if (picked.length >= maxCandidates) break;
+  }
+  return picked;
+}
+
+// ============================================================================
+// SINGLE-SHOT GEMINI FLASH CURATION
+// ============================================================================
+
+export function buildGeminiPrompt(candidates, editionDate, minPicks = 3, maxPicks = 5) {
+  const compactCandidates = candidates.map((c) => ({
+    id: c.id,
+    title: c.title,
+    source: c.source,
+    sourceType: c.sourceType,
+    url: c.url,
+    publishedAt: c.publishedAt,
+    defaultSection: c.defaultSection,
+    hnScore: c.hnScore,
+    excerpt: c.excerpt,
+  }));
+
+  return [
+    "You are the managing editor of 'The Systems Dispatch', a daily engineering broadsheet written in the crisp, calm, authoritative voice of an Editorial Monograph (no hype, no clickbait, no emojis).",
+    `Edition date: ${editionDate}.`,
+    `Review the ${compactCandidates.length} unseen candidate stories below and curate the top ${Math.min(minPicks, compactCandidates.length)} to ${Math.min(maxPicks, compactCandidates.length)} highest-signal items for senior backend, distributed systems, database, and infrastructure engineers.`,
+    "Prioritize: postmortems/incidents, database internals, distributed consensus/replication, performance engineering, networking, and real-world architecture trade-offs. Skip marketing announcements, product promos, or generic tutorials.",
+    "STRICT RULES:",
+    "1. You may ONLY select stories from the provided candidates. Copy `id` and `url` verbatim.",
+    "2. Never fabricate facts beyond the title and excerpt. Keep claims grounded and precise.",
+    "3. Put the strongest story FIRST (it becomes the Front Page lead story).",
+    `4. \`section\` MUST be one of: ${ALLOWED_SECTIONS.join(", ")}.`,
+    "5. `summary`: 1-2 crisp sentences (max 45 words) explaining what happened or what design insight matters.",
+    "6. `takeaways`: 2-3 concrete, technical bullet strings (each max 18 words).",
+    "7. `tags`: 2-4 lowercase hyphenated tags (e.g., databases, distributed-systems, incidents).",
+    "8. `editorNote`: 1 restrained newspaper deck sentence summarizing the theme of today's edition.",
+    "9. Return STRICT JSON matching this shape:",
+    JSON.stringify({
+      editorNote: "string",
+      picks: [
+        {
+          id: "candidate-id",
+          title: "string",
+          source: "string",
+          url: "exact candidate url",
+          publishedAt: "ISO string",
+          section: "Distributed Systems",
+          summary: "string",
+          takeaways: ["string", "string"],
+          tags: ["tag-one", "tag-two"],
+          readTimeMinutes: 8,
+        },
+      ],
+    }),
+    "",
+    "CANDIDATES:",
+    JSON.stringify(compactCandidates, null, 2),
+  ].join("\n");
+}
+
+export function validateCurationResult(rawResult, candidates, maxPicks = 5) {
+  if (!rawResult || typeof rawResult !== "object" || !Array.isArray(rawResult.picks)) {
+    throw new Error("Gemini response missing `picks` array.");
+  }
+
+  const byId = new Map(candidates.map((c) => [c.id, c]));
+  const byUrl = new Map(candidates.map((c) => [normalizeUrl(c.url), c]));
+  const seenUrls = new Set();
+  const validated = [];
+
+  for (const item of rawResult.picks) {
+    if (!item || typeof item !== "object") continue;
+    const matched = byId.get(item.id) || byUrl.get(normalizeUrl(item.url));
+    if (!matched) {
+      // Strictly reject hallucinated URLs/IDs not present in the fetched batch
+      continue;
+    }
+    const canonUrl = normalizeUrl(matched.url);
+    if (seenUrls.has(canonUrl)) continue;
+    seenUrls.add(canonUrl);
+
+    const section = ALLOWED_SECTIONS.includes(item.section)
+      ? item.section
+      : matched.defaultSection || "Systems";
+
+    const takeaways = Array.isArray(item.takeaways)
+      ? item.takeaways.map((t) => String(t).trim()).filter(Boolean).slice(0, 3)
+      : [];
+
+    const tags = Array.isArray(item.tags)
+      ? item.tags
+          .map((t) =>
+            String(t)
+              .toLowerCase()
+              .replace(/^#/, "")
+              .replace(/[^a-z0-9-]+/g, "-")
+              .replace(/^-+|-+$/g, "")
+          )
+          .filter(Boolean)
+          .slice(0, 4)
+      : [];
+
+    const summary = String(item.summary || matched.excerpt || "").trim();
+    if (!summary) continue;
+
+    validated.push({
+      id: matched.id,
+      title: String(item.title || matched.title).trim(),
+      source: String(item.source || matched.source).trim(),
+      sourceType: matched.sourceType,
+      url: canonUrl,
+      publishedAt: parseDateIso(item.publishedAt) || matched.publishedAt,
+      section,
+      summary,
+      takeaways: takeaways.length > 0 ? takeaways : ["Read the original engineering report for full architecture details."],
+      tags: tags.length > 0 ? tags : [slugify(section)],
+      readTimeMinutes: Math.max(2, Math.min(35, Number(item.readTimeMinutes) || 7)),
+      hnScore: matched.hnScore ?? null,
+      hnCommentsUrl: matched.hnCommentsUrl ?? null,
+      isLead: validated.length === 0,
+    });
+
+    if (validated.length >= maxPicks) break;
+  }
+
+  if (validated.length === 0) {
+    throw new Error("Gemini curation produced 0 valid picks matching input candidates.");
+  }
+
+  return {
+    editorNote: String(
+      rawResult.editorNote ||
+        "Daily dispatches on distributed systems, database internals, and production reliability."
+    ).trim(),
+    picks: validated,
+  };
+}
+
+export async function curateWithGemini(
+  candidates,
+  {
+    apiKey,
+    model,
+    temperature = 0.2,
+    timeoutMs = 120000,
+    maxRetries = 3,
+    retryBaseDelayMs = 5000,
+    editionDate,
+    minPicks = 3,
+    maxPicks = 5,
+    fetchImpl = fetchWithTimeout,
+    sleepImpl = defaultSleep,
+  }
+) {
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is required for AI curation.");
+  }
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const prompt = buildGeminiPrompt(candidates, editionDate, minPicks, maxPicks);
+
+  let lastErr = null;
+  const totalAttempts = Math.max(1, maxRetries + 1);
+
+  for (let attempt = 1; attempt <= totalAttempts; attempt++) {
+    try {
+      const res = await fetchImpl(
+        endpoint,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+          },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature,
+              responseMimeType: "application/json",
+              maxOutputTokens: 4096,
+            },
+          }),
+        },
+        timeoutMs
+      );
+
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) {
+        const emptyErr = new Error("Gemini API returned empty content.");
+        emptyErr.status = 502;
+        throw emptyErr;
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (err) {
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) {
+          const parseErr = new Error(`Failed to parse Gemini JSON output: ${err.message}`);
+          parseErr.status = 502;
+          throw parseErr;
+        }
+        parsed = JSON.parse(jsonMatch[0]);
+      }
+
+      return validateCurationResult(parsed, candidates, maxPicks);
+    } catch (err) {
+      lastErr = err;
+      const canRetry = attempt < totalAttempts && isRetryableGeminiError(err);
+      if (!canRetry) {
+        throw err;
+      }
+      const backoffMs = err.retryAfterMs ?? retryBaseDelayMs * 2 ** (attempt - 1);
+      console.warn(
+        `[radar] WARN Gemini attempt ${attempt}/${totalAttempts} failed (${err.message}). Retrying in ${Math.round(backoffMs / 1000)}s...`
+      );
+      await sleepImpl(backoffMs);
+    }
+  }
+
+  throw lastErr;
+}
+
+// ============================================================================
+// DATA PERSISTENCE & ROLLING HISTORY
+// ============================================================================
+
+export function loadRadarData(outputPath = DEFAULT_OUTPUT_PATH) {
+  if (!fs.existsSync(outputPath)) {
+    return {
+      schemaVersion: 1,
+      title: "The Systems Dispatch",
+      subtitle: "Daily Engineering Radar",
+      lastUpdated: null,
+      maxItems: 50,
+      editions: [],
+    };
+  }
+  return JSON.parse(fs.readFileSync(outputPath, "utf8"));
+}
+
+export function mergeEditionIntoRadarData(existingData, newEdition, limits = {}) {
+  const maxEditions = limits.maxEditions ?? 30;
+  const maxHistoryEntries = limits.maxHistoryEntries ?? 50;
+
+  const existingEditions = Array.isArray(existingData?.editions) ? existingData.editions : [];
+  const highestEditionNum = existingEditions.reduce(
+    (max, ed) => Math.max(max, Number(ed.editionNumber) || 0),
+    0
+  );
+
+  const editionToInsert = {
+    editionNumber: newEdition.editionNumber ?? highestEditionNum + 1,
+    date: newEdition.date,
+    publishedAt: newEdition.publishedAt || new Date().toISOString(),
+    editorNote: newEdition.editorNote,
+    candidatesReviewed: newEdition.candidatesReviewed ?? newEdition.picks.length,
+    sourcesScanned: newEdition.sourcesScanned ?? 0,
+    picks: newEdition.picks.map((pick, idx) => ({
+      ...pick,
+      isLead: idx === 0,
+    })),
+  };
+
+  // Replace existing edition if same date is re-run intentionally
+  const filteredExisting = existingEditions.filter((ed) => ed.date !== editionToInsert.date);
+  const combined = [editionToInsert, ...filteredExisting]
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .slice(0, maxEditions);
+
+  // Enforce rolling max pick count across editions (newest preserved first)
+  let remaining = maxHistoryEntries;
+  const cappedEditions = [];
+  for (const ed of combined) {
+    if (remaining <= 0) break;
+    const slicedPicks = (ed.picks || []).slice(0, remaining);
+    if (slicedPicks.length === 0) continue;
+    remaining -= slicedPicks.length;
+    cappedEditions.push({ ...ed, picks: slicedPicks });
+  }
+
+  return {
+    schemaVersion: 1,
+    title: existingData?.title || "The Systems Dispatch",
+    subtitle: existingData?.subtitle || "Daily Engineering Radar",
+    lastUpdated: editionToInsert.publishedAt,
+    maxItems: maxHistoryEntries,
+    editions: cappedEditions,
+  };
+}
+
+// ============================================================================
+// CLI ENTRYPOINT
+// ============================================================================
+
+function parseArgs(argv) {
+  const args = {
+    dryRun: false,
+    fetchOnly: false,
+    outFile: null,
+    date: new Date().toISOString().slice(0, 10),
+    configPath: DEFAULT_CONFIG_PATH,
+    outputPath: DEFAULT_OUTPUT_PATH,
+    inboxDir: DEFAULT_INBOX_DIR,
+    noLlmFallback: false,
+  };
+
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--dry-run") args.dryRun = true;
+    else if (arg === "--fetch-only") args.fetchOnly = true;
+    else if (arg === "--no-llm-fallback") args.noLlmFallback = true;
+    else if (arg === "--out" && argv[i + 1]) args.outFile = argv[++i];
+    else if (arg === "--date" && argv[i + 1]) args.date = argv[++i];
+    else if (arg === "--config" && argv[i + 1]) args.configPath = path.resolve(argv[++i]);
+    else if (arg === "--output" && argv[i + 1]) args.outputPath = path.resolve(argv[++i]);
+  }
+  return args;
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const config = JSON.parse(fs.readFileSync(args.configPath, "utf8"));
+  const existingData = loadRadarData(args.outputPath);
+
+  const inboxUrls = collectInboxUrls(args.inboxDir);
+  const historyUrls = collectExistingRadarUrls(existingData);
+  const seenUrls = new Set([...inboxUrls, ...historyUrls]);
+
+  console.log(
+    `[radar] Loaded ${seenUrls.size} seen URL(s) (${historyUrls.size} radar history, ${inboxUrls.size} knowledge/Inbox).`
+  );
+
+  const enabledFeeds = (config.feeds || []).filter((f) => f.enabled !== false);
+  const allCandidates = [];
+  let sourcesScanned = 0;
+
+  // 1. Hacker News
+  if (config.hackerNews?.enabled) {
+    sourcesScanned += 1;
+    try {
+      const hnItems = await fetchHackerNewsCandidates(config);
+      console.log(`[radar] Hacker News: fetched ${hnItems.length} qualifying story(ies).`);
+      allCandidates.push(...hnItems);
+    } catch (err) {
+      console.warn(`[radar] WARN Hacker News fetch failed: ${err.message}`);
+    }
+  }
+
+  // 2. Curated Engineering Blog RSS/Atom Feeds (parallel, isolated failures)
+  const feedResults = await Promise.allSettled(
+    enabledFeeds.map(async (source) => {
+      const items = await fetchFeedCandidates(source, config.limits);
+      return { source, items };
+    })
+  );
+
+  for (const result of feedResults) {
+    if (result.status === "fulfilled") {
+      sourcesScanned += 1;
+      console.log(`[radar] ${result.value.source.name}: ${result.value.items.length} item(s).`);
+      allCandidates.push(...result.value.items);
+    } else {
+      console.warn(`[radar] WARN feed failed: ${result.reason?.message || result.reason}`);
+    }
+  }
+
+  // 3. Age Filter + Deduplication
+  const recentCandidates = filterByAge(allCandidates, config.limits?.maxAgeDays ?? 7);
+  const unseenCandidates = dedupeCandidates(recentCandidates, seenUrls);
+
+  console.log(
+    `[radar] Total fetched: ${allCandidates.length} | Recent (${config.limits?.maxAgeDays ?? 7}d): ${recentCandidates.length} | Unseen: ${unseenCandidates.length}`
+  );
+
+  // Early exit if zero unseen qualifying items ($0 LLM run)
+  if (unseenCandidates.length === 0) {
+    console.log("[radar] No new qualifying stories found. Exiting cleanly ($0 LLM cost).");
+    return;
+  }
+
+  const maxCandidates = config.limits?.maxCandidatesForLlm ?? 10;
+  const topCandidates = selectTopCandidates(
+    unseenCandidates,
+    config.hackerNews?.keywords || [],
+    maxCandidates
+  );
+
+  if (args.fetchOnly) {
+    const payload = JSON.stringify(
+      { date: args.date, sourcesScanned, candidates: topCandidates },
+      null,
+      2
+    );
+    if (args.outFile) {
+      fs.writeFileSync(args.outFile, payload, "utf8");
+      console.log(`[radar] Wrote ${topCandidates.length} candidates to ${args.outFile}`);
+    } else {
+      console.log(payload);
+    }
+    return;
+  }
+
+  if (args.dryRun) {
+    console.log(`[radar] DRY RUN — Top ${topCandidates.length} candidate(s) selected for Gemini Flash:`);
+    for (const c of topCandidates) {
+      console.log(`  - [${c.sourceType.toUpperCase()}] ${c.source}: ${c.title} (${c.url})`);
+    }
+    return;
+  }
+
+  // 4. Single-Shot Gemini Flash Curation
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    if (args.noLlmFallback) {
+      console.log("[radar] GEMINI_API_KEY not set and --no-llm-fallback active. Skipping curation.");
+      return;
+    }
+    throw new Error("GEMINI_API_KEY environment variable is missing.");
+  }
+
+  const model = process.env.GEMINI_MODEL || config.gemini?.defaultModel || "gemini-flash-latest";
+  console.log(`[radar] Calling ${model} (single-shot structured JSON) for ${topCandidates.length} candidate(s)...`);
+
+  const curated = await curateWithGemini(topCandidates, {
+    apiKey,
+    model,
+    temperature: config.gemini?.temperature ?? 0.2,
+    timeoutMs: config.gemini?.timeoutMs ?? 120000,
+    maxRetries: config.gemini?.maxRetries ?? 3,
+    retryBaseDelayMs: config.gemini?.retryBaseDelayMs ?? 5000,
+    editionDate: args.date,
+    minPicks: config.limits?.minPicksPerEdition ?? 3,
+    maxPicks: config.limits?.maxPicksPerEdition ?? 5,
+  });
+
+  // 5. Merge & Write
+  const updatedData = mergeEditionIntoRadarData(
+    existingData,
+    {
+      date: args.date,
+      publishedAt: new Date().toISOString(),
+      editorNote: curated.editorNote,
+      candidatesReviewed: topCandidates.length,
+      sourcesScanned,
+      picks: curated.picks,
+    },
+    config.limits
+  );
+
+  fs.mkdirSync(path.dirname(args.outputPath), { recursive: true });
+  fs.writeFileSync(args.outputPath, JSON.stringify(updatedData, null, 2) + "\n", "utf8");
+  console.log(
+    `[radar] Published Edition No. ${String(updatedData.editions[0].editionNumber).padStart(3, "0")} (${args.date}) with ${curated.picks.length} pick(s) to ${path.relative(ROOT_DIR, args.outputPath)}.`
+  );
+}
+
+const isMainModule = process.argv[1] && path.resolve(process.argv[1]) === __filename;
+if (isMainModule) {
+  main().catch((err) => {
+    console.error(`[radar] ERROR: ${err.message}`);
+    process.exit(1);
+  });
+}

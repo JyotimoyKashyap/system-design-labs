@@ -441,7 +441,7 @@ test("OG Preview Engine: Mirrors Editorial Monograph tokens and covers all route
 
   const publicDir = path.join(rootDir, "apps/web/public");
   assert.ok(fs.existsSync(path.join(publicDir, "og-image.png")), "Master og-image.png must exist");
-  for (const section of ["labs", "lld", "notes", "learning", "evolution", "design"]) {
+  for (const section of ["labs", "lld", "notes", "learning", "radar", "evolution", "design"]) {
     assert.ok(
       fs.existsSync(path.join(publicDir, "og/sections", `${section}.png`)),
       `Section OG image og/sections/${section}.png must exist`
