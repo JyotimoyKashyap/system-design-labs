@@ -15,8 +15,7 @@ on:
 # Strictly scoped to scheduled / manual runs — never triggered by untrusted fork PRs
 permissions:
   contents: write
-  pages: write
-  id-token: write
+  actions: write
 
 concurrency:
   group: "engineering-radar"
@@ -26,8 +25,6 @@ jobs:
   curate-and-publish:
     name: Fetch, Curate & Publish Edition
     runs-on: ubuntu-latest
-    outputs:
-      changed: ${{ steps.radar_diff.outputs.changed }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -92,25 +89,9 @@ jobs:
           git push origin main
 
       # GITHUB_TOKEN pushes do not trigger downstream `on: push` workflows,
-      # so upload the verified static build here and deploy directly to Pages.
-      - name: Upload Pages Artifact
+      # so dispatch the existing deploy-pages.yml workflow directly (Pages only).
+      - name: Trigger GitHub Pages Deploy Workflow
         if: steps.radar_diff.outputs.changed == 'true'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: apps/web/dist
-
-  deploy-pages:
-    name: Deploy Updated Edition to GitHub Pages
-    needs: curate-and-publish
-    if: needs.curate-and-publish.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    concurrency:
-      group: "pages"
-      cancel-in-progress: true
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy-pages.yml --ref main -f skip_docker=true
