@@ -308,7 +308,7 @@ test("Engineering Radar: radar.json, /radar broadsheet page, and GitHub workflow
   assert.match(page, /filterTabVariants/, "/radar must consume filterTabVariants");
 
   const radarWorkflow = fs.readFileSync(path.join(rootDir, ".github/workflows/engineering-radar.yml"), "utf8");
-  assert.match(radarWorkflow, /cron:\s*["']0 2 \* \* \*["']/, "Radar workflow must run daily at 02:00 UTC");
+  assert.match(radarWorkflow, /cron:\s*["']23 1 \* \* \*["']/, "Radar workflow must run daily at 01:23 UTC (06:53 IST)");
   assert.match(radarWorkflow, /GEMINI_API_KEY/, "Radar workflow must reference GEMINI_API_KEY secret");
 
   const deployWorkflow = fs.readFileSync(path.join(rootDir, ".github/workflows/deploy-pages.yml"), "utf8");

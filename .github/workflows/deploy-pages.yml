@@ -70,8 +70,9 @@ jobs:
   # Build & Publish Docker Image to GHCR (Runs only when code/infra changes, skips vault-only commits)
   publish-docker-image:
     name: Build & Publish Container Image (GHCR)
+    if: github.event_name != 'workflow_dispatch' || inputs.skip_docker != true
     runs-on: ubuntu-latest
-    # Only publish Docker image on manual dispatch or when code/docker files change
+    # Only publish Docker image on manual dispatch (unless skip_docker=true) or when code/docker files change
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -94,11 +95,11 @@ jobs:
               - '*-web/**'
 
       - name: Log in to GitHub Container Registry
-        if: (github.event_name == 'workflow_dispatch' && inputs.skip_docker != true) || steps.check_changes.outputs.code == 'true'
+        if: github.event_name == 'workflow_dispatch' || steps.check_changes.outputs.code == 'true'
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
       - name: Build and Push Docker Image
-        if: (github.event_name == 'workflow_dispatch' && inputs.skip_docker != true) || steps.check_changes.outputs.code == 'true'
+        if: github.event_name == 'workflow_dispatch' || steps.check_changes.outputs.code == 'true'
         run: |
           REPO_NAME=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
           IMAGE_NAME="ghcr.io/$REPO_NAME"

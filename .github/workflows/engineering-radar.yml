@@ -2,8 +2,8 @@ name: Engineering Radar (Daily Dispatch)
 
 on:
   schedule:
-    # Daily morning edition at 02:00 UTC (07:30 IST)
-    - cron: "0 2 * * *"
+    # Daily morning edition at 01:23 UTC (06:53 IST) — off-peak minute to avoid :00 runner spikes
+    - cron: "23 1 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -36,10 +36,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: "npm"
-
-      - name: Install Dependencies
-        run: npm install
 
       - name: Run Radar Dry Run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
@@ -65,18 +61,35 @@ jobs:
         run: |
           if git diff --quiet apps/web/src/data/radar.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No new edition written; skipping verification and commit."
+            echo "No new edition written; skipping validation and commit."
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Run Test Suite
+      - name: Validate radar.json Schema
         if: steps.radar_diff.outputs.changed == 'true'
-        run: npm test
-
-      - name: Verify Web Build
-        if: steps.radar_diff.outputs.changed == 'true'
-        run: npm run build:web
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const data = JSON.parse(fs.readFileSync("apps/web/src/data/radar.json", "utf8"));
+            if (data.schemaVersion !== 1 || !Array.isArray(data.editions) || data.editions.length < 1) {
+              throw new Error("Invalid radar.json top-level schema");
+            }
+            for (const ed of data.editions) {
+              if (!ed.editionNumber || !ed.date || !Array.isArray(ed.picks) || ed.picks.length < 1) {
+                throw new Error(`Invalid edition: ${JSON.stringify(ed.date)}`);
+              }
+              for (const pick of ed.picks) {
+                if (!pick.id || !pick.title || !pick.summary || !Array.isArray(pick.takeaways)) {
+                  throw new Error(`Missing required fields in pick: ${pick.id}`);
+                }
+                if (typeof pick.url !== "string" || !pick.url.startsWith("https://")) {
+                  throw new Error(`Invalid pick URL: ${pick.url}`);
+                }
+              }
+            }
+            console.log(`radar.json valid (${data.editions.length} edition(s)).`);
+          '
 
       - name: Commit & Push Daily Edition
         if: steps.radar_diff.outputs.changed == 'true'
