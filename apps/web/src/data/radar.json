@@ -2,9 +2,119 @@
   "schemaVersion": 1,
   "title": "The Systems Dispatch",
   "subtitle": "Daily Engineering Radar",
-  "lastUpdated": "2026-12-20T08:08:38.864Z",
+  "lastUpdated": "2026-12-21T02:47:50.898Z",
   "maxItems": 50,
   "editions": [
+    {
+      "editionNumber": 3,
+      "date": "2026-12-21",
+      "publishedAt": "2026-12-21T02:47:50.898Z",
+      "editorNote": "Today's edition examines selective load shedding at scale, in-process PostgreSQL extensions for OLAP and non-blocking telemetry, and pragmatic boundaries for autonomous infrastructure.",
+      "candidatesReviewed": 10,
+      "sourcesScanned": 15,
+      "picks": [
+        {
+          "id": "discord-engineering-shed-the-load-how-discord-sheds-the-right-traffic-when-things-go",
+          "title": "Shed the Load: How Discord Sheds the Right Traffic When Things Go Wrong",
+          "source": "Discord Engineering",
+          "sourceType": "blog",
+          "url": "https://discord.com/blog/how-discord-sheds-the-right-traffic-when-things-go-wrong",
+          "publishedAt": "2026-12-17T00:00:00.000Z",
+          "section": "Distributed Systems",
+          "summary": "Discord details its tier-aware load shedding architecture, tagging requests by criticality so circuit breakers drop low-priority traffic such as typing events before core chat degrades.",
+          "takeaways": [
+            "Every request is tagged with a criticality tier to differentiate traffic under load.",
+            "Tier-aware circuit breakers shed non-essential events like typing indicators before core chat.",
+            "Selective shedding preserves user-facing availability during partial outages or capacity exhaustion."
+          ],
+          "tags": [
+            "distributed-systems",
+            "reliability",
+            "load-shedding",
+            "circuit-breakers"
+          ],
+          "readTimeMinutes": 7,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": true
+        },
+        {
+          "id": "postgresql-pg-yaap-v0-0-5-independent-vectorized-olap-engine-as-a-postgresq",
+          "title": "pg_yaap v0.0.5 — independent vectorized OLAP engine as a PostgreSQL 18 extension",
+          "source": "PostgreSQL News",
+          "sourceType": "blog",
+          "url": "https://postgresql.org/about/news/pg_yaap-v005-independent-vectorized-olap-engine-as-a-postgresql-18-extension-3495",
+          "publishedAt": "2026-12-18T00:00:00.000Z",
+          "section": "Databases",
+          "summary": "pg_yaap adds an independent query optimizer and multi-process vectorized execution engine to unmodified PostgreSQL 18 via public extension hooks, running analytical SELECT queries directly on native heap tables.",
+          "takeaways": [
+            "Integrates solely through planner/executor hooks, ParallelContext, DSM/DSA, and background workers.",
+            "Avoids ETL, columnar replicas, and kernel modifications by reading native PostgreSQL heap storage.",
+            "Replaces planning with cost-based join ordering, predicate pushdown, subquery decorrelation, and CTE reuse."
+          ],
+          "tags": [
+            "databases",
+            "postgresql",
+            "olap",
+            "vectorized-execution"
+          ],
+          "readTimeMinutes": 6,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "postgresql-pg-log-streamer-1-0-0-released",
+          "title": "pg_log_streamer 1.0.0 released",
+          "source": "PostgreSQL News",
+          "sourceType": "blog",
+          "url": "https://postgresql.org/about/news/pg_log_streamer-100-released-3490",
+          "publishedAt": "2026-12-15T00:00:00.000Z",
+          "section": "Databases",
+          "summary": "pg_log_streamer is a PostgreSQL extension that captures structured ErrorData via emit_log_hook, serializes records as MessagePack, and streams them from a background worker over QUIC.",
+          "takeaways": [
+            "Uses a lock-free shared-memory ring buffer to drop and count logs rather than blocking backends.",
+            "Enforces TLS 1.3 via QUIC with certificate verification and optional mutual TLS.",
+            "Background worker reconnects with backoff to survive remote receiver outages."
+          ],
+          "tags": [
+            "databases",
+            "postgresql",
+            "quic",
+            "observability"
+          ],
+          "readTimeMinutes": 5,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "netflix-techblog-isolating-observing-and-controlling-ai-agents",
+          "title": "Isolating, observing and controlling AI agents",
+          "source": "Netflix TechBlog",
+          "sourceType": "blog",
+          "url": "https://netflixtechblog.com/isolating-observing-and-controlling-ai-agents-c8f6e4c505e7",
+          "publishedAt": "2026-12-15T18:05:53.000Z",
+          "section": "Infrastructure",
+          "summary": "Netflix outlines how it sandboxes AI agents acting on developers' behalf without restricting model or harness choice, addressing the security gap where agents inherit developer trust without judgment.",
+          "takeaways": [
+            "Agents inherit developer trust across an unbounded surface of internal harnesses and models.",
+            "Security controls cannot rely on single-harness integrations and must generalize across frameworks.",
+            "Assigning unique agent identities forms the baseline for isolation, observation, and control."
+          ],
+          "tags": [
+            "infrastructure",
+            "security",
+            "sandboxing",
+            "ai-agents"
+          ],
+          "readTimeMinutes": 8,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        }
+      ]
+    },
     {
       "editionNumber": 2,
       "date": "2026-12-20",
