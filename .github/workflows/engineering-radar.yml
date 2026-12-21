@@ -2,8 +2,8 @@ name: Engineering Radar (Daily Dispatch)
 
 on:
   schedule:
-    # Daily morning edition at 02:00 UTC (07:30 IST)
-    - cron: "0 2 * * *"
+    # Daily morning edition at 01:23 UTC (06:53 IST) — off-peak minute to avoid :00 runner spikes
+    - cron: "23 1 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
