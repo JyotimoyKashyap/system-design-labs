@@ -2,9 +2,115 @@
   "schemaVersion": 1,
   "title": "The Systems Dispatch",
   "subtitle": "Daily Engineering Radar",
-  "lastUpdated": "2026-12-21T02:47:50.898Z",
+  "lastUpdated": "2026-12-22T03:58:28.921Z",
   "maxItems": 50,
   "editions": [
+    {
+      "editionNumber": 4,
+      "date": "2026-12-22",
+      "publishedAt": "2026-12-22T03:58:28.921Z",
+      "editorNote": "Today's edition examines global counter replication at the edge, real-time entity graphs at scale, post-quantum migration planning, and Git internals performance.",
+      "candidatesReviewed": 10,
+      "sourcesScanned": 15,
+      "picks": [
+        {
+          "id": "cloudflare-introducing-global-rate-limiting",
+          "title": "Introducing global rate limiting",
+          "source": "Cloudflare Blog",
+          "sourceType": "blog",
+          "url": "https://blog.cloudflare.com/global-rate-limiting",
+          "publishedAt": "2026-12-21T14:00:00.000Z",
+          "section": "Distributed Systems",
+          "summary": "Cloudflare details a tiered, push-based replication system that synchronizes rate-limiting counters across its edge network. The architecture defends origin servers against highly distributed attacks without sacrificing edge performance.",
+          "takeaways": [
+            "Uses tiered, push-based replication to synchronize counters across globally distributed edge nodes.",
+            "Protects origin servers from distributed traffic spikes while preserving edge request latency."
+          ],
+          "tags": [
+            "distributed-systems",
+            "replication",
+            "rate-limiting",
+            "edge-infrastructure"
+          ],
+          "readTimeMinutes": 8,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": true
+        },
+        {
+          "id": "netflix-techblog-building-a-real-time-ads-entity-graph",
+          "title": "Building a Real-Time Ads Entity Graph",
+          "source": "Netflix TechBlog",
+          "sourceType": "blog",
+          "url": "https://netflixtechblog.com/building-a-real-time-ads-entity-graph-68e747e53371",
+          "publishedAt": "2026-12-21T18:20:37.000Z",
+          "section": "Architecture",
+          "summary": "Netflix describes modeling roughly 100 million relationships across 245 entity types and 65 million instances in its ads platform. The entities span multiple team-owned services behind Netflix's Federated GraphQL Gateway.",
+          "takeaways": [
+            "Cross-entity queries span advertiser accounts, campaigns, and line items owned by separate teams.",
+            "Graph modeling addresses pacing, under-delivery risk, and change-impact questions across federated domains."
+          ],
+          "tags": [
+            "architecture",
+            "distributed-systems",
+            "graphql",
+            "data-modeling"
+          ],
+          "readTimeMinutes": 10,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "meta-engineering-accelerating-meta-s-migration-to-post-quantum-cryptography",
+          "title": "Accelerating Meta’s Migration to Post-Quantum Cryptography",
+          "source": "Engineering at Meta",
+          "sourceType": "blog",
+          "url": "https://engineering.fb.com/2026/12/21/security/accelerating-metas-migration-to-post-quantum-cryptography",
+          "publishedAt": "2026-12-21T17:00:08.000Z",
+          "section": "Systems",
+          "summary": "Meta is accelerating its transition from classical-only public-key cryptography to vetted post-quantum protection. The move responds to progress in AI-assisted cryptanalysis affecting estimated security margins of current encryption standards.",
+          "takeaways": [
+            "Replaces classical-only public-key cryptography with vetted post-quantum mechanisms for long-term protection.",
+            "Accelerated timeline reflects shifting security-margin estimates driven by AI-assisted cryptanalysis."
+          ],
+          "tags": [
+            "systems",
+            "cryptography",
+            "post-quantum",
+            "security-infrastructure"
+          ],
+          "readTimeMinutes": 7,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "github-engineering-highlights-from-git-2-98",
+          "title": "Highlights from Git 2.98",
+          "source": "GitHub Engineering",
+          "sourceType": "blog",
+          "url": "https://blog.github.com/open-source/git/highlights-from-git-2-98",
+          "publishedAt": "2026-12-21T17:30:16.000Z",
+          "section": "Infrastructure",
+          "summary": "Git 2.98 accelerates pushes into large repositories and improves performance for repositories sharing objects through alternates. The release also includes preparation work ahead of the upcoming Git 3.0 transition.",
+          "takeaways": [
+            "Reduces push latency and overhead when operating against large Git repositories.",
+            "Improves object-sharing performance for repositories configured with Git alternates."
+          ],
+          "tags": [
+            "git",
+            "performance",
+            "infrastructure",
+            "version-control"
+          ],
+          "readTimeMinutes": 6,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        }
+      ]
+    },
     {
       "editionNumber": 3,
       "date": "2026-12-21",
