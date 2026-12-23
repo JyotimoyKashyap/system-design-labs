@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "publicationTitle": "The Systems Dispatch",
+  "timezone": "Asia/Kolkata",
   "limits": {
     "minHnScore": 100,
     "maxHnStories": 30,

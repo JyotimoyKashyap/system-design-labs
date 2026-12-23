@@ -707,18 +707,35 @@ export function loadRadarData(outputPath = DEFAULT_OUTPUT_PATH) {
   return JSON.parse(fs.readFileSync(outputPath, "utf8"));
 }
 
+export function formatDateInTimezone(date = new Date(), timeZone = "Asia/Kolkata") {
+  const d = date instanceof Date ? date : new Date(date);
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
+}
+
+export function hasEditionForDate(radarData, targetDate) {
+  if (!radarData || !Array.isArray(radarData.editions) || !targetDate) return false;
+  return radarData.editions.some((ed) => ed?.date === targetDate);
+}
+
 export function mergeEditionIntoRadarData(existingData, newEdition, limits = {}) {
   const maxEditions = limits.maxEditions ?? 30;
   const maxHistoryEntries = limits.maxHistoryEntries ?? 50;
 
   const existingEditions = Array.isArray(existingData?.editions) ? existingData.editions : [];
+  const sameDateEdition = existingEditions.find((ed) => ed.date === newEdition.date);
   const highestEditionNum = existingEditions.reduce(
     (max, ed) => Math.max(max, Number(ed.editionNumber) || 0),
     0
   );
 
+  // Preserve the existing editionNumber when intentionally replacing today's edition (--force)
   const editionToInsert = {
-    editionNumber: newEdition.editionNumber ?? highestEditionNum + 1,
+    editionNumber: newEdition.editionNumber ?? sameDateEdition?.editionNumber ?? highestEditionNum + 1,
     date: newEdition.date,
     publishedAt: newEdition.publishedAt || new Date().toISOString(),
     editorNote: newEdition.editorNote,
@@ -765,8 +782,9 @@ function parseArgs(argv) {
   const args = {
     dryRun: false,
     fetchOnly: false,
+    force: false,
     outFile: null,
-    date: new Date().toISOString().slice(0, 10),
+    date: null,
     configPath: DEFAULT_CONFIG_PATH,
     outputPath: DEFAULT_OUTPUT_PATH,
     inboxDir: DEFAULT_INBOX_DIR,
@@ -777,6 +795,7 @@ function parseArgs(argv) {
     const arg = argv[i];
     if (arg === "--dry-run") args.dryRun = true;
     else if (arg === "--fetch-only") args.fetchOnly = true;
+    else if (arg === "--force") args.force = true;
     else if (arg === "--no-llm-fallback") args.noLlmFallback = true;
     else if (arg === "--out" && argv[i + 1]) args.outFile = argv[++i];
     else if (arg === "--date" && argv[i + 1]) args.date = argv[++i];
@@ -789,7 +808,23 @@ function parseArgs(argv) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const config = JSON.parse(fs.readFileSync(args.configPath, "utf8"));
+  const timezone = process.env.RADAR_TIMEZONE || config.timezone || "Asia/Kolkata";
+  const editionDate = args.date || formatDateInTimezone(new Date(), timezone);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(editionDate)) {
+    throw new Error(`Invalid edition date "${editionDate}" (expected YYYY-MM-DD).`);
+  }
+  args.date = editionDate;
+
   const existingData = loadRadarData(args.outputPath);
+
+  // Daily guardrail: strictly one edition per calendar day (in configured timezone).
+  // Runs before any network fetch or LLM call so duplicate/delayed runs exit in ~0s at $0.
+  if (!args.dryRun && !args.fetchOnly && !args.force && hasEditionForDate(existingData, args.date)) {
+    console.log(
+      `[radar] Edition for ${args.date} (${timezone}) is already published. Skipping ($0 run; pass --force to replace).`
+    );
+    return;
+  }
 
   const inboxUrls = collectInboxUrls(args.inboxDir);
   const historyUrls = collectExistingRadarUrls(existingData);

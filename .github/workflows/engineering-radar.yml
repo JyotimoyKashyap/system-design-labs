@@ -11,6 +11,11 @@ on:
         type: boolean
         required: false
         default: false
+      force:
+        description: "Replace today's edition even if one is already published"
+        type: boolean
+        required: false
+        default: false
 
 # Strictly scoped to scheduled / manual runs — never triggered by untrusted fork PRs
 permissions:
@@ -53,7 +58,11 @@ jobs:
             node scripts/fetch-engineering-news.mjs --dry-run
             exit 0
           fi
-          node scripts/fetch-engineering-news.mjs
+          EXTRA_ARGS=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" = "true" ]; then
+            EXTRA_ARGS="--force"
+          fi
+          node scripts/fetch-engineering-news.mjs $EXTRA_ARGS
 
       - name: Check for Radar Data Updates
         id: radar_diff
