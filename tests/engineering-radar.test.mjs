@@ -14,6 +14,8 @@ import {
   mergeEditionIntoRadarData,
   isRetryableGeminiError,
   curateWithGemini,
+  formatDateInTimezone,
+  hasEditionForDate,
 } from "../scripts/fetch-engineering-news.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -195,6 +197,39 @@ test("Engineering Radar: mergeEditionIntoRadarData increments edition number and
   assert.equal(merged.editions[0].date, "2026-12-20");
   const totalPicks = merged.editions.reduce((sum, ed) => sum + ed.picks.length, 0);
   assert.equal(totalPicks, 4, "Rolling history must cap total picks at maxHistoryEntries");
+
+  // Same-date replacement (--force) preserves existing editionNumber instead of skipping numbers
+  const replaced = mergeEditionIntoRadarData(
+    merged,
+    {
+      date: "2026-12-20",
+      publishedAt: "2026-12-20T09:00:00Z",
+      editorNote: "Edition two replaced.",
+      candidatesReviewed: 8,
+      sourcesScanned: 12,
+      picks: [{ id: "f", url: "https://f.example" }],
+    },
+    { maxHistoryEntries: 4, maxEditions: 30 }
+  );
+  assert.equal(replaced.editions[0].editionNumber, 2, "Replacing same date must preserve editionNumber");
+  assert.equal(replaced.editions[0].editorNote, "Edition two replaced.");
+});
+
+test("Engineering Radar: daily guardrail uses configured timezone and detects already-published dates", () => {
+  // 2026-12-22 19:00 UTC is already 2026-12-23 00:30 IST
+  assert.equal(formatDateInTimezone(new Date("2026-12-22T19:00:00Z"), "Asia/Kolkata"), "2026-12-23");
+  assert.equal(formatDateInTimezone(new Date("2026-12-23T01:23:00Z"), "Asia/Kolkata"), "2026-12-23");
+
+  const data = {
+    editions: [
+      { editionNumber: 2, date: "2026-12-22", picks: [] },
+      { editionNumber: 1, date: "2026-12-21", picks: [] },
+    ],
+  };
+  assert.equal(hasEditionForDate(data, "2026-12-22"), true);
+  assert.equal(hasEditionForDate(data, "2026-12-21"), true);
+  assert.equal(hasEditionForDate(data, "2026-12-23"), false);
+  assert.equal(hasEditionForDate({ editions: [] }, "2026-12-23"), false);
 });
 
 test("Engineering Radar: isRetryableGeminiError & curateWithGemini retry transient failures and fail fast on 4xx", async () => {
