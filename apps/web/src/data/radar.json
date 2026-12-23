@@ -2,9 +2,144 @@
   "schemaVersion": 1,
   "title": "The Systems Dispatch",
   "subtitle": "Daily Engineering Radar",
-  "lastUpdated": "2026-12-22T07:38:53.983Z",
+  "lastUpdated": "2026-12-23T16:11:59.277Z",
   "maxItems": 50,
   "editions": [
+    {
+      "editionNumber": 6,
+      "date": "2026-12-23",
+      "publishedAt": "2026-12-23T16:11:59.277Z",
+      "editorNote": "Today's dispatch examines edge-scale defense and counter replication, parallelized PostgreSQL ingestion, and large-scale cryptographic migration.",
+      "candidatesReviewed": 10,
+      "sourcesScanned": 15,
+      "picks": [
+        {
+          "id": "cloudflare-how-we-built-udp-flood-protection-for-cloudflare-realtime",
+          "title": "How we built UDP flood protection for Cloudflare Realtime",
+          "source": "Cloudflare Blog",
+          "sourceType": "blog",
+          "url": "https://blog.cloudflare.com/dos-protection-stun-turn",
+          "publishedAt": "2026-12-22T18:28:16.000Z",
+          "section": "Infrastructure",
+          "summary": "Following a 2025 traffic-burst incident, Cloudflare implemented custom anti-DoS protection for its Realtime STUN/TURN infrastructure using eBPF socket filters deployed at the edge.",
+          "takeaways": [
+            "Uses eBPF socket filters at the edge to mitigate UDP floods.",
+            "Engineered in direct response to a 2025 traffic-burst incident.",
+            "Protects high-performance global real-time media infrastructure."
+          ],
+          "tags": [
+            "infrastructure",
+            "ebpf",
+            "dos-protection",
+            "incidents"
+          ],
+          "readTimeMinutes": 8,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": true
+        },
+        {
+          "id": "cloudflare-introducing-global-rate-limiting",
+          "title": "Introducing global rate limiting",
+          "source": "Cloudflare Blog",
+          "sourceType": "blog",
+          "url": "https://blog.cloudflare.com/global-rate-limiting",
+          "publishedAt": "2026-12-21T14:00:00.000Z",
+          "section": "Distributed Systems",
+          "summary": "Cloudflare details a tiered, push-based replication system that synchronizes rate-limiting counters across its edge network to defend origins against distributed attacks without degrading performance.",
+          "takeaways": [
+            "Employs tiered, push-based replication to synchronize counters across edge nodes.",
+            "Designed to mitigate highly distributed attacks against origin servers.",
+            "Balances global state consistency with low-latency edge performance."
+          ],
+          "tags": [
+            "distributed-systems",
+            "rate-limiting",
+            "replication",
+            "edge"
+          ],
+          "readTimeMinutes": 9,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "postgresql-pg-parallel-bulkload-parallel-bulk-loader-for-postgresql-18",
+          "title": "pg_parallel_bulkload: parallel bulk loader for PostgreSQL 18",
+          "source": "PostgreSQL News",
+          "sourceType": "blog",
+          "url": "https://postgresql.org/about/news/pg_parallel_bulkload-parallel-bulk-loader-for-postgresql-18-3500",
+          "publishedAt": "2026-12-23T00:00:00.000Z",
+          "section": "Databases",
+          "summary": "Compatible with pg_bulkload, pg_parallel_bulkload uses parallel workers for input reading, tuple conversion, heap writing, and B-tree index builds, cutting a 9.56M-row load from 41.17s to 4.05s.",
+          "takeaways": [
+            "Parallelizes input reading, tuple conversion, heap writes, and B-tree index builds.",
+            "Loaded 9,559,859 rows with 6 indexes in 4.05s on 16 CPUs.",
+            "Targets PostgreSQL 18 while maintaining pg_bulkload compatibility."
+          ],
+          "tags": [
+            "databases",
+            "postgresql",
+            "performance",
+            "storage-engines"
+          ],
+          "readTimeMinutes": 6,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "postgresql-pgpool-ii-4-8-0-released",
+          "title": "Pgpool-II 4.8.0 released.",
+          "source": "PostgreSQL News",
+          "sourceType": "blog",
+          "url": "https://postgresql.org/about/news/pgpool-ii-480-released-3503",
+          "publishedAt": "2026-12-23T00:00:00.000Z",
+          "section": "Databases",
+          "summary": "The first stable 4.8.x release adds cross-session recent table write tracking for load balancing, external replication delay checks, hot SSL reloads, and removes protocol v2 support.",
+          "takeaways": [
+            "Tracks recent table writes across sessions to improve load balancing decisions.",
+            "Supports hot SSL certificate reloads and external replication delay commands.",
+            "Sends extended-query Sync only to participating backends and imports PostgreSQL 19 parser."
+          ],
+          "tags": [
+            "databases",
+            "postgresql",
+            "connection-pooling",
+            "load-balancing"
+          ],
+          "readTimeMinutes": 5,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "meta-engineering-accelerating-meta-s-migration-to-post-quantum-cryptography",
+          "title": "Accelerating Meta’s Migration to Post-Quantum Cryptography",
+          "source": "Engineering at Meta",
+          "sourceType": "blog",
+          "url": "https://engineering.fb.com/2026/12/21/security/accelerating-metas-migration-to-post-quantum-cryptography",
+          "publishedAt": "2026-12-21T17:00:08.000Z",
+          "section": "Systems",
+          "summary": "Meta is accelerating its transition from classical-only public-key cryptography to vetted post-quantum standards after AI-assisted cryptanalysis shifted estimated security margins.",
+          "takeaways": [
+            "Moves beyond classical-only public-key cryptography to vetted post-quantum protection.",
+            "Prompted by AI-assisted cryptanalysis affecting current encryption security margins.",
+            "Aims to maintain long-term security for production systems and users."
+          ],
+          "tags": [
+            "systems",
+            "cryptography",
+            "security",
+            "infrastructure"
+          ],
+          "readTimeMinutes": 7,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        }
+      ]
+    },
     {
       "editionNumber": 5,
       "date": "2026-12-22",
