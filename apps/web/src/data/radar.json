@@ -2,9 +2,115 @@
   "schemaVersion": 1,
   "title": "The Systems Dispatch",
   "subtitle": "Daily Engineering Radar",
-  "lastUpdated": "2026-12-23T16:11:59.277Z",
+  "lastUpdated": "2026-12-24T07:32:43.378Z",
   "maxItems": 50,
   "editions": [
+    {
+      "editionNumber": 7,
+      "date": "2026-12-24",
+      "publishedAt": "2026-12-24T07:32:43.378Z",
+      "editorNote": "Today's edition examines multimodal inference disaggregation, PostgreSQL 19 lock diagnostics, partition-aware infrastructure, and frontline incident response against automated attacks.",
+      "candidatesReviewed": 10,
+      "sourcesScanned": 15,
+      "picks": [
+        {
+          "id": "cloudflare-beyond-prefill-decode-scaling-open-weight-multimodal-llms-with-t",
+          "title": "Beyond prefill-decode: scaling open-weight multimodal LLMs with TEPD disaggregation",
+          "source": "Cloudflare Blog",
+          "sourceType": "blog",
+          "url": "https://blog.cloudflare.com/tepd-disaggregation",
+          "publishedAt": "2026-12-23T20:11:04.000Z",
+          "section": "Infrastructure",
+          "summary": "Cloudflare outlines TEPD disaggregation for serving open-weight multimodal models, showing why standard prefill-decode separation falls short and how isolating the tokenizer and vision encoder improves routing and throughput.",
+          "takeaways": [
+            "Standard prefill-decode disaggregation does not scale efficiently for multimodal workloads.",
+            "Disaggregating the tokenizer and vision encoder enables more efficient request routing.",
+            "Separating these stages increases overall serving throughput for open-weight models."
+          ],
+          "tags": [
+            "infrastructure",
+            "distributed-systems",
+            "performance"
+          ],
+          "readTimeMinutes": 8,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": true
+        },
+        {
+          "id": "cloudflare-lessons-from-the-front-lines-defending-against-ai-powered-cyber-",
+          "title": "Lessons from the front lines: Defending against AI-powered cyber attacks",
+          "source": "Cloudflare Blog",
+          "sourceType": "blog",
+          "url": "https://blog.cloudflare.com/defending-against-ai-powered-cyber-attacks",
+          "publishedAt": "2026-12-22T17:10:18.000Z",
+          "section": "Incidents",
+          "summary": "Cloudflare reports a 3,000% jump in incident response calls since December 1 driven by attackers using agentic frameworks to target non-production sites, APIs, and stolen tokens, and details how those intrusions unfold and can be blocked.",
+          "takeaways": [
+            "Incident response calls rose 3,000% since December 1 amid automated attack activity.",
+            "Attackers frequently target non-production environments, APIs, and stolen credentials.",
+            "Defense requires understanding how agentic attack frameworks operate to block them."
+          ],
+          "tags": [
+            "incidents",
+            "reliability",
+            "infrastructure"
+          ],
+          "readTimeMinutes": 7,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "postgresql-pg-statviz-1-3-lock-wait-analysis-for-postgresql-19-in-time-for-",
+          "title": "pg_statviz 1.3: lock wait analysis for PostgreSQL 19, in time for the holidays",
+          "source": "PostgreSQL News",
+          "sourceType": "blog",
+          "url": "https://postgresql.org/about/news/pg_statviz-13-lock-wait-analysis-for-postgresql-19-in-time-for-the-holidays-3497",
+          "publishedAt": "2026-12-23T00:00:00.000Z",
+          "section": "Databases",
+          "summary": "pg_statviz 1.3 adds a lockwait module built on PostgreSQL 19's new pg_stat_lock view, snapshotting lock wait counts, wait durations, and fast-path slot exhaustion per lock type for time-series charting.",
+          "takeaways": [
+            "PostgreSQL 19 introduces pg_stat_lock to track running totals per lock type.",
+            "Snapshots capture wait counts, total wait time, and fast-path slot overflows.",
+            "The companion Python tool charts lock waits per minute and average wait duration."
+          ],
+          "tags": [
+            "databases",
+            "postgresql",
+            "observability"
+          ],
+          "readTimeMinutes": 5,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "aws-architecture-building-partition-aware-infrastructure-as-code-for-the-aws-euro",
+          "title": "Building partition-aware infrastructure as code for the AWS European Sovereign Cloud",
+          "source": "AWS Architecture",
+          "sourceType": "blog",
+          "url": "https://aws.amazon.com/blogs/architecture/building-partition-aware-infrastructure-as-code-for-the-aws-european-sovereign-cloud",
+          "publishedAt": "2026-12-23T21:49:43.000Z",
+          "section": "Architecture",
+          "summary": "AWS details four principles for maintaining a single CDK or Terraform codebase and pipeline that deploys to both standard AWS Regions and the AWS European Sovereign Cloud, alongside an open-source preflight scanner.",
+          "takeaways": [
+            "One CDK or Terraform pipeline can target both standard and sovereign cloud partitions.",
+            "Four partition-aware design principles keep infrastructure templates portable.",
+            "The open-source esc-preflight CLI scans templates, CDK assemblies, or Terraform plans pre-deploy."
+          ],
+          "tags": [
+            "architecture",
+            "infrastructure",
+            "deployment"
+          ],
+          "readTimeMinutes": 6,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        }
+      ]
+    },
     {
       "editionNumber": 6,
       "date": "2026-12-23",
