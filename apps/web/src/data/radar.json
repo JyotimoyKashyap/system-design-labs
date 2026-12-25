@@ -2,9 +2,115 @@
   "schemaVersion": 1,
   "title": "The Systems Dispatch",
   "subtitle": "Daily Engineering Radar",
-  "lastUpdated": "2026-12-24T07:32:43.378Z",
+  "lastUpdated": "2026-12-25T07:45:41.471Z",
   "maxItems": 50,
   "editions": [
+    {
+      "editionNumber": 8,
+      "date": "2026-12-25",
+      "publishedAt": "2026-12-25T07:45:41.471Z",
+      "editorNote": "Today's edition examines transport-level security, reliable upload protocols, and the shifting economics and defense of agent-driven traffic.",
+      "candidatesReviewed": 10,
+      "sourcesScanned": 15,
+      "picks": [
+        {
+          "id": "hn-51043148",
+          "title": "A full 0-click AirDrop chain from a TLS bug",
+          "source": "HN · calif.io",
+          "sourceType": "hn",
+          "url": "https://calif.io/research/airdrop",
+          "publishedAt": "2026-12-24T21:42:31.000Z",
+          "section": "Networking",
+          "summary": "Security researchers at calif.io document a full zero-click AirDrop exploit chain originating from a TLS bug, drawing significant discussion among systems and networking engineers.",
+          "takeaways": [
+            "TLS implementation flaws can escalate into zero-click local network exploit chains.",
+            "Peer-to-peer discovery protocols expand the attack surface for unauthenticated clients."
+          ],
+          "tags": [
+            "tls",
+            "networking",
+            "security",
+            "zero-click"
+          ],
+          "readTimeMinutes": 10,
+          "hnScore": 267,
+          "hnCommentsUrl": "https://news.ycombinator.com/item?id=51043148",
+          "isLead": true
+        },
+        {
+          "id": "dropbox-tech-shaping-how-ai-tools-save-files-building-the-mcp-upload-standard",
+          "title": "Shaping how AI tools save files: Building the MCP upload standard with Claude",
+          "source": "Dropbox Tech",
+          "sourceType": "blog",
+          "url": "https://dropbox.tech/machine-learning/enabling-direct-saves-from-claude-to-dropbox-with-mcp",
+          "publishedAt": "2026-12-23T16:00:00.000Z",
+          "section": "Systems",
+          "summary": "Dropbox details its contribution to a draft Model Context Protocol (MCP) upload standard, implemented with Claude to make direct, large file saves from AI applications more reliable.",
+          "takeaways": [
+            "Draft MCP upload standard addresses direct file persistence from AI tools.",
+            "Protocol-level design focuses on improving reliability for large file uploads."
+          ],
+          "tags": [
+            "mcp",
+            "protocols",
+            "storage",
+            "systems"
+          ],
+          "readTimeMinutes": 7,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "cloudflare-introducing-autonomous-waf-the-attack-is-in-the-pattern",
+          "title": "Introducing Autonomous WAF: The attack is in the pattern",
+          "source": "Cloudflare Blog",
+          "sourceType": "blog",
+          "url": "https://blog.cloudflare.com/autonomous-waf",
+          "publishedAt": "2026-12-22T20:50:57.000Z",
+          "section": "Infrastructure",
+          "summary": "Cloudflare outlines Autonomous WAF, a closed-beta system that monitors zone traffic over multi-minute windows to detect anomalous multi-request probing campaigns and recommend mitigation rules.",
+          "takeaways": [
+            "Single-request inspection misses distributed probing patterns that appear benign individually.",
+            "Temporal aggregation over minute-scale windows surfaces coordinated attack campaigns."
+          ],
+          "tags": [
+            "waf",
+            "infrastructure",
+            "traffic-analysis",
+            "security"
+          ],
+          "readTimeMinutes": 6,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "fly-io-a-penny-for-your-bots",
+          "title": "A Penny for Your Bots",
+          "source": "Fly.io Blog",
+          "sourceType": "blog",
+          "url": "https://fly.io/blog/a-penny-for-your-bots",
+          "publishedAt": "2026-12-23T00:00:00.000Z",
+          "section": "Infrastructure",
+          "summary": "Fly.io breaks down the billing and unit economics of running isolated, per-agent and per-user compute workloads on its Sprites 2 infrastructure.",
+          "takeaways": [
+            "Agent-first workloads increasingly require isolated compute environments per user or agent.",
+            "Infrastructure cost modeling directly shapes the viability of per-tenant execution."
+          ],
+          "tags": [
+            "infrastructure",
+            "compute",
+            "cost-engineering",
+            "isolation"
+          ],
+          "readTimeMinutes": 6,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        }
+      ]
+    },
     {
       "editionNumber": 7,
       "date": "2026-12-24",
