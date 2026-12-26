@@ -16,6 +16,16 @@ on:
         type: boolean
         required: false
         default: false
+      attempt:
+        description: "External dispatcher attempt number (used by Cloudflare Worker)"
+        type: string
+        required: false
+        default: "1"
+      notify_on_failure:
+        description: "Send failure alert email directly from GitHub Actions"
+        type: boolean
+        required: false
+        default: true
 
 # Strictly scoped to scheduled / manual runs — never triggered by untrusted fork PRs
 permissions:
@@ -117,3 +127,63 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run deploy-pages.yml --ref main -f skip_docker=true
+
+      # Sends a failure alert when triggered directly (manual/GHA cron fallback).
+      # When dispatched by the Cloudflare Worker retry orchestrator, attempts 1-2
+      # pass notify_on_failure=false so only the final DLQ failure emails you.
+      - name: Send Failure Notification Email
+        if: ${{ failure() && (github.event_name != 'workflow_dispatch' || inputs.notify_on_failure != false) }}
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+          ALERT_EMAIL_FROM: ${{ secrets.ALERT_EMAIL_FROM }}
+          ATTEMPT_NUM: ${{ github.event.inputs.attempt || '1' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPO_NAME: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          node --input-type=module -e '
+            const apiKey = process.env.RESEND_API_KEY;
+            const to = process.env.ALERT_EMAIL_TO;
+            if (!apiKey || !to) {
+              console.log("::notice::RESEND_API_KEY or ALERT_EMAIL_TO secret not configured; skipping failure email.");
+              process.exit(0);
+            }
+            const from = process.env.ALERT_EMAIL_FROM || "Engineering Radar <onboarding@resend.dev>";
+            const runUrl = process.env.RUN_URL;
+            const repo = process.env.REPO_NAME;
+            const attempt = process.env.ATTEMPT_NUM;
+            const event = process.env.EVENT_NAME;
+            const today = new Date().toISOString().slice(0, 10);
+            const subject = `[Engineering Radar] Workflow failed (${today}, attempt ${attempt})`;
+            const text = [
+              `The Engineering Radar workflow failed on ${repo}.`,
+              ``,
+              `Trigger: ${event}`,
+              `Attempt: ${attempt}`,
+              `Run URL: ${runUrl}`,
+              ``,
+              `Check the workflow logs for details (e.g. Gemini 503 outage, feed error, or schema issue).`,
+            ].join("\n");
+            const html = `
+              <h2>Engineering Radar — Workflow Failed</h2>
+              <p><strong>Repository:</strong> ${repo}<br/>
+              <strong>Trigger:</strong> ${event}<br/>
+              <strong>Attempt:</strong> ${attempt}</p>
+              <p><a href="${runUrl}">View GitHub Actions Run Logs</a></p>
+            `;
+            const res = await fetch("https://api.resend.com/emails", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${apiKey}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ from, to: [to], subject, text, html }),
+            });
+            if (!res.ok) {
+              const body = await res.text();
+              console.log(`::warning::Failed to send alert email (HTTP ${res.status}): ${body.slice(0, 300)}`);
+            } else {
+              console.log("Failure alert email sent successfully.");
+            }
+          '

@@ -1,0 +1,32 @@
+name = "engineering-radar-dispatcher"
+main = "src/index.mjs"
+compatibility_date = "2026-12-01"
+
+[observability]
+enabled = true
+
+# Fires daily at 01:23 UTC (06:53 IST) to bypass GitHub Actions' ~6h schedule queue delay.
+[triggers]
+crons = ["23 1 * * *"]
+
+[[workflows]]
+name = "radar-dispatch-workflow"
+binding = "RADAR_WORKFLOW"
+class_name = "RadarDispatchWorkflow"
+
+[vars]
+GITHUB_OWNER = "JyotimoyKashyap"
+GITHUB_REPO = "system-design-labs"
+GITHUB_WORKFLOW = "engineering-radar.yml"
+GITHUB_REF = "main"
+RADAR_TIMEZONE = "Asia/Kolkata"
+MAX_DISPATCH_ATTEMPTS = "3"
+RETRY_BASE_DELAY_SECONDS = "1800"
+RETRY_MAX_DELAY_SECONDS = "7200"
+ALERT_EMAIL_FROM = "Engineering Radar <onboarding@resend.dev>"
+
+# Required secrets (set via `wrangler secret put <NAME>`):
+# - GITHUB_TOKEN      (fine-grained PAT: Actions Read/Write, Contents Read on this repo)
+# - RESEND_API_KEY    (Resend API key for final DLQ failure alert emails)
+# - ALERT_EMAIL_TO    (recipient email address for DLQ alerts)
+# - TRIGGER_SECRET    (optional bearer token protecting POST /trigger for manual tests)

@@ -20,7 +20,8 @@
     "temperature": 0.2,
     "timeoutMs": 120000,
     "maxRetries": 3,
-    "retryBaseDelayMs": 5000
+    "retryBaseDelayMs": 15000,
+    "retryMaxDelayMs": 90000
   },
   "hackerNews": {
     "enabled": true,
