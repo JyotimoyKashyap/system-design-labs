@@ -2,9 +2,115 @@
   "schemaVersion": 1,
   "title": "The Systems Dispatch",
   "subtitle": "Daily Engineering Radar",
-  "lastUpdated": "2026-12-25T07:45:41.471Z",
+  "lastUpdated": "2026-12-26T07:27:51.102Z",
   "maxItems": 50,
   "editions": [
+    {
+      "editionNumber": 9,
+      "date": "2026-12-26",
+      "publishedAt": "2026-12-26T07:27:51.102Z",
+      "editorNote": "Today's edition examines real-time entity graphs at scale, Git storage and push performance ahead of 3.0, and the long-awaited 1.0 release of Freenet.",
+      "candidatesReviewed": 10,
+      "sourcesScanned": 15,
+      "picks": [
+        {
+          "id": "netflix-techblog-building-a-real-time-ads-entity-graph",
+          "title": "Building a Real-Time Ads Entity Graph",
+          "source": "Netflix TechBlog",
+          "sourceType": "blog",
+          "url": "https://netflixtechblog.com/building-a-real-time-ads-entity-graph-68e747e53371",
+          "publishedAt": "2026-12-21T18:20:37.000Z",
+          "section": "Distributed Systems",
+          "summary": "Netflix details how its Ads platform models roughly 100M relationships across 245 entity types and 65M instances, bridging data owned by disparate teams behind a Federated GraphQL Gateway to answer cross-entity pacing and impact queries.",
+          "takeaways": [
+            "Ads data spans 65M entity instances and 100M relationships across 245 distinct types.",
+            "Entities are owned and operated by separate teams behind a Federated GraphQL Gateway.",
+            "Cross-entity queries for pacing and campaign change propagation motivate a unified real-time graph."
+          ],
+          "tags": [
+            "distributed-systems",
+            "graph-databases",
+            "graphql",
+            "architecture"
+          ],
+          "readTimeMinutes": 10,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": true
+        },
+        {
+          "id": "github-engineering-highlights-from-git-2-98",
+          "title": "Highlights from Git 2.98",
+          "source": "GitHub Engineering",
+          "sourceType": "blog",
+          "url": "https://blog.github.com/open-source/git/highlights-from-git-2-98",
+          "publishedAt": "2026-12-21T17:30:16.000Z",
+          "section": "Systems",
+          "summary": "Git 2.98 focuses on performance optimizations for large-scale repositories—accelerating pushes and improving object-sharing through alternates—while continuing groundwork for Git 3.0.",
+          "takeaways": [
+            "Faster push operations targeted at large repositories.",
+            "Improved performance for repositories sharing objects via alternates.",
+            "Incremental preparation continues ahead of the Git 3.0 milestone."
+          ],
+          "tags": [
+            "systems",
+            "performance",
+            "git",
+            "storage"
+          ],
+          "readTimeMinutes": 7,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "hn-51052051",
+          "title": "Freenet 1.0",
+          "source": "HN · freenet.org",
+          "sourceType": "hn",
+          "url": "https://freenet.org/about/news/freenet-1-0",
+          "publishedAt": "2026-12-25T18:01:56.000Z",
+          "section": "Distributed Systems",
+          "summary": "Freenet announces its 1.0 release, drawing substantial discussion on Hacker News among systems and networking engineers.",
+          "takeaways": [
+            "Marks the official 1.0 release milestone for the Freenet project.",
+            "Generated significant community discussion with 968 points and 329 comments on Hacker News."
+          ],
+          "tags": [
+            "distributed-systems",
+            "networking",
+            "peer-to-peer"
+          ],
+          "readTimeMinutes": 6,
+          "hnScore": 968,
+          "hnCommentsUrl": "https://news.ycombinator.com/item?id=51052051",
+          "isLead": false
+        },
+        {
+          "id": "discord-engineering-discord-update-december-22-2026",
+          "title": "Discord Update: December 22, 2026",
+          "source": "Discord Engineering",
+          "sourceType": "blog",
+          "url": "https://discord.com/blog/discord-update-december-22-2026",
+          "publishedAt": "2026-12-22T00:00:00.000Z",
+          "section": "Reliability",
+          "summary": "Discord shares technical notes on recent engineering fixes implemented across its platform.",
+          "takeaways": [
+            "Covers the finer technical details behind recently shipped platform fixes.",
+            "Offers visibility into ongoing production maintenance and reliability work at Discord."
+          ],
+          "tags": [
+            "reliability",
+            "systems",
+            "engineering-updates"
+          ],
+          "readTimeMinutes": 5,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        }
+      ]
+    },
     {
       "editionNumber": 8,
       "date": "2026-12-25",
