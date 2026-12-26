@@ -13,10 +13,17 @@ import {
   validateCurationResult,
   mergeEditionIntoRadarData,
   isRetryableGeminiError,
+  computeBackoffDelayMs,
   curateWithGemini,
   formatDateInTimezone,
   hasEditionForDate,
 } from "../scripts/fetch-engineering-news.mjs";
+
+import {
+  computeRetryDelaySeconds,
+  selectMatchingRun,
+  buildFailureEmailPayload,
+} from "../scripts/radar-dispatcher/src/logic.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -252,7 +259,7 @@ test("Engineering Radar: isRetryableGeminiError & curateWithGemini retry transie
     },
   ];
 
-  // Transient 503 -> Timeout -> Success on 3rd attempt
+  // Transient 503 -> Timeout -> Success on 3rd attempt (deterministic equal jitter)
   let attempts = 0;
   const delays = [];
   const result = await curateWithGemini(candidates, {
@@ -260,7 +267,9 @@ test("Engineering Radar: isRetryableGeminiError & curateWithGemini retry transie
     model: "gemini-flash-latest",
     maxRetries: 3,
     retryBaseDelayMs: 100,
+    retryMaxDelayMs: 500,
     editionDate: "2026-12-20",
+    randomImpl: () => 0, // equal jitter floor = expDelay / 2
     sleepImpl: async (ms) => {
       delays.push(ms);
     },
@@ -300,8 +309,34 @@ test("Engineering Radar: isRetryableGeminiError & curateWithGemini retry transie
   });
 
   assert.equal(attempts, 3);
-  assert.deepEqual(delays, [100, 200]);
+  assert.deepEqual(delays, [50, 100]);
   assert.equal(result.picks[0].id, "c1");
+
+  // Verify computeBackoffDelayMs equal jitter bounds, cap, and Retry-After precedence
+  assert.equal(
+    computeBackoffDelayMs({ attempt: 1, baseDelayMs: 15000, maxDelayMs: 90000, random: () => 0 }),
+    7500
+  );
+  assert.equal(
+    computeBackoffDelayMs({ attempt: 1, baseDelayMs: 15000, maxDelayMs: 90000, random: () => 1 }),
+    15000
+  );
+  assert.equal(
+    computeBackoffDelayMs({ attempt: 3, baseDelayMs: 15000, maxDelayMs: 90000, random: () => 1 }),
+    60000
+  );
+  assert.equal(
+    computeBackoffDelayMs({ attempt: 5, baseDelayMs: 15000, maxDelayMs: 90000, random: () => 0.5 }),
+    67500
+  );
+  assert.equal(
+    computeBackoffDelayMs({ attempt: 1, baseDelayMs: 15000, maxDelayMs: 90000, retryAfterMs: 42000 }),
+    42000
+  );
+  assert.equal(
+    computeBackoffDelayMs({ attempt: 1, baseDelayMs: 15000, maxDelayMs: 90000, retryAfterMs: 180000 }),
+    90000
+  );
 
   // Hard 404 must fail immediately without retrying
   let badAttempts = 0;
@@ -345,6 +380,8 @@ test("Engineering Radar: radar.json, /radar broadsheet page, and GitHub workflow
   const radarWorkflow = fs.readFileSync(path.join(rootDir, ".github/workflows/engineering-radar.yml"), "utf8");
   assert.match(radarWorkflow, /cron:\s*["']23 1 \* \* \*["']/, "Radar workflow must run daily at 01:23 UTC (06:53 IST)");
   assert.match(radarWorkflow, /GEMINI_API_KEY/, "Radar workflow must reference GEMINI_API_KEY secret");
+  assert.match(radarWorkflow, /notify_on_failure/, "Radar workflow must support notify_on_failure input");
+  assert.match(radarWorkflow, /RESEND_API_KEY/, "Radar workflow must wire failure email notification via Resend");
 
   const deployWorkflow = fs.readFileSync(path.join(rootDir, ".github/workflows/deploy-pages.yml"), "utf8");
   assert.match(
@@ -352,4 +389,70 @@ test("Engineering Radar: radar.json, /radar broadsheet page, and GitHub workflow
     /!apps\/web\/src\/data\/radar\.json/,
     "deploy-pages.yml must exclude radar.json from triggering Docker rebuilds"
   );
+});
+
+test("Engineering Radar Dispatcher: backoff jitter, run matching, and DLQ email payload", () => {
+  // Exponential backoff + equal jitter (base 30m, cap 2h)
+  assert.equal(
+    computeRetryDelaySeconds({ failedAttempt: 1, baseDelaySeconds: 1800, maxDelaySeconds: 7200, random: () => 0 }),
+    900
+  );
+  assert.equal(
+    computeRetryDelaySeconds({ failedAttempt: 1, baseDelaySeconds: 1800, maxDelaySeconds: 7200, random: () => 1 }),
+    1800
+  );
+  assert.equal(
+    computeRetryDelaySeconds({ failedAttempt: 2, baseDelaySeconds: 1800, maxDelaySeconds: 7200, random: () => 0 }),
+    1800
+  );
+  assert.equal(
+    computeRetryDelaySeconds({ failedAttempt: 2, baseDelaySeconds: 1800, maxDelaySeconds: 7200, random: () => 1 }),
+    3600
+  );
+
+  // selectMatchingRun respects clock-skew grace window and ignores stale runs
+  const dispatchedAtMs = Date.parse("2026-12-25T01:23:00Z");
+  const matched = selectMatchingRun(
+    [
+      { id: 1, created_at: "2026-12-24T01:23:05Z" },
+      { id: 2, created_at: "2026-12-25T01:22:55Z" }, // within 15s skew window
+      { id: 3, created_at: "2026-12-25T01:23:04Z" }, // newest match
+    ],
+    dispatchedAtMs
+  );
+  assert.equal(matched?.id, 3);
+  assert.equal(selectMatchingRun([{ id: 1, created_at: "2026-12-24T01:23:05Z" }], dispatchedAtMs), null);
+
+  // buildFailureEmailPayload builds safe HTML + text DLQ alert
+  const payload = buildFailureEmailPayload({
+    from: "Engineering Radar <onboarding@resend.dev>",
+    to: "owner@example.com",
+    owner: "JyotimoyKashyap",
+    repo: "system-design-labs",
+    workflow: "engineering-radar.yml",
+    editionDate: "2026-12-25",
+    timeZone: "Asia/Kolkata",
+    attempts: [
+      {
+        attempt: 1,
+        dispatchedAt: "2026-12-25T01:23:00Z",
+        outcome: "failure",
+        reason: "Gemini <503>",
+        runId: 101,
+        runUrl: "https://github.com/JyotimoyKashyap/system-design-labs/actions/runs/101",
+      },
+    ],
+  });
+  assert.deepEqual(payload.to, ["owner@example.com"]);
+  assert.match(payload.subject, /DLQ Alert.*2026-12-25/);
+  assert.match(payload.text, /Run|https:\/\/github\.com/);
+  assert.match(payload.html, /Gemini &lt;503&gt;/, "HTML must escape special characters");
+
+  // wrangler.toml sanity check
+  const wrangler = fs.readFileSync(
+    path.join(rootDir, "scripts/radar-dispatcher/wrangler.toml"),
+    "utf8"
+  );
+  assert.match(wrangler, /crons\s*=\s*\["23 1 \* \* \*"\]/);
+  assert.match(wrangler, /class_name\s*=\s*"RadarDispatchWorkflow"/);
 });

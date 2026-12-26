@@ -333,13 +333,34 @@ function parseRetryAfterMs(headerValue) {
   if (!headerValue) return null;
   const seconds = Number(headerValue);
   if (Number.isFinite(seconds) && seconds >= 0) {
-    return Math.min(seconds * 1000, 60000);
+    return Math.min(seconds * 1000, 90000);
   }
   const dateMs = Date.parse(headerValue);
   if (!Number.isNaN(dateMs)) {
-    return Math.max(0, Math.min(dateMs - Date.now(), 60000));
+    return Math.max(0, Math.min(dateMs - Date.now(), 90000));
   }
   return null;
+}
+
+/**
+ * Exponential backoff with equal jitter: [expDelay / 2, expDelay].
+ * Equal jitter avoids synchronized retries while guaranteeing at least half
+ * the exponential delay so transient 503 storms have time to recover.
+ * Respects explicit Retry-After headers when provided (capped at maxDelayMs).
+ */
+export function computeBackoffDelayMs({
+  attempt,
+  baseDelayMs = 15000,
+  maxDelayMs = 90000,
+  retryAfterMs = null,
+  random = Math.random,
+}) {
+  if (retryAfterMs != null && Number.isFinite(retryAfterMs) && retryAfterMs >= 0) {
+    return Math.min(Math.round(retryAfterMs), maxDelayMs);
+  }
+  const expDelay = Math.min(baseDelayMs * 2 ** Math.max(0, attempt - 1), maxDelayMs);
+  const half = expDelay / 2;
+  return Math.round(half + random() * half);
 }
 
 export function isRetryableGeminiError(err) {
@@ -606,12 +627,14 @@ export async function curateWithGemini(
     temperature = 0.2,
     timeoutMs = 120000,
     maxRetries = 3,
-    retryBaseDelayMs = 5000,
+    retryBaseDelayMs = 15000,
+    retryMaxDelayMs = 90000,
     editionDate,
     minPicks = 3,
     maxPicks = 5,
     fetchImpl = fetchWithTimeout,
     sleepImpl = defaultSleep,
+    randomImpl = Math.random,
   }
 ) {
   if (!apiKey) {
@@ -678,9 +701,15 @@ export async function curateWithGemini(
       if (!canRetry) {
         throw err;
       }
-      const backoffMs = err.retryAfterMs ?? retryBaseDelayMs * 2 ** (attempt - 1);
+      const backoffMs = computeBackoffDelayMs({
+        attempt,
+        baseDelayMs: retryBaseDelayMs,
+        maxDelayMs: retryMaxDelayMs,
+        retryAfterMs: err.retryAfterMs,
+        random: randomImpl,
+      });
       console.warn(
-        `[radar] WARN Gemini attempt ${attempt}/${totalAttempts} failed (${err.message}). Retrying in ${Math.round(backoffMs / 1000)}s...`
+        `[radar] WARN Gemini attempt ${attempt}/${totalAttempts} failed (${err.message}). Retrying in ${(backoffMs / 1000).toFixed(1)}s (with equal jitter)...`
       );
       await sleepImpl(backoffMs);
     }
@@ -933,7 +962,8 @@ async function main() {
     temperature: config.gemini?.temperature ?? 0.2,
     timeoutMs: config.gemini?.timeoutMs ?? 120000,
     maxRetries: config.gemini?.maxRetries ?? 3,
-    retryBaseDelayMs: config.gemini?.retryBaseDelayMs ?? 5000,
+    retryBaseDelayMs: config.gemini?.retryBaseDelayMs ?? 15000,
+    retryMaxDelayMs: config.gemini?.retryMaxDelayMs ?? 90000,
     editionDate: args.date,
     minPicks: config.limits?.minPicksPerEdition ?? 3,
     maxPicks: config.limits?.maxPicksPerEdition ?? 5,

@@ -92,6 +92,7 @@ jobs:
               - 'packages/**'
               - 'scripts/**'
               - '!scripts/radar-sources.json'
+              - '!scripts/radar-dispatcher/**'
               - '*-web/**'
 
       - name: Log in to GitHub Container Registry
