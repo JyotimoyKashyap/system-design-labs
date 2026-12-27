@@ -2,9 +2,114 @@
   "schemaVersion": 1,
   "title": "The Systems Dispatch",
   "subtitle": "Daily Engineering Radar",
-  "lastUpdated": "2026-12-26T07:27:51.102Z",
+  "lastUpdated": "2026-12-27T01:24:58.253Z",
   "maxItems": 50,
   "editions": [
+    {
+      "editionNumber": 10,
+      "date": "2026-12-27",
+      "publishedAt": "2026-12-27T01:24:58.253Z",
+      "editorNote": "A quieter post-holiday edition focused on operational resilience, client performance, networking experiments, and the governance of rapid tooling adoption.",
+      "candidatesReviewed": 8,
+      "sourcesScanned": 15,
+      "picks": [
+        {
+          "id": "hn-51062716",
+          "title": "Global Blackboard service outage due to security incident",
+          "source": "HN · status.blackboard.com",
+          "sourceType": "hn",
+          "url": "https://status.blackboard.com/incidents/c35ypdd8l8zq",
+          "publishedAt": "2026-12-26T16:09:16.000Z",
+          "section": "Incidents",
+          "summary": "Blackboard experienced a global service outage attributed to a security incident, documented on its public status page and widely discussed by engineers on Hacker News.",
+          "takeaways": [
+            "Security incidents remain a primary trigger for global, multi-tenant service outages.",
+            "Public status pages serve as the critical communication backbone during active incident response."
+          ],
+          "tags": [
+            "incidents",
+            "outages",
+            "security",
+            "reliability"
+          ],
+          "readTimeMinutes": 4,
+          "hnScore": 107,
+          "hnCommentsUrl": "https://news.ycombinator.com/item?id=51062716",
+          "isLead": true
+        },
+        {
+          "id": "hn-51053511",
+          "title": "Daedlock/hyperbox: Hyper fast email client. Linux, macOS and Windows",
+          "source": "HN · github.com",
+          "sourceType": "hn",
+          "url": "https://github.com/daedlock/hyperbox",
+          "publishedAt": "2026-12-25T20:26:59.000Z",
+          "section": "Systems",
+          "summary": "Hyperbox is a cross-platform email client for Linux, macOS, and Windows focused on high performance, drawing notable attention from the Hacker News systems community.",
+          "takeaways": [
+            "Targets low-latency, cross-platform desktop execution across Linux, macOS, and Windows.",
+            "Demonstrates sustained developer interest in lean, performance-first native tooling."
+          ],
+          "tags": [
+            "systems",
+            "performance",
+            "desktop",
+            "cross-platform"
+          ],
+          "readTimeMinutes": 5,
+          "hnScore": 217,
+          "hnCommentsUrl": "https://news.ycombinator.com/item?id=51053511",
+          "isLead": false
+        },
+        {
+          "id": "tailscale-hack-week-2026-a-windows-98-client-jars-for-bugs-and-slack-rss",
+          "title": "Hack Week 2026: a Windows 98 client, jars for bugs, and Slack “RSS”",
+          "source": "Tailscale Blog",
+          "sourceType": "blog",
+          "url": "https://tailscale.com/blog/hack-week-2026",
+          "publishedAt": "2026-12-23T15:00:00.000Z",
+          "section": "Networking",
+          "summary": "Tailscale recounts its 2026 Hack Week projects, highlighting unconstrained engineering prototypes ranging from a Windows 98 client to internal workflow tools.",
+          "takeaways": [
+            "Unscheduled hack weeks surface unconventional compatibility tests, such as legacy Windows 98 clients.",
+            "Lightweight internal experiments can yield practical tooling for bug tracking and feed aggregation."
+          ],
+          "tags": [
+            "networking",
+            "engineering-culture",
+            "prototypes"
+          ],
+          "readTimeMinutes": 6,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "martinfowler-fragments-december-21",
+          "title": "Fragments: December 21",
+          "source": "Martin Fowler",
+          "sourceType": "blog",
+          "url": "https://martinfowler.com/fragments/2026-12-21.html",
+          "publishedAt": "2026-12-21T20:38:00.000Z",
+          "section": "Architecture",
+          "summary": "Notes from the Thoughtworks Future of Software Development Retreat compare current AI adoption speed to early Formula 1 racing, arguing that safety mechanisms have not kept pace with capability.",
+          "takeaways": [
+            "System velocity is fundamentally bounded by the reliability of its brakes and safety controls.",
+            "Adopting powerful automation without commensurate guardrails introduces systemic risk."
+          ],
+          "tags": [
+            "architecture",
+            "safety",
+            "ai",
+            "reliability"
+          ],
+          "readTimeMinutes": 4,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        }
+      ]
+    },
     {
       "editionNumber": 9,
       "date": "2026-12-26",
