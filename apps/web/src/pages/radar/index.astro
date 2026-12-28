@@ -6,6 +6,7 @@ import {
   buttonVariants,
   cardVariants,
   filterTabVariants,
+  inputVariants,
   panelVariants,
   tagVariants,
   textVariants,
@@ -110,6 +111,8 @@ const sectionBtnClass = filterTabVariants({ size: 'xs', className: 'radar-sectio
   title="The Systems Dispatch • Engineering Radar"
   description="Daily broadsheet of high-signal distributed systems papers, production postmortems, database internals, and backend architecture news from Hacker News and curated engineering blogs."
   image="/og/sections/radar.png"
+  rssUrl="/radar/rss.xml"
+  rssTitle="The Systems Dispatch • RSS Feed"
 >
   <div class="w-full">
     <!-- ================================================================== -->
@@ -130,10 +133,20 @@ const sectionBtnClass = filterTabVariants({ size: 'xs', className: 'radar-sectio
         <TextField type="small" tone="muted">
           {latestEdition ? formatLongDate(latestEdition.date) : 'Daily Morning Edition'}
         </TextField>
-        <div class="hidden md:flex items-center gap-2">
-          <TextField type="small" tone="subtle">
+        <div class="flex items-center gap-3">
+          <TextField type="small" tone="subtle" class="hidden md:inline">
             Daily Morning Edition
           </TextField>
+          <a
+            href="/radar/rss.xml"
+            class={tagVariants({
+              variant: 'default',
+              className: 'no-underline hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]',
+            })}
+            title="Subscribe via RSS 2.0"
+          >
+            RSS ↗
+          </a>
         </div>
       </div>
 
@@ -351,8 +364,8 @@ const sectionBtnClass = filterTabVariants({ size: 'xs', className: 'radar-sectio
         <!-- PREVIOUS EDITIONS (Rendered automatically from Edition 2+)     -->
         <!-- ============================================================== -->
         {archivedStories.length > 0 && (
-          <section aria-label="Previous Editions" class="mb-14">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-8 border-b border-[var(--border-subtle)]">
+          <section id="radar-archive" aria-label="Previous Editions" class="mb-14 scroll-mt-24">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-6 border-b border-[var(--border-subtle)]">
               <div>
                 <TextField type="label" tone="accent" class="block mb-2">
                   Previous Editions &middot; Latest {radarData.maxItems ?? 50} Stories
@@ -376,25 +389,58 @@ const sectionBtnClass = filterTabVariants({ size: 'xs', className: 'radar-sectio
               </div>
             </div>
 
-            <!-- Topic Filter Strip -->
-            <div class="flex flex-wrap items-center gap-2 mb-8" id="radar-section-filters" role="group" aria-label="Filter by topic">
-              <TextField type="label" size="sm" tone="subtle" class="mr-1">
-                Topic:
-              </TextField>
-              <button type="button" data-section-filter="all" data-active="true" aria-pressed="true" class={sectionBtnClass}>
-                All
-              </button>
-              {uniqueSections.map((sec) => (
-                <button
-                  type="button"
-                  data-section-filter={sec.toLowerCase()}
-                  data-active="false"
-                  aria-pressed="false"
-                  class={sectionBtnClass}
-                >
-                  {sec}
+            <!-- Search Input + Topic Filter Strip -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+              <div class="flex flex-wrap items-center gap-2" id="radar-section-filters" role="group" aria-label="Filter by topic">
+                <TextField type="label" size="sm" tone="subtle" class="mr-1">
+                  Topic:
+                </TextField>
+                <button type="button" data-section-filter="all" data-active="true" aria-pressed="true" class={sectionBtnClass}>
+                  All
                 </button>
-              ))}
+                {uniqueSections.map((sec) => (
+                  <button
+                    type="button"
+                    data-section-filter={sec.toLowerCase()}
+                    data-active="false"
+                    aria-pressed="false"
+                    class={sectionBtnClass}
+                  >
+                    {sec}
+                  </button>
+                ))}
+              </div>
+
+              <div class="w-full lg:w-72 shrink-0">
+                <label for="radar-search-input" class="sr-only">Search earlier stories</label>
+                <input
+                  id="radar-search-input"
+                  type="search"
+                  placeholder="Search title, source, #tag..."
+                  autocomplete="off"
+                  class={inputVariants({ className: 'w-full' })}
+                />
+              </div>
+            </div>
+
+            <!-- Active Filter Indicator Bar (shown when tag / edition / search is active) -->
+            <div id="radar-active-filters" class="hidden flex-wrap items-center justify-between gap-3 py-2.5 px-4 mb-6 border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)]">
+              <div class="flex flex-wrap items-center gap-2">
+                <TextField type="label" size="sm" tone="muted">
+                  Active:
+                </TextField>
+                <span id="radar-active-edition-chip" class={tagVariants({ variant: 'active', className: 'hidden' })}></span>
+                <span id="radar-active-tag-chip" class={tagVariants({ variant: 'active', className: 'hidden' })}></span>
+                <span id="radar-active-query-chip" class={tagVariants({ variant: 'active', className: 'hidden' })}></span>
+                <TextField type="small" size="sm" tone="subtle" id="radar-match-count"></TextField>
+              </div>
+              <button
+                type="button"
+                id="radar-clear-filters"
+                class={buttonVariants({ variant: 'outline', size: 'xs' })}
+              >
+                Clear Filters
+              </button>
             </div>
 
             <!-- Archived Stories Grid -->
@@ -404,6 +450,9 @@ const sectionBtnClass = filterTabVariants({ size: 'xs', className: 'radar-sectio
                   data-reveal=""
                   data-source-type={item.sourceType}
                   data-section={item.section.toLowerCase()}
+                  data-edition={String(item.editionNumber)}
+                  data-tags={item.tags.map((t) => t.toLowerCase()).join(',')}
+                  data-search={[item.title, item.summary, item.source, item.section, ...item.takeaways, ...item.tags].join(' ').toLowerCase()}
                   class={cardVariants({
                     variant: 'interactive',
                     className: 'p-6 radar-dispatch-card',
@@ -461,9 +510,17 @@ const sectionBtnClass = filterTabVariants({ size: 'xs', className: 'radar-sectio
                   <div>
                     <div class="flex flex-wrap gap-1.5 mb-4">
                       {item.tags.map((tag) => (
-                        <span class={tagVariants({ variant: 'default' })}>
+                        <button
+                          type="button"
+                          data-tag-filter={tag.toLowerCase()}
+                          aria-pressed="false"
+                          class={tagVariants({
+                            variant: 'default',
+                            className: 'radar-tag-btn cursor-pointer hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] data-[active=true]:border-[var(--accent)] data-[active=true]:text-[var(--accent)] data-[active=true]:bg-[var(--accent-soft)] transition-colors',
+                          })}
+                        >
                           #{tag}
-                        </span>
+                        </button>
                       ))}
                     </div>
 
@@ -504,9 +561,16 @@ const sectionBtnClass = filterTabVariants({ size: 'xs', className: 'radar-sectio
               <TextField type="heading" size="sm" as="p" class="mb-1.5">
                 No earlier stories match those filters
               </TextField>
-              <TextField type="body" size="sm" tone="muted">
-                Try switching back to <span class="font-medium text-[var(--ink-primary)]">All Sources</span> or <span class="font-medium text-[var(--ink-primary)]">All</span> topics.
+              <TextField type="body" size="sm" tone="muted" class="mb-4">
+                Try switching back to <span class="font-medium text-[var(--ink-primary)]">All Sources</span>, clearing the search query, or resetting filters.
               </TextField>
+              <button
+                type="button"
+                id="radar-empty-reset"
+                class={buttonVariants({ variant: 'outline', size: 'xs' })}
+              >
+                Reset All Filters
+              </button>
             </div>
           </section>
         )}
@@ -522,9 +586,14 @@ const sectionBtnClass = filterTabVariants({ size: 'xs', className: 'radar-sectio
                 {`${previousEditions.length} Earlier ${previousEditions.length === 1 ? 'Issue' : 'Issues'}`}
               </TextField>
             </div>
-            <div class="border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] bg-[var(--bg-surface)]">
+            <div class="border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] bg-[var(--bg-surface)]" id="radar-past-issues">
               {previousEditions.map((ed) => (
-                <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <button
+                  type="button"
+                  data-edition-filter={String(ed.editionNumber)}
+                  aria-pressed="false"
+                  class="radar-edition-btn w-full text-left px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer transition-colors hover:bg-[var(--bg-surface-alt)] data-[active=true]:bg-[var(--accent-soft)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)]"
+                >
                   <div class="flex flex-wrap items-center gap-3">
                     <TextField type="label" tone="accent">
                       {formatEditionNo(ed.editionNumber)}
@@ -536,10 +605,15 @@ const sectionBtnClass = filterTabVariants({ size: 'xs', className: 'radar-sectio
                       {ed.editorNote}
                     </TextField>
                   </div>
-                  <TextField type="small" tone="subtle" class="shrink-0">
-                    {`${ed.picks.length} ${ed.picks.length === 1 ? 'story' : 'stories'}`}
-                  </TextField>
-                </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <TextField type="small" tone="subtle">
+                      {`${ed.picks.length} ${ed.picks.length === 1 ? 'story' : 'stories'}`}
+                    </TextField>
+                    <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
+                      View ↑
+                    </span>
+                  </div>
+                </button>
               ))}
             </div>
           </section>
@@ -601,36 +675,105 @@ const sectionBtnClass = filterTabVariants({ size: 'xs', className: 'radar-sectio
     const sectionButtons = Array.from(
       document.querySelectorAll<HTMLButtonElement>('#radar-section-filters .radar-section-btn')
     );
+    const tagButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('.radar-tag-btn')
+    );
+    const editionButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('#radar-past-issues .radar-edition-btn')
+    );
+    const searchInput = document.getElementById('radar-search-input') as HTMLInputElement | null;
     const cards = Array.from(document.querySelectorAll<HTMLElement>('.radar-dispatch-card'));
     const emptyState = document.getElementById('radar-empty-filter');
+    const archiveSection = document.getElementById('radar-archive');
+    const activeBar = document.getElementById('radar-active-filters');
+    const activeEditionChip = document.getElementById('radar-active-edition-chip');
+    const activeTagChip = document.getElementById('radar-active-tag-chip');
+    const activeQueryChip = document.getElementById('radar-active-query-chip');
+    const matchCountEl = document.getElementById('radar-match-count');
+    const clearBtn = document.getElementById('radar-clear-filters');
+    const emptyResetBtn = document.getElementById('radar-empty-reset');
 
     if (sourceButtons.length === 0 || cards.length === 0) return;
 
     let activeSource = 'all';
     let activeSection = 'all';
+    let activeTag = 'all';
+    let activeEdition = 'all';
+    let activeQuery = '';
 
-    const applyFilters = () => {
-      let visibleCount = 0;
-      for (const card of cards) {
-        const cardSource = card.dataset.sourceType || '';
-        const cardSection = card.dataset.section || '';
-        const matchSource = activeSource === 'all' || cardSource === activeSource;
-        const matchSection = activeSection === 'all' || cardSection === activeSection;
-        const show = matchSource && matchSection;
-        card.classList.toggle('hidden', !show);
-        if (show) visibleCount += 1;
-      }
-      if (emptyState) {
-        emptyState.classList.toggle('hidden', visibleCount > 0);
-      }
-    };
-
-    const setGroupActive = (buttons: HTMLButtonElement[], target: HTMLButtonElement) => {
+    const setGroupActive = (buttons: HTMLButtonElement[], predicate: (btn: HTMLButtonElement) => boolean) => {
       for (const btn of buttons) {
-        const isSelected = btn === target;
+        const isSelected = predicate(btn);
         btn.dataset.active = isSelected ? 'true' : 'false';
         btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
       }
+    };
+
+    const syncButtons = () => {
+      setGroupActive(sourceButtons, (b) => (b.dataset.sourceFilter || 'all') === activeSource);
+      setGroupActive(sectionButtons, (b) => (b.dataset.sectionFilter || 'all') === activeSection);
+      setGroupActive(tagButtons, (b) => activeTag !== 'all' && (b.dataset.tagFilter || '') === activeTag);
+      setGroupActive(editionButtons, (b) => activeEdition !== 'all' && (b.dataset.editionFilter || '') === activeEdition);
+    };
+
+    const applyFilters = () => {
+      const q = activeQuery.trim().toLowerCase();
+      let visibleCount = 0;
+
+      for (const card of cards) {
+        const cardSource = card.dataset.sourceType || '';
+        const cardSection = card.dataset.section || '';
+        const cardEdition = card.dataset.edition || '';
+        const cardTags = (card.dataset.tags || '').split(',').filter(Boolean);
+        const cardSearch = card.dataset.search || '';
+
+        const matchSource = activeSource === 'all' || cardSource === activeSource;
+        const matchSection = activeSection === 'all' || cardSection === activeSection;
+        const matchEdition = activeEdition === 'all' || cardEdition === activeEdition;
+        const matchTag = activeTag === 'all' || cardTags.includes(activeTag);
+        const matchQuery = !q || cardSearch.includes(q);
+        const show = matchSource && matchSection && matchEdition && matchTag && matchQuery;
+
+        card.classList.toggle('hidden', !show);
+        if (show) visibleCount += 1;
+      }
+
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', visibleCount > 0);
+      }
+
+      const hasExtraFilter = activeEdition !== 'all' || activeTag !== 'all' || Boolean(q);
+      if (activeBar) {
+        activeBar.classList.toggle('hidden', !hasExtraFilter);
+        activeBar.classList.toggle('flex', hasExtraFilter);
+      }
+      if (activeEditionChip) {
+        activeEditionChip.classList.toggle('hidden', activeEdition === 'all');
+        activeEditionChip.textContent = activeEdition !== 'all' ? `Issue No. ${activeEdition.padStart(3, '0')}` : '';
+      }
+      if (activeTagChip) {
+        activeTagChip.classList.toggle('hidden', activeTag === 'all');
+        activeTagChip.textContent = activeTag !== 'all' ? `#${activeTag}` : '';
+      }
+      if (activeQueryChip) {
+        activeQueryChip.classList.toggle('hidden', !q);
+        activeQueryChip.textContent = q ? `"${activeQuery.trim()}"` : '';
+      }
+      if (matchCountEl) {
+        matchCountEl.textContent = `${visibleCount} ${visibleCount === 1 ? 'story' : 'stories'}`;
+      }
+
+      syncButtons();
+    };
+
+    const resetAllFilters = () => {
+      activeSource = 'all';
+      activeSection = 'all';
+      activeTag = 'all';
+      activeEdition = 'all';
+      activeQuery = '';
+      if (searchInput) searchInput.value = '';
+      applyFilters();
     };
 
     sourceButtons.forEach((btn) => {
@@ -638,7 +781,6 @@ const sectionBtnClass = filterTabVariants({ size: 'xs', className: 'radar-sectio
       btn.dataset.listenerAttached = 'true';
       btn.addEventListener('click', () => {
         activeSource = btn.dataset.sourceFilter || 'all';
-        setGroupActive(sourceButtons, btn);
         applyFilters();
       });
     });
@@ -648,9 +790,55 @@ const sectionBtnClass = filterTabVariants({ size: 'xs', className: 'radar-sectio
       btn.dataset.listenerAttached = 'true';
       btn.addEventListener('click', () => {
         activeSection = btn.dataset.sectionFilter || 'all';
-        setGroupActive(sectionButtons, btn);
         applyFilters();
       });
+    });
+
+    tagButtons.forEach((btn) => {
+      if (btn.dataset.listenerAttached === 'true') return;
+      btn.dataset.listenerAttached = 'true';
+      btn.addEventListener('click', () => {
+        const tag = btn.dataset.tagFilter || '';
+        activeTag = activeTag === tag ? 'all' : tag;
+        applyFilters();
+      });
+    });
+
+    editionButtons.forEach((btn) => {
+      if (btn.dataset.listenerAttached === 'true') return;
+      btn.dataset.listenerAttached = 'true';
+      btn.addEventListener('click', () => {
+        const ed = btn.dataset.editionFilter || 'all';
+        if (activeEdition === ed) {
+          activeEdition = 'all';
+        } else {
+          // Reset conflicting filters so clicking a Past Issue always reveals its stories
+          activeSource = 'all';
+          activeSection = 'all';
+          activeTag = 'all';
+          activeQuery = '';
+          if (searchInput) searchInput.value = '';
+          activeEdition = ed;
+        }
+        applyFilters();
+        if (archiveSection && activeEdition !== 'all') {
+          archiveSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    if (searchInput && searchInput.dataset.listenerAttached !== 'true') {
+      searchInput.dataset.listenerAttached = 'true';
+      searchInput.addEventListener('input', () => {
+        activeQuery = searchInput.value;
+        applyFilters();
+      });
+    }
+
+    [clearBtn, emptyResetBtn].forEach((btn) => {
+      if (!btn || btn.dataset.listenerAttached === 'true') return;
+      btn.dataset.listenerAttached = 'true';
+      btn.addEventListener('click', resetAllFilters);
     });
   }
 

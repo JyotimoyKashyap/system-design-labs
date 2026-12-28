@@ -10,6 +10,8 @@ interface Props {
   description?: string;
   image?: string;
   fullscreen?: boolean;
+  rssUrl?: string;
+  rssTitle?: string;
 }
 
 const {
@@ -17,6 +19,8 @@ const {
   description = 'Software engineer exploring distributed systems, low-level design, and high-performance backend architecture with interactive visualizers.',
   image = '/og-image.png',
   fullscreen = false,
+  rssUrl,
+  rssTitle,
 } = Astro.props;
 
 const siteURL = Astro.site ? Astro.site.toString() : 'https://jyotimoykashyap.me';
@@ -32,6 +36,14 @@ const ogImageURL = new URL(image, siteURL).toString();
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <link rel="canonical" href={canonicalURL} />
+    {rssUrl && (
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        title={rssTitle || title}
+        href={new URL(rssUrl, siteURL).toString()}
+      />
+    )}
 
     <!-- Google Fonts: Newsreader (Display), Instrument Sans (UI/Prose), JetBrains Mono (Meta/Code) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

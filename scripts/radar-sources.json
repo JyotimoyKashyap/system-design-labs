@@ -4,10 +4,13 @@
   "timezone": "Asia/Kolkata",
   "limits": {
     "minHnScore": 100,
+    "hnViralMinScore": 250,
     "maxHnStories": 30,
     "maxItemsPerFeed": 6,
     "maxAgeDays": 7,
-    "maxCandidatesForLlm": 10,
+    "maxCandidatesForLlm": 14,
+    "maxHnCandidatesForLlm": 3,
+    "maxPerSourceForLlm": 1,
     "maxPicksPerEdition": 5,
     "minPicksPerEdition": 3,
     "maxExcerptChars": 900,
@@ -28,6 +31,19 @@
     "algoliaEndpoint": "https://hn.algolia.com/api/v1/search_by_date",
     "tags": "story",
     "lookbackHours": 48,
+    "incidentKeywords": [
+      "outage",
+      "postmortem",
+      "incident",
+      "downtime",
+      "rca",
+      "breach",
+      "rce",
+      "vulnerability",
+      "exploit",
+      "data loss",
+      "failover"
+    ],
     "keywords": [
       "distributed",
       "database",
@@ -211,6 +227,86 @@
       "name": "PostgreSQL News",
       "url": "https://www.postgresql.org/news.rss",
       "homeUrl": "https://www.postgresql.org/about/newsarchive/",
+      "defaultSection": "Databases",
+      "enabled": true
+    },
+    {
+      "id": "grab-tech",
+      "name": "Grab Tech",
+      "url": "https://engineering.grab.com/feed.xml",
+      "homeUrl": "https://engineering.grab.com/",
+      "defaultSection": "Infrastructure",
+      "enabled": true
+    },
+    {
+      "id": "spotify-engineering",
+      "name": "Spotify Engineering",
+      "url": "https://engineering.atspotify.com/feed/",
+      "homeUrl": "https://engineering.atspotify.com/",
+      "defaultSection": "Reliability",
+      "enabled": true
+    },
+    {
+      "id": "shopify-engineering",
+      "name": "Shopify Engineering",
+      "url": "https://shopify.engineering/blog.atom",
+      "homeUrl": "https://shopify.engineering/",
+      "defaultSection": "Architecture",
+      "enabled": true
+    },
+    {
+      "id": "scylladb",
+      "name": "ScyllaDB Blog",
+      "url": "https://www.scylladb.com/feed.xml",
+      "homeUrl": "https://www.scylladb.com/blog/",
+      "defaultSection": "Databases",
+      "enabled": true
+    },
+    {
+      "id": "clickhouse",
+      "name": "ClickHouse Blog",
+      "url": "https://clickhouse.com/rss.xml",
+      "homeUrl": "https://clickhouse.com/blog",
+      "defaultSection": "Databases",
+      "enabled": true
+    },
+    {
+      "id": "canva-engineering",
+      "name": "Canva Engineering",
+      "url": "https://www.canva.dev/blog/engineering/feed.xml",
+      "homeUrl": "https://www.canva.dev/blog/engineering/",
+      "defaultSection": "Systems",
+      "enabled": true
+    },
+    {
+      "id": "airbnb-engineering",
+      "name": "Airbnb Tech Blog",
+      "url": "https://medium.com/feed/airbnb-engineering",
+      "homeUrl": "https://medium.com/airbnb-engineering",
+      "defaultSection": "Architecture",
+      "enabled": true
+    },
+    {
+      "id": "datadog-security",
+      "name": "Datadog Security Labs",
+      "url": "https://securitylabs.datadoghq.com/rss/feed.xml",
+      "homeUrl": "https://securitylabs.datadoghq.com/",
+      "defaultSection": "Incidents",
+      "enabled": true
+    },
+    {
+      "id": "marc-brooker",
+      "name": "Marc Brooker",
+      "url": "https://brooker.co.za/blog/rss.xml",
+      "homeUrl": "https://brooker.co.za/blog/",
+      "defaultSection": "Distributed Systems",
+      "enabled": true
+    },
+    {
+      "id": "phil-eaton",
+      "name": "Phil Eaton",
+      "url": "https://notes.eatonphil.com/rss.xml",
+      "homeUrl": "https://notes.eatonphil.com/",
       "defaultSection": "Databases",
       "enabled": true
     }
