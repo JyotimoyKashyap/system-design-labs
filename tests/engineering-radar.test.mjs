@@ -8,6 +8,8 @@ import {
   normalizeUrl,
   parseRssOrAtom,
   scoreRelevance,
+  classifyHackerNewsStory,
+  selectTopCandidates,
   dedupeCandidates,
   collectInboxUrls,
   validateCurationResult,
@@ -35,7 +37,10 @@ test("Engineering Radar: radar-sources.json defines valid enabled HTTPS feeds an
   const cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
 
   assert.equal(cfg.limits.minHnScore, 100);
-  assert.ok(Array.isArray(cfg.feeds) && cfg.feeds.length >= 6, "Must configure at least 6 engineering blog feeds");
+  assert.equal(cfg.limits.hnViralMinScore, 250);
+  assert.equal(cfg.limits.maxHnCandidatesForLlm, 3);
+  assert.ok(Array.isArray(cfg.hackerNews.incidentKeywords) && cfg.hackerNews.incidentKeywords.length >= 5);
+  assert.ok(Array.isArray(cfg.feeds) && cfg.feeds.length >= 20, "Must configure at least 20 engineering blog feeds");
   for (const feed of cfg.feeds) {
     assert.ok(feed.id && feed.name && feed.url && feed.homeUrl, `Feed missing required fields: ${JSON.stringify(feed)}`);
     assert.match(feed.url, /^https:\/\//, `Feed URL must use HTTPS: ${feed.url}`);
@@ -86,6 +91,100 @@ test("Engineering Radar: parseRssOrAtom parses both RSS 2.0 and Atom feeds clean
   assert.equal(atomItems[0].title, "Inside Raft Snapshots");
   assert.equal(atomItems[0].url, "https://example.com/raft");
   assert.equal(atomItems[0].excerpt, "How log compaction bounds recovery time.");
+});
+
+test("Engineering Radar: scoreRelevance uses strict word boundaries and avoids URL/substring collisions", () => {
+  const keywords = ["postgres", "replication", "outage", "go", "http", "lock"];
+  assert.ok(scoreRelevance("Zero-downtime Postgres replication", keywords) >= 2);
+  assert.equal(scoreRelevance("Best sourdough bread recipes", keywords), 0);
+  assert.equal(scoreRelevance("Good morning everyone", keywords), 0, "Short keyword 'go' must match whole word only");
+  assert.equal(scoreRelevance("https://example.com/post", keywords), 0, "'http' must not match 'https://' URLs");
+  assert.equal(scoreRelevance("HTTP/3 congestion control", keywords), 1, "'http' still matches genuine HTTP references");
+  assert.equal(scoreRelevance("Daedlock/hyperbox: fast email client", keywords), 0, "'lock' must not match 'Daedlock'");
+  assert.equal(scoreRelevance("Preventing lock contention in Postgres", keywords), 2);
+});
+
+test("Engineering Radar: classifyHackerNewsStory applies two-lane incident and viral gating", () => {
+  const keywords = ["postgres", "distributed", "http", "lock", "compiler", "outage", "incident"];
+  const incidentKeywords = ["outage", "postmortem", "incident", "downtime"];
+
+  // Non-systems HN link with only https:// in URL must be rejected
+  assert.equal(
+    classifyHackerNewsStory({
+      title: "Pebble mosaic found at ancient school",
+      storyText: "https://archaeologymag.com/mosaic",
+      points: 900,
+      keywords,
+      incidentKeywords,
+    }).qualified,
+    false
+  );
+
+  // Incident fast-track passes at >= 100 pts
+  const incident = classifyHackerNewsStory({
+    title: "Global service outage due to security incident",
+    points: 109,
+    keywords,
+    incidentKeywords,
+    minScore: 100,
+    viralMinScore: 250,
+  });
+  assert.equal(incident.qualified, true);
+  assert.equal(incident.hnLane, "incident");
+
+  // Non-incident systems post below viralMinScore (250) is filtered out
+  assert.equal(
+    classifyHackerNewsStory({
+      title: "I Built a Ruby Compiler",
+      points: 184,
+      keywords,
+      incidentKeywords,
+      minScore: 100,
+      viralMinScore: 250,
+    }).qualified,
+    false
+  );
+
+  // Heavily upvoted systems post (>= 250) passes in viral lane
+  const viral = classifyHackerNewsStory({
+    title: "Zero-copy replication in Postgres",
+    points: 420,
+    keywords,
+    incidentKeywords,
+    minScore: 100,
+    viralMinScore: 250,
+  });
+  assert.equal(viral.qualified, true);
+  assert.equal(viral.hnLane, "viral");
+});
+
+test("Engineering Radar: selectTopCandidates groups HN by domain, caps HN slots, and enforces blog diversity", () => {
+  const nowMs = Date.parse("2026-12-28T12:00:00Z");
+  const candidates = [
+    { id: "hn-1", sourceId: "hacker-news", sourceType: "hn", hnLane: "incident", url: "https://a.example/outage", title: "A outage incident", excerpt: "", publishedAt: "2026-12-28T10:00:00Z", hnScore: 150, relevanceScore: 2 },
+    { id: "hn-2", sourceId: "hacker-news", sourceType: "hn", hnLane: "viral", url: "https://b.example/postgres", title: "Postgres internals", excerpt: "", publishedAt: "2026-12-28T09:00:00Z", hnScore: 500, relevanceScore: 2 },
+    { id: "hn-3", sourceId: "hacker-news", sourceType: "hn", hnLane: "viral", url: "https://c.example/raft", title: "Raft consensus", excerpt: "", publishedAt: "2026-12-28T08:00:00Z", hnScore: 450, relevanceScore: 2 },
+    { id: "hn-4", sourceId: "hacker-news", sourceType: "hn", hnLane: "viral", url: "https://d.example/ebpf", title: "eBPF tracing", excerpt: "", publishedAt: "2026-12-28T07:00:00Z", hnScore: 400, relevanceScore: 2 },
+    { id: "hn-1b", sourceId: "hacker-news", sourceType: "hn", hnLane: "viral", url: "https://a.example/followup", title: "A followup outage", excerpt: "", publishedAt: "2026-12-28T11:00:00Z", hnScore: 300, relevanceScore: 2 },
+    { id: "cf-1", sourceId: "cloudflare", sourceType: "blog", url: "https://blog.cloudflare.com/one", title: "BGP outage", excerpt: "distributed systems", publishedAt: "2026-12-28T06:00:00Z" },
+    { id: "cf-2", sourceId: "cloudflare", sourceType: "blog", url: "https://blog.cloudflare.com/two", title: "eBPF packet drop", excerpt: "networking", publishedAt: "2026-12-28T05:00:00Z" },
+    { id: "disc-1", sourceId: "discord", sourceType: "blog", url: "https://discord.com/blog/load", title: "Load shedding", excerpt: "distributed reliability", publishedAt: "2026-12-28T04:00:00Z" },
+  ];
+
+  const picked = selectTopCandidates(candidates, ["outage", "incident", "postgres", "raft", "ebpf", "bgp", "distributed", "networking", "reliability"], 6, {
+    maxPerSource: 1,
+    maxHnCandidates: 3,
+    nowMs,
+  });
+
+  const hnPicked = picked.filter((p) => p.sourceType === "hn");
+  const cfPicked = picked.filter((p) => p.sourceId === "cloudflare");
+  const hnDomains = new Set(hnPicked.map((p) => new URL(p.url).hostname));
+
+  assert.equal(hnPicked.length, 3, "HN must be capped at maxHnCandidates (3), not lumped into 1 bucket");
+  assert.equal(hnDomains.size, 3, "Same HN domain must not appear twice when maxPerSource=1");
+  assert.equal(cfPicked.length, 1, "Single blog source must respect maxPerSource=1");
+  assert.ok(picked.some((p) => p.id === "disc-1"), "Other curated blog sources must fill remaining slots");
 });
 
 test("Engineering Radar: scoreRelevance & dedupeCandidates filter duplicates and Inbox URLs", () => {

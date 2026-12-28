@@ -231,14 +231,72 @@ export function scoreRelevance(text = "", keywords = []) {
   for (const kw of keywords) {
     const needle = kw.toLowerCase().trim();
     if (!needle) continue;
-    if (needle.length <= 3) {
-      const wordRe = new RegExp(`\\b${needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
-      if (wordRe.test(lower)) matched.add(needle);
-    } else if (lower.includes(needle)) {
-      matched.add(needle);
-    }
+    const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const wordRe = new RegExp(`\\b${escaped}\\b`, "i");
+    if (wordRe.test(lower)) matched.add(needle);
   }
   return matched.size;
+}
+
+const DEFAULT_INCIDENT_KEYWORDS = [
+  "outage",
+  "postmortem",
+  "incident",
+  "downtime",
+  "rca",
+  "breach",
+  "rce",
+  "vulnerability",
+  "exploit",
+  "data loss",
+  "failover",
+];
+
+function getUrlHostname(rawUrl = "") {
+  try {
+    return new URL(rawUrl).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return "unknown";
+  }
+}
+
+/**
+ * Two-lane Hacker News qualification:
+ * - "incident": fast-tracked at lower point floor (minScore) for timely outages/postmortems/security flaws.
+ * - "viral": requires higher upvote floor (viralMinScore) + systems keyword match.
+ * Scores only title + storyText (never URL) so "http" never matches "https://".
+ */
+export function classifyHackerNewsStory({
+  title = "",
+  storyText = "",
+  points = 0,
+  keywords = [],
+  incidentKeywords = DEFAULT_INCIDENT_KEYWORDS,
+  minScore = 100,
+  viralMinScore = 250,
+}) {
+  const text = `${title} ${storyText}`;
+  const incidentRelevance = scoreRelevance(text, incidentKeywords);
+  const relevanceScore = scoreRelevance(text, keywords);
+  const score = Number(points) || 0;
+
+  if (incidentRelevance >= 1 && score >= minScore) {
+    return {
+      qualified: true,
+      hnLane: "incident",
+      relevanceScore: Math.max(relevanceScore, incidentRelevance),
+      incidentRelevance,
+    };
+  }
+  if (relevanceScore >= 1 && score >= viralMinScore) {
+    return {
+      qualified: true,
+      hnLane: "viral",
+      relevanceScore,
+      incidentRelevance,
+    };
+  }
+  return { qualified: false, hnLane: null, relevanceScore, incidentRelevance };
 }
 
 export function isSystemDesignRelevant(title = "", excerpt = "", keywords = []) {
@@ -384,16 +442,18 @@ export async function fetchHackerNewsCandidates(config) {
   if (!hnCfg || !hnCfg.enabled) return [];
 
   const minScore = config.limits?.minHnScore ?? 100;
+  const viralMinScore = config.limits?.hnViralMinScore ?? 250;
   const maxStories = config.limits?.maxHnStories ?? 30;
   const lookbackHours = hnCfg.lookbackHours ?? 48;
   const sinceSec = Math.floor(Date.now() / 1000) - lookbackHours * 3600;
   const keywords = hnCfg.keywords || [];
+  const incidentKeywords = hnCfg.incidentKeywords || DEFAULT_INCIDENT_KEYWORDS;
   const maxExcerptChars = config.limits?.maxExcerptChars ?? 900;
 
   const query = new URLSearchParams({
     tags: hnCfg.tags || "story",
     numericFilters: `created_at_i>${sinceSec},points>=${minScore}`,
-    hitsPerPage: String(Math.max(maxStories, 50)),
+    hitsPerPage: String(Math.max(maxStories, 100)),
   });
 
   const apiUrl = `${hnCfg.algoliaEndpoint}?${query.toString()}`;
@@ -412,15 +472,18 @@ export async function fetchHackerNewsCandidates(config) {
     if (url.startsWith("https://news.ycombinator.com/")) continue;
 
     const storyText = stripHtml(hit.story_text || "");
-    const relevance = scoreRelevance(`${title} ${storyText} ${url}`, keywords);
-    if (relevance < 1) continue;
+    const classification = classifyHackerNewsStory({
+      title,
+      storyText,
+      points: hit.points,
+      keywords,
+      incidentKeywords,
+      minScore,
+      viralMinScore,
+    });
+    if (!classification.qualified) continue;
 
-    let hostname = "Hacker News";
-    try {
-      hostname = new URL(url).hostname.replace(/^www\./, "");
-    } catch {
-      // Keep default label
-    }
+    const hostname = getUrlHostname(url) || "Hacker News";
 
     candidates.push({
       id: `hn-${hit.objectID}`,
@@ -428,21 +491,26 @@ export async function fetchHackerNewsCandidates(config) {
       source: `HN · ${hostname}`,
       sourceId: "hacker-news",
       sourceType: "hn",
+      hnLane: classification.hnLane,
       url,
       publishedAt: hit.created_at || new Date().toISOString(),
-      defaultSection: "Systems",
+      defaultSection: classification.hnLane === "incident" ? "Incidents" : "Systems",
       excerpt: truncateText(
         storyText || `Trending on Hacker News (${hit.points} pts, ${hit.num_comments || 0} comments) from ${hostname}.`,
         maxExcerptChars
       ),
       hnScore: Number(hit.points) || 0,
       hnCommentsUrl: `https://news.ycombinator.com/item?id=${hit.objectID}`,
-      relevanceScore: relevance,
+      relevanceScore: classification.relevanceScore,
     });
   }
 
   return candidates
-    .sort((a, b) => (b.relevanceScore * 100 + (b.hnScore || 0)) - (a.relevanceScore * 100 + (a.hnScore || 0)))
+    .sort((a, b) => {
+      const aScore = (a.hnLane === "incident" ? 200 : 0) + a.relevanceScore * 100 + (a.hnScore || 0);
+      const bScore = (b.hnLane === "incident" ? 200 : 0) + b.relevanceScore * 100 + (b.hnScore || 0);
+      return bScore - aScore;
+    })
     .slice(0, maxStories);
 }
 
@@ -456,29 +524,45 @@ export async function fetchFeedCandidates(source, limits = {}) {
   return parseRssOrAtom(xml, source, maxExcerptChars).slice(0, maxItems);
 }
 
-export function selectTopCandidates(candidates, keywords = [], maxCandidates = 10) {
+export function selectTopCandidates(
+  candidates,
+  keywords = [],
+  maxCandidates = 14,
+  options = {}
+) {
+  const maxPerSource = options.maxPerSource ?? 1;
+  const maxHnCandidates = options.maxHnCandidates ?? 3;
+  const nowMs = options.nowMs ?? Date.now();
+
   const scored = candidates.map((c) => {
     const kwScore = c.relevanceScore ?? scoreRelevance(`${c.title} ${c.excerpt}`, keywords);
     const hnBonus = c.sourceType === "hn" ? Math.min((c.hnScore || 0) / 100, 4) : 0;
-    const recencyHours = Math.max(0, (Date.now() - new Date(c.publishedAt).getTime()) / 3600000);
+    const incidentBonus = c.sourceType === "hn" && c.hnLane === "incident" ? 2.0 : 0;
+    const recencyHours = Math.max(0, (nowMs - new Date(c.publishedAt).getTime()) / 3600000);
     const recencyBonus = Math.max(0, 3 - recencyHours / 48);
     // Favor curated engineering blogs slightly when keywords match, while still welcoming strong HN posts
     const blogBonus = c.sourceType === "blog" ? 1.5 : 0;
     return {
       ...c,
-      rankScore: kwScore * 2 + hnBonus + recencyBonus + blogBonus,
+      rankScore: kwScore * 2 + hnBonus + incidentBonus + recencyBonus + blogBonus,
     };
   });
 
   scored.sort((a, b) => b.rankScore - a.rankScore);
 
-  // Enforce source diversity (max 2 items per source in the LLM candidate batch)
+  // Enforce per-source diversity (HN grouped by target domain, not one shared bucket)
+  // and cap total HN slots so curated engineering blogs remain the backbone.
   const perSource = new Map();
   const picked = [];
+  let hnPicked = 0;
   for (const item of scored) {
-    const count = perSource.get(item.sourceId) || 0;
-    if (count >= 2) continue;
-    perSource.set(item.sourceId, count + 1);
+    if (item.sourceType === "hn" && hnPicked >= maxHnCandidates) continue;
+    const sourceKey =
+      item.sourceType === "hn" ? `hn:${getUrlHostname(item.url)}` : item.sourceId;
+    const count = perSource.get(sourceKey) || 0;
+    if (count >= maxPerSource) continue;
+    perSource.set(sourceKey, count + 1);
+    if (item.sourceType === "hn") hnPicked += 1;
     picked.push(item);
     if (picked.length >= maxCandidates) break;
   }
@@ -495,6 +579,7 @@ export function buildGeminiPrompt(candidates, editionDate, minPicks = 3, maxPick
     title: c.title,
     source: c.source,
     sourceType: c.sourceType,
+    ...(c.hnLane ? { hnLane: c.hnLane } : {}),
     url: c.url,
     publishedAt: c.publishedAt,
     defaultSection: c.defaultSection,
@@ -506,7 +591,8 @@ export function buildGeminiPrompt(candidates, editionDate, minPicks = 3, maxPick
     "You are the managing editor of 'The Systems Dispatch', a daily engineering broadsheet written in the crisp, calm, authoritative voice of an Editorial Monograph (no hype, no clickbait, no emojis).",
     `Edition date: ${editionDate}.`,
     `Review the ${compactCandidates.length} unseen candidate stories below and curate the top ${Math.min(minPicks, compactCandidates.length)} to ${Math.min(maxPicks, compactCandidates.length)} highest-signal items for senior backend, distributed systems, database, and infrastructure engineers.`,
-    "Prioritize: postmortems/incidents, database internals, distributed consensus/replication, performance engineering, networking, and real-world architecture trade-offs. Skip marketing announcements, product promos, or generic tutorials.",
+    "Prioritize: postmortems/incidents, database internals, distributed consensus/replication, performance engineering, networking, and real-world architecture trade-offs. Skip marketing announcements, product promos, routine minor release notes, or generic tutorials.",
+    "Editorial mix: favor deep engineering blog write-ups (Discord/Cloudflare style — architecture, scaling, internals, trade-offs, postmortems). Include Hacker News candidates mainly when they are timely outages/incidents (`hnLane: \"incident\"`) or heavily upvoted high-signal systems stories (`hnLane: \"viral\"`).",
     "STRICT RULES:",
     "1. You may ONLY select stories from the provided candidates. Copy `id` and `url` verbatim.",
     "2. Never fabricate facts beyond the title and excerpt. Keep claims grounded and precise.",
@@ -911,11 +997,15 @@ async function main() {
     return;
   }
 
-  const maxCandidates = config.limits?.maxCandidatesForLlm ?? 10;
+  const maxCandidates = config.limits?.maxCandidatesForLlm ?? 14;
   const topCandidates = selectTopCandidates(
     unseenCandidates,
     config.hackerNews?.keywords || [],
-    maxCandidates
+    maxCandidates,
+    {
+      maxPerSource: config.limits?.maxPerSourceForLlm ?? 1,
+      maxHnCandidates: config.limits?.maxHnCandidatesForLlm ?? 3,
+    }
   );
 
   if (args.fetchOnly) {
@@ -934,9 +1024,15 @@ async function main() {
   }
 
   if (args.dryRun) {
-    console.log(`[radar] DRY RUN — Top ${topCandidates.length} candidate(s) selected for Gemini Flash:`);
+    const blogCount = topCandidates.filter((c) => c.sourceType === "blog").length;
+    const hnCount = topCandidates.filter((c) => c.sourceType === "hn").length;
+    console.log(
+      `[radar] DRY RUN — Top ${topCandidates.length} candidate(s) (${blogCount} blog / ${hnCount} HN) selected for Gemini:`
+    );
     for (const c of topCandidates) {
-      console.log(`  - [${c.sourceType.toUpperCase()}] ${c.source}: ${c.title} (${c.url})`);
+      const laneTag = c.hnLane ? `:${c.hnLane.toUpperCase()}` : "";
+      const scoreTag = typeof c.rankScore === "number" ? ` [score=${c.rankScore.toFixed(2)}]` : "";
+      console.log(`  - [${c.sourceType.toUpperCase()}${laneTag}]${scoreTag} ${c.source}: ${c.title} (${c.url})`);
     }
     return;
   }
