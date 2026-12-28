@@ -2,9 +2,91 @@
   "schemaVersion": 1,
   "title": "The Systems Dispatch",
   "subtitle": "Daily Engineering Radar",
-  "lastUpdated": "2026-12-27T01:24:58.253Z",
+  "lastUpdated": "2026-12-28T01:27:52.603Z",
   "maxItems": 50,
   "editions": [
+    {
+      "editionNumber": 11,
+      "date": "2026-12-28",
+      "publishedAt": "2026-12-28T01:27:52.603Z",
+      "editorNote": "Today's edition examines Linux kernel progress alongside emerging architectures for auditable and self-improving automated agents.",
+      "candidatesReviewed": 6,
+      "sourcesScanned": 15,
+      "picks": [
+        {
+          "id": "hn-51072336",
+          "title": "Asahi Linux Progress Linux 7.4",
+          "source": "HN · asahilinux.org",
+          "sourceType": "hn",
+          "url": "https://asahilinux.org/2026/12/progress-report-7-4",
+          "publishedAt": "2026-12-27T10:13:54.000Z",
+          "section": "Systems",
+          "summary": "Asahi Linux published its progress report for Linux 7.4, drawing significant attention from the systems engineering community on Hacker News.",
+          "takeaways": [
+            "Progress report covers Asahi Linux development targeting Linux 7.4.",
+            "Garnered 450 points and 181 comments on Hacker News.",
+            "Serves as a reference point for ongoing upstream Linux hardware support."
+          ],
+          "tags": [
+            "linux",
+            "kernel",
+            "systems"
+          ],
+          "readTimeMinutes": 8,
+          "hnScore": 450,
+          "hnCommentsUrl": "https://news.ycombinator.com/item?id=51072336",
+          "isLead": true
+        },
+        {
+          "id": "github-engineering-what-if-your-data-analytics-agent-can-learn-in-between-requests",
+          "title": "What if your data analytics agent can learn in between requests?",
+          "source": "GitHub Engineering",
+          "sourceType": "blog",
+          "url": "https://blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream",
+          "publishedAt": "2026-12-22T16:00:00.000Z",
+          "section": "Architecture",
+          "summary": "GitHub Engineering outlines an initial step toward a self-improving in-house analytics agent capable of learning between requests.",
+          "takeaways": [
+            "Explores asynchronous learning mechanisms between active agent requests.",
+            "Focuses on GitHub's internal data analytics agent architecture.",
+            "Represents an early design iteration rather than a general-purpose framework."
+          ],
+          "tags": [
+            "architecture",
+            "analytics",
+            "agents"
+          ],
+          "readTimeMinutes": 7,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "aws-architecture-how-qyrusai-lowered-mobile-testing-costs-by-79-with-amazon-bedro",
+          "title": "How QyrusAI lowered mobile testing costs by 79% with Amazon Bedrock AgentCore",
+          "source": "AWS Architecture",
+          "sourceType": "blog",
+          "url": "https://aws.amazon.com/blogs/architecture/how-qyrusai-lowered-mobile-testing-costs-by-79-with-amazon-bedrock-agentcore",
+          "publishedAt": "2026-12-22T21:07:23.000Z",
+          "section": "Infrastructure",
+          "summary": "QyrusAI combined Amazon Bedrock AgentCore and AWS Device Farm to execute natural-language test objectives as managed, auditable runs on real devices.",
+          "takeaways": [
+            "Architecture pairs Bedrock AgentCore with real Android and iOS devices.",
+            "Produces reviewable evidence from each automated test execution.",
+            "Estimates a 79% reduction in mobile testing costs."
+          ],
+          "tags": [
+            "infrastructure",
+            "testing",
+            "automation"
+          ],
+          "readTimeMinutes": 6,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        }
+      ]
+    },
     {
       "editionNumber": 10,
       "date": "2026-12-27",
