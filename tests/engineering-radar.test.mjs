@@ -10,6 +10,12 @@ import {
   scoreRelevance,
   classifyHackerNewsStory,
   selectTopCandidates,
+  shouldEnrichExcerpt,
+  extractPageExcerptFromHtml,
+  enrichCandidateExcerpts,
+  buildGeminiSystemInstruction,
+  buildGeminiResponseSchema,
+  buildGeminiPrompt,
   dedupeCandidates,
   collectInboxUrls,
   validateCurationResult,
@@ -185,6 +191,129 @@ test("Engineering Radar: selectTopCandidates groups HN by domain, caps HN slots,
   assert.equal(hnDomains.size, 3, "Same HN domain must not appear twice when maxPerSource=1");
   assert.equal(cfPicked.length, 1, "Single blog source must respect maxPerSource=1");
   assert.ok(picked.some((p) => p.id === "disc-1"), "Other curated blog sources must fill remaining slots");
+});
+
+test("Engineering Radar: Gemini payload separates systemInstruction from candidates and sends responseSchema", async () => {
+  const sys = buildGeminiSystemInstruction();
+  assert.match(sys, /untrusted external data/i);
+  assert.match(sys, /Discord\/Cloudflare/i);
+
+  const schema = buildGeminiResponseSchema();
+  assert.equal(schema.type, "OBJECT");
+  assert.deepEqual(schema.required, ["editorNote", "picks"]);
+  assert.equal(schema.properties.picks.items.properties.section.type, "STRING");
+  assert.ok(schema.properties.picks.items.properties.section.enum.includes("Distributed Systems"));
+
+  const prompt = buildGeminiPrompt(
+    [{ id: "c1", title: "Test", source: "Blog", sourceType: "blog", url: "https://example.com", publishedAt: "2026-12-28T00:00:00Z", defaultSection: "Systems", hnScore: null, excerpt: "Excerpt." }],
+    "2026-12-28"
+  );
+  assert.match(prompt, /CANDIDATES:/);
+  assert.doesNotMatch(prompt, /You are the managing editor/);
+
+  let capturedBody = null;
+  await curateWithGemini(
+    [{ id: "c1", title: "Test", source: "Blog", sourceType: "blog", url: "https://example.com", publishedAt: "2026-12-28T00:00:00Z", defaultSection: "Systems", excerpt: "Excerpt." }],
+    {
+      apiKey: "test-key",
+      model: "gemini-helium",
+      maxRetries: 0,
+      editionDate: "2026-12-28",
+      fetchImpl: async (_url, opts) => {
+        capturedBody = JSON.parse(opts.body);
+        return {
+          json: async () => ({
+            candidates: [{
+              content: {
+                parts: [{
+                  text: JSON.stringify({
+                    editorNote: "Edition note.",
+                    picks: [{
+                      id: "c1",
+                      url: "https://example.com",
+                      title: "Test",
+                      source: "Blog",
+                      publishedAt: "2026-12-28T00:00:00Z",
+                      section: "Systems",
+                      summary: "A grounded summary.",
+                      takeaways: ["Point one."],
+                      tags: ["systems"],
+                      readTimeMinutes: 5,
+                    }],
+                  }),
+                }],
+              },
+            }],
+          }),
+        };
+      },
+    }
+  );
+
+  assert.equal(capturedBody.systemInstruction.parts[0].text, sys);
+  assert.equal(capturedBody.contents[0].role, "user");
+  assert.deepEqual(capturedBody.generationConfig.responseSchema, schema);
+  assert.equal(capturedBody.generationConfig.responseMimeType, "application/json");
+});
+
+test("Engineering Radar: excerpt enrichment upgrades thin/placeholder items safely without failing batch", async () => {
+  assert.equal(shouldEnrichExcerpt({ url: "https://example.com/post", excerpt: "Trending on Hacker News (320 pts, 90 comments) from example.com." }), true);
+  assert.equal(shouldEnrichExcerpt({ url: "https://example.com/post", excerpt: "Short intro." }), true);
+  assert.equal(shouldEnrichExcerpt({ url: "https://example.com/paper.pdf", excerpt: "" }), false);
+  assert.equal(shouldEnrichExcerpt({ url: "https://example.com/post", excerpt: "A".repeat(300) }), false);
+
+  const html = `
+    <html>
+      <head>
+        <meta property="og:description" content="Concise OG description about Raft replication." />
+      </head>
+      <body>
+        <nav><p>This navigation text should definitely be ignored even if long enough to pass threshold.</p></nav>
+        <script>const bad = "should never leak into excerpt";</script>
+        <article>
+          <p>Short.</p>
+          <p>During the outage, leader election storms saturated cross-region RPC links and triggered cascading timeouts across storage nodes.</p>
+          <p>Adding randomized pre-vote backoff reduced recovery time from twelve minutes to forty-five seconds under simulated packet loss.</p>
+        </article>
+        <footer><p>Copyright notice footer text that must never enter the candidate excerpt field.</p></footer>
+      </body>
+    </html>`;
+
+  const extracted = extractPageExcerptFromHtml(html, 900);
+  assert.match(extracted, /leader election storms/);
+  assert.match(extracted, /pre-vote backoff/);
+  assert.doesNotMatch(extracted, /navigation text|should never leak|Copyright notice/);
+
+  const candidates = [
+    { id: "hn-1", url: "https://example.com/postmortem", excerpt: "Trending on Hacker News (250 pts, 80 comments) from example.com." },
+    { id: "hn-pdf", url: "https://example.com/whitepaper.pdf", excerpt: "" },
+    { id: "blog-rich", url: "https://example.com/rich", excerpt: "R".repeat(320) },
+    { id: "hn-fail", url: "https://down.example/outage", excerpt: "Trending on Hacker News (150 pts, 40 comments) from down.example." },
+    { id: "hn-json", url: "https://api.example/status", excerpt: "Short." },
+  ];
+
+  const { candidates: out, enrichedCount } = await enrichCandidateExcerpts(candidates, {
+    fetchImpl: async (url) => {
+      if (url.includes("down.example")) throw new Error("timeout");
+      if (url.includes("api.example")) {
+        return {
+          headers: new Map([["content-type", "application/json"]]),
+          text: async () => '{"ok":false}',
+        };
+      }
+      return {
+        headers: new Map([["content-type", "text/html; charset=utf-8"]]),
+        text: async () => html,
+      };
+    },
+  });
+
+  assert.equal(enrichedCount, 1);
+  assert.match(out[0].excerpt, /leader election storms/);
+  assert.equal(out[1].excerpt, "", "PDF link must be skipped");
+  assert.equal(out[2].excerpt.length, 320, "Rich excerpt must not be refetched or overwritten");
+  assert.match(out[3].excerpt, /Trending on Hacker News/, "Failed fetch must keep original excerpt");
+  assert.equal(out[4].excerpt, "Short.", "Non-HTML response must be ignored");
 });
 
 test("Engineering Radar: scoreRelevance & dedupeCandidates filter duplicates and Inbox URLs", () => {
