@@ -601,9 +601,20 @@ test("Engineering Radar: radar.json, /radar broadsheet page, and GitHub workflow
   assert.ok(fs.existsSync(pagePath), "apps/web/src/pages/radar/index.astro must exist");
   const page = fs.readFileSync(pagePath, "utf8");
   assert.match(page, /\/og\/sections\/radar\.png/, "/radar must wire dedicated OG preview image");
+  assert.match(page, /\/radar\/rss\.xml/, "/radar must link to /radar/rss.xml");
   assert.match(page, /cardVariants/, "/radar must consume cardVariants");
   assert.match(page, /buttonVariants/, "/radar must consume buttonVariants");
   assert.match(page, /filterTabVariants/, "/radar must consume filterTabVariants");
+  assert.match(page, /inputVariants/, "/radar must consume inputVariants");
+  assert.match(page, /id="radar-search-input"/, "/radar must include archive search input");
+  assert.match(page, /radar-tag-btn/, "/radar must wire clickable tag filter buttons");
+  assert.match(page, /radar-edition-btn/, "/radar must wire clickable past issues rows");
+
+  const rssRoutePath = path.join(rootDir, "apps/web/src/pages/radar/rss.xml.ts");
+  assert.ok(fs.existsSync(rssRoutePath), "apps/web/src/pages/radar/rss.xml.ts must exist");
+  const rssRoute = fs.readFileSync(rssRoutePath, "utf8");
+  assert.match(rssRoute, /application\/rss\+xml/, "RSS endpoint must return application/rss+xml");
+  assert.match(rssRoute, /escapeXml/, "RSS endpoint must escape XML characters");
 
   const radarWorkflow = fs.readFileSync(path.join(rootDir, ".github/workflows/engineering-radar.yml"), "utf8");
   assert.match(radarWorkflow, /cron:\s*["']23 1 \* \* \*["']/, "Radar workflow must run daily at 01:23 UTC (06:53 IST)");
