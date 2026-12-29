@@ -2,9 +2,142 @@
   "schemaVersion": 1,
   "title": "The Systems Dispatch",
   "subtitle": "Daily Engineering Radar",
-  "lastUpdated": "2026-12-28T01:27:52.603Z",
+  "lastUpdated": "2026-12-29T01:24:53.767Z",
   "maxItems": 50,
   "editions": [
+    {
+      "editionNumber": 12,
+      "date": "2026-12-29",
+      "publishedAt": "2026-12-29T01:24:53.767Z",
+      "editorNote": "Today's edition examines pragmatic resilience across the stack, from lightweight Postgres WAL durability and DNS simplification to canary config rollouts and a critical registry breach.",
+      "candidatesReviewed": 9,
+      "sourcesScanned": 25,
+      "picks": [
+        {
+          "id": "clickhouse-inside-wallistener-open-sourcing-and-technical-deep-dive",
+          "title": "Inside WalListener: Open sourcing and technical deep-dive",
+          "source": "ClickHouse Blog",
+          "sourceType": "blog",
+          "url": "https://clickhouse.com/blog/inside-wallistener-open-source-technical-deep-dive",
+          "publishedAt": "2026-12-28T18:42:51.000Z",
+          "section": "Databases",
+          "summary": "ClickHouse open-sources WalListener, a lightweight Rust process that replaces a second Postgres standby in cross-AZ synchronous replication by durably capturing physical WAL without running a full database instance.",
+          "takeaways": [
+            "Open-source Postgres synchronous replication stalls commits if the sole cross-AZ standby goes down.",
+            "WalListener acts as a lightweight third node satisfying synchronous commit without full Postgres overhead.",
+            "Supports physical replication while avoiding proprietary, customized multi-tenant shared-storage backends."
+          ],
+          "tags": [
+            "databases",
+            "postgresql",
+            "replication",
+            "rust"
+          ],
+          "readTimeMinutes": 8,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": true
+        },
+        {
+          "id": "hn-51090466",
+          "title": "Major breach of Ansible's official registry",
+          "source": "HN · lava.security",
+          "sourceType": "hn",
+          "url": "https://lava.security/blog/ansible-galaxy-compromise",
+          "publishedAt": "2026-12-28T17:00:54.000Z",
+          "section": "Incidents",
+          "summary": "Attackers exploited a zero-day vulnerability to compromise Ansible Galaxy's production infrastructure, prompting Red Hat to take the registry offline to investigate potential software supply chain exposure.",
+          "takeaways": [
+            "Zero-day exploitation hit Ansible Galaxy production infrastructure on December 26, 2026.",
+            "Malicious updates to trusted collections pose a global software supply chain risk.",
+            "Red Hat took Galaxy offline during the ongoing investigation after Lava's disclosure."
+          ],
+          "tags": [
+            "incidents",
+            "security",
+            "supply-chain",
+            "ansible"
+          ],
+          "readTimeMinutes": 6,
+          "hnScore": 431,
+          "hnCommentsUrl": "https://news.ycombinator.com/item?id=51090466",
+          "isLead": false
+        },
+        {
+          "id": "github-engineering-re-architecting-github-s-dns-building-a-simpler-more-resilient-s",
+          "title": "Re-architecting GitHub’s DNS: Building a simpler, more resilient stack",
+          "source": "GitHub Engineering",
+          "sourceType": "blog",
+          "url": "https://blog.github.com/engineering/architecture-optimization/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack",
+          "publishedAt": "2026-12-28T16:00:00.000Z",
+          "section": "Architecture",
+          "summary": "GitHub details its internal DNS re-architecture aimed at reducing complexity and improving fault isolation across resolvers, authoritative servers, and record synchronization systems.",
+          "takeaways": [
+            "Coupled resolver, authoritative, and sync layers previously obscured internal DNS failure root causes.",
+            "Simplifying the DNS stack directly improves operational debuggability and overall resilience."
+          ],
+          "tags": [
+            "networking",
+            "dns",
+            "architecture",
+            "reliability"
+          ],
+          "readTimeMinutes": 7,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "netflix-techblog-from-nine-hours-to-one-rethinking-how-netflix-runs-machine-learn",
+          "title": "From Nine Hours to One: Rethinking How Netflix Runs Machine Learning on its Catalog",
+          "source": "Netflix TechBlog",
+          "sourceType": "blog",
+          "url": "https://netflixtechblog.com/from-nine-hours-to-one-rethinking-how-netflix-runs-machine-learning-on-its-catalog-3c697eeed4e4",
+          "publishedAt": "2026-12-28T16:47:45.000Z",
+          "section": "Distributed Systems",
+          "summary": "Netflix rebuilt the platform running expensive video ML pipelines across its title catalog, cutting execution time from nine hours to one after discovering most time was spent waiting.",
+          "takeaways": [
+            "Legacy search-oriented feature pipelines bottlenecked high-cost video ML workloads.",
+            "Most of the nine-hour end-to-end latency stemmed from waiting rather than active compute."
+          ],
+          "tags": [
+            "distributed-systems",
+            "performance",
+            "pipelines",
+            "architecture"
+          ],
+          "readTimeMinutes": 9,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "grab-tech-shrinking-the-blast-radius-of-bad-config-changes-how-grab-built-",
+          "title": "Shrinking the blast radius of bad config changes: How Grab built canary rollouts",
+          "source": "Grab Tech",
+          "sourceType": "blog",
+          "url": "https://engineering.grab.com/canary-rollout",
+          "publishedAt": "2026-12-23T00:00:00.000Z",
+          "section": "Infrastructure",
+          "summary": "Grab built canary rollouts for its GrabX configuration platform—which handles 634 daily changes across 24,027 active configs—to eliminate immediate full-fleet exposure from bad updates.",
+          "takeaways": [
+            "Config changes previously bypassed staging and canaries, exposing all matching users immediately.",
+            "Manual detection of degraded business metrics made root-cause attribution and rollback slow.",
+            "Applying canary rollouts to configuration brings safety parity with code deployments."
+          ],
+          "tags": [
+            "infrastructure",
+            "reliability",
+            "configuration",
+            "canary"
+          ],
+          "readTimeMinutes": 7,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        }
+      ]
+    },
     {
       "editionNumber": 11,
       "date": "2026-12-28",
