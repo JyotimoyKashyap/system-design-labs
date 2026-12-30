@@ -2,9 +2,119 @@
   "schemaVersion": 1,
   "title": "The Systems Dispatch",
   "subtitle": "Daily Engineering Radar",
-  "lastUpdated": "2026-12-29T01:24:53.767Z",
+  "lastUpdated": "2026-12-30T01:25:58.163Z",
   "maxItems": 50,
   "editions": [
+    {
+      "editionNumber": 13,
+      "date": "2026-12-30",
+      "publishedAt": "2026-12-30T01:25:58.163Z",
+      "editorNote": "Year-end maintenance realities, institutional incident response, and database performance tooling anchor today's systems edition.",
+      "candidatesReviewed": 7,
+      "sourcesScanned": 25,
+      "picks": [
+        {
+          "id": "hn-51093501",
+          "title": "Linux man-pages are no longer maintained due to lack of funding",
+          "source": "HN · lwn.net",
+          "sourceType": "hn",
+          "url": "https://lwn.net/ml/all/ay2sbs7hA4yy04_x@devuan",
+          "publishedAt": "2026-12-28T20:16:25.000Z",
+          "section": "Systems",
+          "summary": "A widely discussed LWN mailing list post reports that the Linux man-pages project is no longer being maintained due to a lack of funding, raising sustainability concerns for core systems documentation.",
+          "takeaways": [
+            "Core Linux documentation now faces a maintenance halt from insufficient funding.",
+            "The announcement drew heavy community discussion on Hacker News regarding open-source sustainability.",
+            "Loss of active maintenance risks documentation drift from evolving kernel and libc interfaces."
+          ],
+          "tags": [
+            "linux",
+            "open-source",
+            "systems",
+            "sustainability"
+          ],
+          "readTimeMinutes": 5,
+          "hnScore": 988,
+          "hnCommentsUrl": "https://news.ycombinator.com/item?id=51093501",
+          "isLead": true
+        },
+        {
+          "id": "hn-51081476",
+          "title": "University of Arizona Systems Down After Cybersecurity Incident",
+          "source": "HN · it.arizona.edu",
+          "sourceType": "hn",
+          "url": "https://it.arizona.edu/incident",
+          "publishedAt": "2026-12-28T03:45:35.000Z",
+          "section": "Incidents",
+          "summary": "The University of Arizona took IT systems offline following a December 24 cybersecurity incident and continues an active investigation while deliberately restoring campus services and research infrastructure.",
+          "takeaways": [
+            "Campus-wide IT systems remain disrupted days after the December 24 incident.",
+            "Recovery prioritizes deliberate, secure restoration across teaching, facilities, and research systems.",
+            "University leadership issued updated operational guidance for winter session and spring semester."
+          ],
+          "tags": [
+            "incidents",
+            "cybersecurity",
+            "recovery",
+            "infrastructure"
+          ],
+          "readTimeMinutes": 4,
+          "hnScore": 237,
+          "hnCommentsUrl": "https://news.ycombinator.com/item?id=51081476",
+          "isLead": false
+        },
+        {
+          "id": "postgresql-pgcluu-v5-1-has-been-released",
+          "title": "pgCluu v5.1 has been released",
+          "source": "PostgreSQL News",
+          "sourceType": "blog",
+          "url": "https://postgresql.org/about/news/pgcluu-v51-has-been-released-3507",
+          "publishedAt": "2026-12-29T00:00:00.000Z",
+          "section": "Databases",
+          "summary": "pgCluu v5.1 adds an Actions page that translates collected PostgreSQL and system statistics into concrete kernel sysctl, runtime, and database tuning commands.",
+          "takeaways": [
+            "Generates kernel tuning commands for huge pages, overcommit, dirty writeback, NUMA, and I/O schedulers.",
+            "Produces PostgreSQL configuration recommendations covering shared_buffers, max_wal_size, and I/O concurrency.",
+            "Groups output into sysctl files, runtime commands, and kernel boot parameters."
+          ],
+          "tags": [
+            "postgresql",
+            "databases",
+            "performance",
+            "linux"
+          ],
+          "readTimeMinutes": 4,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "github-engineering-niels-provos-on-bcrypt-honeypots-ai-agents-and-imagining-how-thi",
+          "title": "Niels Provos on bcrypt, honeypots, AI agents, and imagining how things go wrong",
+          "source": "GitHub Engineering",
+          "sourceType": "blog",
+          "url": "https://blog.github.com/security/niels-provos-on-bcrypt-honeypots-ai-agents-and-imagining-how-things-go-wrong",
+          "publishedAt": "2026-12-29T16:00:00.000Z",
+          "section": "Architecture",
+          "summary": "A wide-ranging conversation with bcrypt co-creator Niels Provos examining defensive engineering lessons from cryptographic software, honeypots, Google Safe Browsing, and securing modern AI agents.",
+          "takeaways": [
+            "Connects early cryptographic engineering lessons with modern defensive threat modeling.",
+            "Explores operational security challenges specific to autonomous AI agents.",
+            "Draws on experience building large-scale safety infrastructure like Google Safe Browsing."
+          ],
+          "tags": [
+            "security",
+            "architecture",
+            "cryptography",
+            "reliability"
+          ],
+          "readTimeMinutes": 8,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        }
+      ]
+    },
     {
       "editionNumber": 12,
       "date": "2026-12-29",
