@@ -3,12 +3,18 @@
  * HeroPacketGrid
  * Subtle 40px architectural drafting-paper grid with occasional 1px terracotta
  * orthogonal packet pulses traveling strictly along grid intersections.
- * Hero-only, pointer-events-none, pauses when hidden, respects prefers-reduced-motion.
+ * Pointer-events-none, pauses when hidden, respects prefers-reduced-motion.
  */
+interface Props {
+  variant?: 'hero' | 'header';
+}
+
+const { variant = 'hero' } = Astro.props;
+const heightClass = variant === 'header' ? 'h-[340px] sm:h-[400px]' : 'h-[560px] sm:h-[620px]';
 ---
 
 <div
-  class="hero-packet-grid-wrap pointer-events-none absolute inset-x-0 top-0 h-[560px] sm:h-[620px] z-0 overflow-hidden"
+  class={`hero-packet-grid-wrap pointer-events-none absolute inset-x-0 top-0 ${heightClass} z-0 overflow-hidden`}
   aria-hidden="true"
 >
   <div class="hero-drafting-grid"></div>
