@@ -289,10 +289,19 @@ test("Codebase Linter: Standard pages consume buttonVariants and cardVariants fr
     path.join(webSrcDir, "pages/learning/index.astro"),
   ];
 
+  const catalogCardPath = path.join(webSrcDir, "components/CatalogCard.astro");
+  assert.ok(
+    fs.readFileSync(catalogCardPath, "utf8").includes("cardVariants"),
+    "CatalogCard.astro must consume cardVariants from @repo/ui"
+  );
+
   for (const pagePath of pagesToCheck) {
     const content = fs.readFileSync(pagePath, "utf8");
     assert.ok(content.includes("buttonVariants"), `Page ${path.basename(pagePath)} must consume buttonVariants`);
-    assert.ok(content.includes("cardVariants"), `Page ${path.basename(pagePath)} must consume cardVariants`);
+    assert.ok(
+      content.includes("cardVariants") || content.includes("CatalogCard"),
+      `Page ${path.basename(pagePath)} must consume cardVariants or CatalogCard`
+    );
   }
 });
 

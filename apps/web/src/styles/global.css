@@ -668,6 +668,47 @@ html.dark .hero-drafting-grid {
 }
 
 /* ==========================================================================
+   Catalog Cards (Specs & Labs): Hash Stamp Border Pop + Subtle Halo Glow
+   ========================================================================== */
+
+.catalog-card {
+  transition:
+    border-color 200ms ease,
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease;
+}
+
+.catalog-card:hover {
+  border-color: color-mix(in srgb, var(--stamp-hue, var(--brand-blue)) 44%, var(--border-subtle));
+  box-shadow: 0 0 18px -6px color-mix(in srgb, var(--stamp-hue, var(--brand-blue)) 15%, transparent);
+}
+
+html.dark .catalog-card:hover {
+  box-shadow: 0 0 20px -6px color-mix(in srgb, var(--stamp-hue, var(--brand-blue)) 21%, transparent);
+}
+
+.hash-stamp-box {
+  border-color: color-mix(in srgb, var(--stamp-hue, var(--brand-blue)) 32%, var(--border-subtle));
+  background-color: color-mix(in srgb, var(--stamp-hue, var(--brand-blue)) 4%, var(--bg-surface-alt));
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .hash-stamp-box {
+  border-color: color-mix(in srgb, var(--stamp-hue, var(--brand-blue)) 65%, var(--border-subtle));
+  background-color: color-mix(in srgb, var(--stamp-hue, var(--brand-blue)) 10%, var(--bg-surface));
+  transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .hash-stamp-box {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
    Native Modal Dialog Scroll Containment & Backdrop
    ========================================================================== */
 

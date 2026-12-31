@@ -1,0 +1,97 @@
+---
+import { cardVariants, tagVariants, textVariants } from '@repo/ui';
+import TextField from './TextField.astro';
+import HashStamp from './HashStamp.astro';
+import { getStampHue } from '../utils/hashStamp';
+
+interface Props {
+  slug: string;
+  indexLabel?: string;
+  title: string;
+  href?: string;
+  description: string;
+  tags?: string[];
+  density?: 'default' | 'compact';
+  as?: 'article' | 'div';
+}
+
+const {
+  slug,
+  indexLabel,
+  title,
+  href,
+  description,
+  tags = [],
+  density = 'default',
+  as = 'article',
+} = Astro.props;
+
+const Tag = as;
+const isCompact = density === 'compact';
+const HeadingTag = isCompact ? 'h3' : 'h2';
+const stampSize = isCompact ? 22 : 24;
+const hue = getStampHue(slug);
+const hasTags = tags.length > 0;
+---
+
+<Tag
+  data-reveal=""
+  style={`--stamp-hue: ${hue};`}
+  class={cardVariants({
+    variant: 'interactive',
+    className: `catalog-card group ${isCompact ? 'p-5' : 'p-6'}`,
+  })}
+>
+  <div>
+    <div class={`flex items-center justify-between gap-2 ${isCompact ? 'mb-3.5' : 'mb-4'}`}>
+      <HashStamp slug={slug} size={stampSize} />
+      {indexLabel && (
+        <TextField type="small" tone="subtle" as="span" class="font-mono text-[10px] tracking-[0.1em]">
+          {indexLabel}
+        </TextField>
+      )}
+    </div>
+
+    <HeadingTag class={isCompact ? 'mb-2' : 'mb-2.5'}>
+      {href ? (
+        <a
+          href={href}
+          class={textVariants({
+            type: 'heading',
+            size: 'md',
+            className: 'hover:text-[var(--accent)] transition-colors no-underline block leading-snug',
+          })}
+        >
+          {title}
+        </a>
+      ) : (
+        <span class={textVariants({ type: 'heading', size: 'md', className: 'block leading-snug' })}>
+          {title}
+        </span>
+      )}
+    </HeadingTag>
+
+    <TextField
+      type="body"
+      size="sm"
+      tone="muted"
+      class={hasTags ? 'mb-5' : isCompact ? 'mb-4' : 'mb-6'}
+    >
+      {description}
+    </TextField>
+
+    {hasTags && (
+      <div class="flex flex-wrap gap-1.5 mb-6">
+        {tags.map((tag) => (
+          <span class={tagVariants({ variant: 'muted' })}>
+            {tag}
+          </span>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <div class={`${isCompact ? 'pt-3.5' : 'pt-4'} border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2.5`}>
+    <slot name="footer" />
+  </div>
+</Tag>

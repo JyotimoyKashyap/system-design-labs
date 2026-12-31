@@ -2,8 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TextField from '../../components/TextField.astro';
 import HeroPacketGrid from '../../components/HeroPacketGrid.astro';
+import CatalogCard from '../../components/CatalogCard.astro';
 import { getCollection } from 'astro:content';
-import { buttonVariants, cardVariants, badgeVariants, panelVariants, textVariants } from '@repo/ui';
+import { buttonVariants, badgeVariants, panelVariants } from '@repo/ui';
 import { url } from '../../utils/url';
 
 const labs = await getCollection('labs');
@@ -51,33 +52,16 @@ const labs = await getCollection('labs');
 
     <!-- Labs Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-      {labs.map((lab) => (
-        <article data-reveal="" class={cardVariants({ variant: 'interactive', className: 'p-6' })}>
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class={badgeVariants({ variant: 'secondary', size: 'sm' })}>
-                {lab.data.tag}
-              </span>
-              <span class={badgeVariants({ variant: 'amber', size: 'xs' })}>
-                Experimental
-              </span>
-            </div>
-
-            <h2 class="mb-2.5">
-              <a
-                href={url(`/labs/${lab.data.id}`)}
-                class={textVariants({ type: 'heading', size: 'md', className: 'hover:text-[var(--accent)] transition-colors no-underline block leading-snug' })}
-              >
-                {lab.data.title}
-              </a>
-            </h2>
-
-            <TextField type="body" size="sm" tone="muted" class="mb-6">
-              {lab.data.description}
-            </TextField>
-          </div>
-
-          <div class="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap gap-2.5">
+      {labs.map((lab, idx) => (
+        <CatalogCard
+          slug={lab.data.id}
+          indexLabel={`LAB ${String(idx + 1).padStart(2, '0')}`}
+          title={lab.data.title}
+          href={url(`/labs/${lab.data.id}`)}
+          description={lab.data.description}
+          tags={[lab.data.tag]}
+        >
+          <div slot="footer" class="flex flex-wrap gap-2.5">
             <a
               href={url(`/labs/${lab.data.id}`)}
               class={buttonVariants({ variant: 'primary', size: 'sm' })}
@@ -93,7 +77,7 @@ const labs = await getCollection('labs');
               Read Docs
             </a>
           </div>
-        </article>
+        </CatalogCard>
       ))}
     </div>
   </div>
