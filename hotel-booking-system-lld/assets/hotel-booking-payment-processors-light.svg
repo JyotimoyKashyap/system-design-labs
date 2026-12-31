@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 572" width="1120" height="572" role="img" aria-label="Payment Processor Factory and Template Method Diagram (Light)">
+  <defs>
+    <marker id="pp-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#302f2c" />
+    </marker>
+    <marker id="pp-tri-amb" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#faf9f5" stroke="#b8860b" stroke-width="1.4" />
+    </marker>
+    <marker id="pp-tri-em" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#faf9f5" stroke="#2e6f57" stroke-width="1.4" />
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="572" fill="#faf9f5" />
+
+  <text x="40" y="42" font-family="'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="600" fill="#181817">Payment Processors — Factory + Template Method</text>
+  <text x="40" y="64" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, monospace" font-size="11" fill="#5e5d58" letter-spacing="1.2">ZERO SWITCH STATEMENTS · SPRING AUTO-REGISTERS EVERY @COMPONENT PROCESSOR</text>
+
+  <!-- PaymentProcessorFactory -->
+  <rect x="330" y="88" width="460" height="94" rx="6" fill="#f7f2e4" stroke="#b8860b" stroke-width="2" />
+  <text x="560" y="114" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#181817">PaymentProcessorFactory</text>
+  <line x1="330" y1="126" x2="790" y2="126" stroke="#b8860b" stroke-width="1" stroke-opacity="0.4" />
+  <text x="350" y="147" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#5e5d58">- processorsByMethod: Map&lt;String, PaymentProcessor&gt;</text>
+  <text x="350" y="167" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="600" fill="#181817">+ getProcessor(String): PaymentProcessor</text>
+
+  <!-- PaymentProcessor interface -->
+  <rect x="350" y="218" width="420" height="86" rx="6" fill="#ffffff" stroke="#b8860b" stroke-width="1.8" />
+  <text x="560" y="239" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#b8860b">«interface»</text>
+  <text x="560" y="258" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#181817">PaymentProcessor</text>
+  <line x1="350" y1="268" x2="770" y2="268" stroke="#dcd9ce" stroke-width="1" />
+  <text x="370" y="285" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#302f2c">+ methodName(): String · + process(BigDecimal, Map)</text>
+
+  <!-- AbstractPaymentProcessor -->
+  <rect x="320" y="340" width="480" height="100" rx="6" fill="#edf4ef" stroke="#2e6f57" stroke-width="1.8" />
+  <text x="560" y="361" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#2e6f57">«abstract · Template Method»</text>
+  <text x="560" y="380" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#181817">AbstractPaymentProcessor</text>
+  <line x1="320" y1="390" x2="800" y2="390" stroke="#2e6f57" stroke-width="1" stroke-opacity="0.35" />
+  <text x="340" y="409" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#5e5d58">- paymentGateway: PaymentGateway</text>
+  <text x="340" y="427" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="600" fill="#181817">+ process(...) → # validateDetails(Map)*</text>
+
+  <!-- Concrete Processors -->
+  <rect x="116" y="482" width="260" height="68" rx="6" fill="#ffffff" stroke="#2e6f57" stroke-width="1.6" />
+  <text x="246" y="512" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="14" font-weight="600" fill="#181817">CardPaymentProcessor</text>
+  <text x="246" y="534" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#2e6f57">methodName() → "CARD"</text>
+
+  <rect x="430" y="482" width="260" height="68" rx="6" fill="#ffffff" stroke="#2e6f57" stroke-width="1.6" />
+  <text x="560" y="512" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="14" font-weight="600" fill="#181817">UpiPaymentProcessor</text>
+  <text x="560" y="534" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#2e6f57">methodName() → "UPI"</text>
+
+  <rect x="744" y="482" width="260" height="68" rx="6" fill="#ffffff" stroke="#2e6f57" stroke-width="1.6" />
+  <text x="874" y="512" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="14" font-weight="600" fill="#181817">WalletPaymentProcessor</text>
+  <text x="874" y="534" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#2e6f57">methodName() → "WALLET"</text>
+
+  <!-- Arrows -->
+  <path d="M 560 182 L 560 214" fill="none" stroke="#302f2c" stroke-width="1.6" marker-end="url(#pp-arr)" />
+  <text x="572" y="202" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#5e5d58">resolves</text>
+
+  <path d="M 560 340 L 560 308" fill="none" stroke="#b8860b" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#pp-tri-amb)" />
+  <text x="572" y="328" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#b8860b">implements</text>
+
+  <path d="M 246 482 L 246 468 Q 246 460 254 460 L 552 460 Q 560 460 560 452 L 560 444" fill="none" stroke="#2e6f57" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#pp-tri-em)" />
+  <path d="M 560 482 L 560 460" fill="none" stroke="#2e6f57" stroke-width="1.5" />
+  <path d="M 874 482 L 874 468 Q 874 460 866 460 L 568 460 Q 560 460 560 452 L 560 444" fill="none" stroke="#2e6f57" stroke-width="1.5" stroke-linejoin="round" />
+</svg>
