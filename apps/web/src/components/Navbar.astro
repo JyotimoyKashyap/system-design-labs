@@ -19,7 +19,7 @@ const navLinks = [
 const isActive = (href: string) => currentPath.startsWith(href);
 ---
 
-<header class="sticky top-0 z-50 bg-[var(--bg-canvas)]/95 backdrop-blur-sm border-b border-[var(--border-subtle)]">
+<header transition:persist="site-header" class="sticky top-0 z-50 bg-[var(--bg-canvas)]/95 backdrop-blur-sm border-b border-[var(--border-subtle)]">
   <div class="max-w-[1520px] mx-auto px-4 sm:px-8 xl:px-12 h-16 flex items-center justify-between gap-3 sm:gap-4">
     <!-- Left: Vertical Spine & Editorial Ink Fade Wordmark -->
     <a href={url('/')} class="group text-[var(--ink-primary)] no-underline min-w-0 shrink">
@@ -40,7 +40,7 @@ const isActive = (href: string) => currentPath.startsWith(href);
               class={navLinkVariants('nav-micro-link inline-flex items-center gap-1.5')}
             >
               {link.id === 'labs' && (
-                <svg class="nav-micro-icon w-3.5 h-3.5 stroke-current fill-none shrink-0" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <svg class="nav-micro-icon w-3.5 h-3.5 stroke-current fill-none shrink-0" width="14" height="14" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
                   <g class="labs-orbit">
                     <rect x="2" y="2" width="12" height="12" stroke-opacity="0.4" stroke-dasharray="2 2"></rect>
                   </g>
@@ -49,13 +49,13 @@ const isActive = (href: string) => currentPath.startsWith(href);
                 </svg>
               )}
               {link.id === 'specs' && (
-                <svg class="nav-micro-icon w-3.5 h-3.5 stroke-current fill-none shrink-0" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <svg class="nav-micro-icon w-3.5 h-3.5 stroke-current fill-none shrink-0" width="14" height="14" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
                   <rect x="4.5" y="4.5" width="9" height="9" stroke-opacity="0.45"></rect>
                   <rect class="specs-top" x="2.5" y="2.5" width="9" height="9"></rect>
                 </svg>
               )}
               {link.id === 'radar' && (
-                <svg class="nav-micro-icon w-3.5 h-3.5 stroke-current fill-none shrink-0" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <svg class="nav-micro-icon w-3.5 h-3.5 stroke-current fill-none shrink-0" width="14" height="14" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
                   <circle cx="8" cy="8" r="6"></circle>
                   <circle cx="8" cy="8" r="3" stroke-opacity="0.4"></circle>
                   <line class="radar-sweep" x1="8" y1="8" x2="8" y2="2"></line>
@@ -76,6 +76,8 @@ const isActive = (href: string) => currentPath.startsWith(href);
         >
           <svg
             class="w-3.5 h-3.5 stroke-current fill-none shrink-0"
+            width="14"
+            height="14"
             viewBox="0 0 24 24"
             stroke-width="2"
             stroke-linecap="square"
@@ -101,7 +103,7 @@ const isActive = (href: string) => currentPath.startsWith(href);
         aria-controls="mobile-nav-dialog"
         class={buttonVariants({ variant: 'default', size: 'icon', className: 'md:hidden' })}
       >
-        <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+        <svg class="w-4 h-4 stroke-current fill-none" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="square" aria-hidden="true">
           <line x1="4" y1="6" x2="20" y2="6"></line>
           <line x1="4" y1="12" x2="20" y2="12"></line>
           <line x1="4" y1="18" x2="20" y2="18"></line>
@@ -132,7 +134,7 @@ const isActive = (href: string) => currentPath.startsWith(href);
       aria-label="Close navigation menu"
       class={buttonVariants({ variant: 'default', size: 'icon' })}
     >
-      <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+      <svg class="w-4 h-4 stroke-current fill-none" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="square" aria-hidden="true">
         <line x1="6" y1="6" x2="18" y2="18"></line>
         <line x1="18" y1="6" x2="6" y2="18"></line>
       </svg>
@@ -156,7 +158,7 @@ const isActive = (href: string) => currentPath.startsWith(href);
         >
           <span class="inline-flex items-center gap-2.5">
             {link.id === 'labs' && (
-              <svg class="nav-micro-icon w-4 h-4 stroke-current fill-none shrink-0" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <svg class="nav-micro-icon w-4 h-4 stroke-current fill-none shrink-0" width="16" height="16" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
                 <g class="labs-orbit">
                   <rect x="2" y="2" width="12" height="12" stroke-opacity="0.4" stroke-dasharray="2 2"></rect>
                 </g>
@@ -165,13 +167,13 @@ const isActive = (href: string) => currentPath.startsWith(href);
               </svg>
             )}
             {link.id === 'specs' && (
-              <svg class="nav-micro-icon w-4 h-4 stroke-current fill-none shrink-0" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <svg class="nav-micro-icon w-4 h-4 stroke-current fill-none shrink-0" width="16" height="16" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
                 <rect x="4.5" y="4.5" width="9" height="9" stroke-opacity="0.45"></rect>
                 <rect class="specs-top" x="2.5" y="2.5" width="9" height="9"></rect>
               </svg>
             )}
             {link.id === 'radar' && (
-              <svg class="nav-micro-icon w-4 h-4 stroke-current fill-none shrink-0" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <svg class="nav-micro-icon w-4 h-4 stroke-current fill-none shrink-0" width="16" height="16" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
                 <circle cx="8" cy="8" r="6"></circle>
                 <circle cx="8" cy="8" r="3" stroke-opacity="0.4"></circle>
                 <line class="radar-sweep" x1="8" y1="8" x2="8" y2="2"></line>
@@ -207,20 +209,42 @@ const isActive = (href: string) => currentPath.startsWith(href);
 </dialog>
 
 <script>
+  function syncActiveNavLinks() {
+    const pathname = window.location.pathname;
+    document.querySelectorAll<HTMLAnchorElement>('header a.nav-micro-link, #mobile-nav-dialog a.nav-micro-link').forEach((link) => {
+      const href = link.getAttribute('href') || '';
+      const normalizedHref = href.endsWith('/') && href.length > 1 ? href.slice(0, -1) : href;
+      const active = normalizedHref !== '' && normalizedHref !== '/' && pathname.startsWith(normalizedHref);
+      link.dataset.active = active ? 'true' : 'false';
+      if (active) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
   function setupMobileNav() {
+    syncActiveNavLinks();
     const toggle = document.getElementById('mobile-nav-toggle') as HTMLButtonElement | null;
     const dialog = document.getElementById('mobile-nav-dialog') as HTMLDialogElement | null;
     const closeBtn = document.getElementById('mobile-nav-close') as HTMLButtonElement | null;
     if (!toggle || !dialog || !closeBtn) return;
-    if (toggle.dataset.listenerAttached === 'true') return;
-    toggle.dataset.listenerAttached = 'true';
 
-    const openMenu = () => {
-      if (!dialog.open) {
-        dialog.showModal();
-        toggle.setAttribute('aria-expanded', 'true');
-      }
-    };
+    // Bind persisted toggle once; look up the current page's dialog dynamically on each click
+    if (toggle.dataset.listenerAttached !== 'true') {
+      toggle.dataset.listenerAttached = 'true';
+      toggle.addEventListener('click', () => {
+        const currentDialog = document.getElementById('mobile-nav-dialog') as HTMLDialogElement | null;
+        if (currentDialog && !currentDialog.open) {
+          currentDialog.showModal();
+          toggle.setAttribute('aria-expanded', 'true');
+        }
+      });
+    }
+
+    if (dialog.dataset.listenerAttached === 'true') return;
+    dialog.dataset.listenerAttached = 'true';
 
     const closeMenu = () => {
       if (dialog.open) {
@@ -228,7 +252,6 @@ const isActive = (href: string) => currentPath.startsWith(href);
       }
     };
 
-    toggle.addEventListener('click', openMenu);
     closeBtn.addEventListener('click', closeMenu);
 
     dialog.addEventListener('close', () => {

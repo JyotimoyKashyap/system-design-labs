@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import { url } from '../utils/url';
@@ -34,6 +35,7 @@ const ogImageURL = new URL(image, siteURL).toString();
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <ClientRouter />
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <link rel="canonical" href={canonicalURL} />
     {rssUrl && (
@@ -172,12 +174,26 @@ const ogImageURL = new URL(image, siteURL).toString();
           { threshold: 0.06, rootMargin: '0px 0px -20px 0px' }
         );
 
-        requestAnimationFrame(() => {
-          targets.forEach((el) => {
-            if (el.dataset.reveal !== 'visible' && el.dataset.reveal !== 'done') {
-              observer.observe(el);
-            }
-          });
+        targets.forEach((el) => {
+          if (el.dataset.reveal !== 'visible' && el.dataset.reveal !== 'done') {
+            observer.observe(el);
+          }
+        });
+      }
+
+      // Preserve dark mode and reveal state across Astro ClientRouter swaps
+      if (!(window as unknown as { __swapGuardBound?: boolean }).__swapGuardBound) {
+        (window as unknown as { __swapGuardBound?: boolean }).__swapGuardBound = true;
+        document.addEventListener('astro:before-swap', (event) => {
+          const swapEvent = event as Event & { newDocument: Document };
+          const nextRoot = swapEvent.newDocument.documentElement;
+          const isDark = document.documentElement.classList.contains('dark');
+          nextRoot.classList.toggle('dark', isDark);
+          if (document.documentElement.classList.contains('reveal-ready')) {
+            nextRoot.classList.add('reveal-ready');
+          }
+          // Never carry a mid-flight theme-toggle wipe flag across route swaps
+          delete nextRoot.dataset.themeTransition;
         });
       }
 
