@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TextField from '../../components/TextField.astro';
 import { getCollection } from 'astro:content';
-import { buttonVariants, cardVariants, badgeVariants, tagVariants, textVariants } from '@repo/ui';
+import { buttonVariants, cardVariants, badgeVariants, panelVariants, textVariants } from '@repo/ui';
 import { url } from '../../utils/url';
 
 const labs = await getCollection('labs');
@@ -31,6 +31,19 @@ const labs = await getCollection('labs');
       <TextField type="subheading" as="p" class="max-w-2xl">
         Step inside the algorithms. Test node additions, trigger network partitions, inject false positives, and watch distributed systems react in real time.
       </TextField>
+
+      <!-- Honest Experimental Notice -->
+      <aside
+        aria-label="Experimental notice"
+        class={panelVariants({ variant: 'status-warning', className: 'mt-6 p-4 max-w-3xl flex flex-col sm:flex-row sm:items-center gap-3' })}
+      >
+        <span class={badgeVariants({ variant: 'amber', size: 'xs', className: 'shrink-0 self-start sm:self-center' })}>
+          Experimental
+        </span>
+        <TextField type="body" size="sm" as="p" class="text-xs sm:text-sm leading-relaxed">
+          These visual simulations are actively being audited and refined &mdash; a few diagrams or edge cases may still be simplified or inaccurate. Always cross-check details in the docs or source code.
+        </TextField>
+      </aside>
     </header>
 
     <!-- Labs Grid -->
@@ -42,9 +55,8 @@ const labs = await getCollection('labs');
               <span class={badgeVariants({ variant: 'secondary', size: 'sm' })}>
                 {lab.data.tag}
               </span>
-              <span class={tagVariants({ variant: 'success' })}>
-                <span class="w-1.5 h-1.5 bg-[var(--brand-emerald)] inline-block"></span>
-                Live
+              <span class={badgeVariants({ variant: 'amber', size: 'xs' })}>
+                Experimental
               </span>
             </div>
 

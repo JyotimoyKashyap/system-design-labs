@@ -608,6 +608,7 @@ def should_generate(source_file: str, out_path: str, force: bool) -> bool:
 
 def learning_badge_palette(category: str) -> str:
     return {
+        "Visual": "terracotta",
         "Concept": "emerald",
         "Algorithm": "purple",
         "Clipping": "amber",
@@ -729,8 +730,11 @@ def process_content_files(force: bool = False):
         print(f"  + Generated: notes/{slug}.png")
         generated_count += 1
 
-    # 4. Learning Collection
-    learning_files = sorted(glob.glob(os.path.join(CONTENT_DIR, "learning", "*.md")))
+    # 4. Learning Collection (.md and .mdx)
+    learning_files = sorted(
+        glob.glob(os.path.join(CONTENT_DIR, "learning", "*.md"))
+        + glob.glob(os.path.join(CONTENT_DIR, "learning", "*.mdx"))
+    )
     for f in learning_files:
         slug = os.path.splitext(os.path.basename(f))[0]
         out_path = os.path.join(PUBLIC_OG_DIR, "learning", f"{slug}.png")
