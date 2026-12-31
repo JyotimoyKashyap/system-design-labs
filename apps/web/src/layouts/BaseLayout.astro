@@ -118,9 +118,12 @@ const ogImageURL = new URL(image, siteURL).toString();
   <body class="flex flex-col min-h-screen text-[var(--ink-primary)] bg-[var(--bg-canvas)]">
     <Navbar />
 
-    <main class:list={['flex-1', fullscreen ? 'w-full' : 'max-w-[1520px] mx-auto px-4 sm:px-8 xl:px-12 w-full py-6 sm:py-14']}>
-      <slot />
-    </main>
+    <div class="relative flex-1 w-full overflow-x-clip">
+      <slot name="page-backdrop" />
+      <main class:list={['relative z-10', fullscreen ? 'w-full' : 'max-w-[1520px] mx-auto px-4 sm:px-8 xl:px-12 w-full py-6 sm:py-14']}>
+        <slot />
+      </main>
+    </div>
 
     {!fullscreen && <Footer />}
 

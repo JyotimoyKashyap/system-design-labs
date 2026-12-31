@@ -1,0 +1,132 @@
+---
+/**
+ * HeroPacketGrid
+ * Subtle 40px architectural drafting-paper grid with occasional 1px terracotta
+ * orthogonal packet pulses traveling strictly along grid intersections.
+ * Hero-only, pointer-events-none, pauses when hidden, respects prefers-reduced-motion.
+ */
+---
+
+<div
+  class="hero-packet-grid-wrap pointer-events-none absolute inset-x-0 top-0 h-[560px] sm:h-[620px] z-0 overflow-hidden"
+  aria-hidden="true"
+>
+  <div class="hero-drafting-grid"></div>
+  <svg
+    id="hero-packet-svg"
+    class="hero-packet-svg"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  ></svg>
+</div>
+
+<script>
+  const GRID_STEP = 40;
+  const SPAWN_INTERVAL_MS = 2200;
+  const PACKET_DURATION_MS = 1650;
+  const PACKET_DASH = 36;
+
+  let activeCleanup: (() => void) | null = null;
+
+  function mountPacketGrid() {
+    if (activeCleanup) {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    const svgEl = document.getElementById('hero-packet-svg');
+    if (!(svgEl instanceof SVGSVGElement)) return;
+    const svg: SVGSVGElement = svgEl;
+    const host = svg.parentElement;
+    if (!host) return;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      svg.replaceChildren();
+      return;
+    }
+
+    let width = Math.max(host.clientWidth, GRID_STEP * 4);
+    let height = Math.max(host.clientHeight, GRID_STEP * 4);
+
+    const syncViewBox = () => {
+      width = Math.max(host.clientWidth, GRID_STEP * 4);
+      height = Math.max(host.clientHeight, GRID_STEP * 4);
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    };
+    syncViewBox();
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncViewBox) : null;
+    resizeObserver?.observe(host);
+
+    const spawnPacket = () => {
+      if (document.hidden || !svg.isConnected) return;
+      const maxCols = Math.max(4, Math.floor(width / GRID_STEP) - 2);
+      const maxRows = Math.max(3, Math.floor((height * 0.78) / GRID_STEP));
+
+      const startX = GRID_STEP * (Math.floor(Math.random() * Math.max(1, maxCols - 4)) + 1);
+      const startY = GRID_STEP * (Math.floor(Math.random() * Math.max(1, maxRows - 1)) + 1);
+      const horizDir = Math.random() > 0.3 ? 1 : -1;
+      const horizSteps = Math.floor(Math.random() * 4) + 2;
+      const turnX = Math.max(
+        GRID_STEP,
+        Math.min((maxCols + 1) * GRID_STEP, startX + horizDir * horizSteps * GRID_STEP)
+      );
+      const vertSteps = (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 2) + 1);
+      const endY = Math.max(GRID_STEP, Math.min(maxRows * GRID_STEP, startY + vertSteps * GRID_STEP));
+
+      if (turnX === startX && endY === startY) return;
+
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', `M ${startX} ${startY} L ${turnX} ${startY} L ${turnX} ${endY}`);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', 'var(--accent)');
+      path.setAttribute('stroke-width', '1.35');
+      path.setAttribute('stroke-linecap', 'square');
+      svg.appendChild(path);
+
+      const len = path.getTotalLength();
+      if (!len) {
+        path.remove();
+        return;
+      }
+
+      path.style.strokeDasharray = `${PACKET_DASH} ${len}`;
+      path.style.strokeDashoffset = `${PACKET_DASH}`;
+
+      const anim = path.animate(
+        [
+          { strokeDashoffset: `${PACKET_DASH}`, opacity: 0 },
+          { opacity: 0.75, offset: 0.14 },
+          { opacity: 0.75, offset: 0.78 },
+          { strokeDashoffset: `${-len}`, opacity: 0 },
+        ],
+        { duration: PACKET_DURATION_MS, easing: 'linear' }
+      );
+      anim.onfinish = () => path.remove();
+    };
+
+    const initialTimeout = window.setTimeout(spawnPacket, 450);
+    const intervalId = window.setInterval(spawnPacket, SPAWN_INTERVAL_MS);
+
+    activeCleanup = () => {
+      window.clearTimeout(initialTimeout);
+      window.clearInterval(intervalId);
+      resizeObserver?.disconnect();
+      svg.replaceChildren();
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountPacketGrid, { once: true });
+  } else {
+    mountPacketGrid();
+  }
+  document.addEventListener('astro:page-load', mountPacketGrid);
+  document.addEventListener('astro:before-swap', () => {
+    if (activeCleanup) {
+      activeCleanup();
+      activeCleanup = null;
+    }
+  });
+</script>

@@ -11,16 +11,12 @@ interface Props {
 const { currentPath = Astro.url.pathname } = Astro.props;
 
 const navLinks = [
-  { name: 'Portfolio', href: url('/') },
-  { name: 'Labs', href: url('/labs') },
-  { name: 'Specs', href: url('/lld') },
-  { name: 'Radar', href: url('/radar') },
+  { id: 'labs', name: 'Labs', href: url('/labs') },
+  { id: 'specs', name: 'Specs', href: url('/lld') },
+  { id: 'radar', name: 'Radar', href: url('/radar') },
 ];
 
-const isActive = (href: string) => {
-  if (href === url('/')) return currentPath === url('/') || currentPath === url('/') + '/';
-  return currentPath.startsWith(href);
-};
+const isActive = (href: string) => currentPath.startsWith(href);
 ---
 
 <header class="sticky top-0 z-50 bg-[var(--bg-canvas)]/95 backdrop-blur-sm border-b border-[var(--border-subtle)]">
@@ -41,9 +37,32 @@ const isActive = (href: string) => {
               href={link.href}
               data-active={active ? 'true' : 'false'}
               aria-current={active ? 'page' : undefined}
-              class={navLinkVariants()}
+              class={navLinkVariants('nav-micro-link inline-flex items-center gap-1.5')}
             >
-              {link.name}
+              {link.id === 'labs' && (
+                <svg class="nav-micro-icon w-3.5 h-3.5 stroke-current fill-none shrink-0" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                  <g class="labs-orbit">
+                    <rect x="2" y="2" width="12" height="12" stroke-opacity="0.4" stroke-dasharray="2 2"></rect>
+                  </g>
+                  <rect class="labs-fill" x="5.2" y="5.2" width="5.6" height="5.6"></rect>
+                  <rect x="5.2" y="5.2" width="5.6" height="5.6"></rect>
+                </svg>
+              )}
+              {link.id === 'specs' && (
+                <svg class="nav-micro-icon w-3.5 h-3.5 stroke-current fill-none shrink-0" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                  <rect x="4.5" y="4.5" width="9" height="9" stroke-opacity="0.45"></rect>
+                  <rect class="specs-top" x="2.5" y="2.5" width="9" height="9"></rect>
+                </svg>
+              )}
+              {link.id === 'radar' && (
+                <svg class="nav-micro-icon w-3.5 h-3.5 stroke-current fill-none shrink-0" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6"></circle>
+                  <circle cx="8" cy="8" r="3" stroke-opacity="0.4"></circle>
+                  <line class="radar-sweep" x1="8" y1="8" x2="8" y2="2"></line>
+                  <circle class="radar-dot" cx="8" cy="8" r="2.2"></circle>
+                </svg>
+              )}
+              <span>{link.name}</span>
             </a>
           );
         })}
@@ -53,7 +72,7 @@ const isActive = (href: string) => {
           href="https://buymeacoffee.com/jyotimoykashyap"
           target="_blank"
           rel="noopener noreferrer"
-          class={buttonVariants({ variant: 'tonal', size: 'xs', className: 'ml-1' })}
+          class={buttonVariants({ variant: 'tonal', size: 'xs', className: 'ml-1 h-9 px-3' })}
         >
           <svg
             class="w-3.5 h-3.5 stroke-current fill-none shrink-0"
@@ -129,13 +148,38 @@ const isActive = (href: string) => {
           data-active={active ? 'true' : 'false'}
           aria-current={active ? 'page' : undefined}
           class:list={[
-            'px-3 py-2.5 border-l-2 font-sans text-sm font-medium no-underline transition-colors flex items-center justify-between',
+            'nav-micro-link px-3 py-2.5 border-l-2 font-sans text-sm font-medium no-underline transition-colors flex items-center justify-between',
             active
               ? 'border-[var(--accent)] bg-[var(--bg-surface)] text-[var(--ink-primary)] font-semibold'
               : 'border-transparent text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-alt)]/50',
           ]}
         >
-          <span>{link.name}</span>
+          <span class="inline-flex items-center gap-2.5">
+            {link.id === 'labs' && (
+              <svg class="nav-micro-icon w-4 h-4 stroke-current fill-none shrink-0" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <g class="labs-orbit">
+                  <rect x="2" y="2" width="12" height="12" stroke-opacity="0.4" stroke-dasharray="2 2"></rect>
+                </g>
+                <rect class="labs-fill" x="5.2" y="5.2" width="5.6" height="5.6"></rect>
+                <rect x="5.2" y="5.2" width="5.6" height="5.6"></rect>
+              </svg>
+            )}
+            {link.id === 'specs' && (
+              <svg class="nav-micro-icon w-4 h-4 stroke-current fill-none shrink-0" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <rect x="4.5" y="4.5" width="9" height="9" stroke-opacity="0.45"></rect>
+                <rect class="specs-top" x="2.5" y="2.5" width="9" height="9"></rect>
+              </svg>
+            )}
+            {link.id === 'radar' && (
+              <svg class="nav-micro-icon w-4 h-4 stroke-current fill-none shrink-0" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <circle cx="8" cy="8" r="6"></circle>
+                <circle cx="8" cy="8" r="3" stroke-opacity="0.4"></circle>
+                <line class="radar-sweep" x1="8" y1="8" x2="8" y2="2"></line>
+                <circle class="radar-dot" cx="8" cy="8" r="2.2"></circle>
+              </svg>
+            )}
+            <span>{link.name}</span>
+          </span>
           <span class="font-mono text-xs text-[var(--ink-muted)]">&rarr;</span>
         </a>
       );
