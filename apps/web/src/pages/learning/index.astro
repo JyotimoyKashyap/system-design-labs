@@ -2,17 +2,42 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TextField from '../../components/TextField.astro';
 import { getCollection } from 'astro:content';
-import { buttonVariants, cardVariants, badgeVariants, tagVariants, filterTabVariants, panelVariants, textVariants, type BadgeVariant } from '@repo/ui';
+import {
+  buttonVariants,
+  cardVariants,
+  badgeVariants,
+  tagVariants,
+  filterTabVariants,
+  inputVariants,
+  panelVariants,
+  textVariants,
+  type BadgeVariant,
+} from '@repo/ui';
 import { url } from '../../utils/url';
 
 const learningEntries = (await getCollection('learning')).sort(
   (a, b) => new Date(b.data.publishedAt).getTime() - new Date(a.data.publishedAt).getTime()
 );
 
-const categories = ['All', 'Concept', 'Algorithm', 'Clipping', 'System'];
+const isVisualEntry = (entry: (typeof learningEntries)[number]) =>
+  Boolean(entry.data.interactive) ||
+  entry.data.category === 'Visual' ||
+  entry.data.tags.some((t) => t.toLowerCase() === 'visual');
+
+const filterTabs = [
+  { id: 'all', label: 'All' },
+  { id: 'visual', label: 'Visual' },
+  { id: 'notes', label: 'Notes' },
+  { id: 'clipping', label: 'Clippings' },
+  { id: 'concept', label: 'Concepts' },
+  { id: 'algorithm', label: 'Algorithms' },
+  { id: 'system', label: 'Systems' },
+];
 
 const getCategoryBadgeVariant = (category: string): BadgeVariant => {
   switch (category) {
+    case 'Visual':
+      return 'orange';
     case 'Concept':
       return 'emerald';
     case 'Algorithm':
@@ -37,66 +62,289 @@ const getSourceDomain = (sourceUrl?: string) => {
 };
 
 const btnVariants = filterTabVariants({ size: 'sm', className: 'filter-btn' });
+const viewBtnVariants = filterTabVariants({ size: 'sm', className: 'view-btn' });
 ---
 
 <BaseLayout
-  title="Learning Hub • Jyotimoy Kashyap"
-  description="Core engineering concepts, algorithmic problem-solving patterns, and curated industry clippings from technical reading."
+  title="Field Notes • Jyotimoy Kashyap"
+  description="An informal, ongoing log of interactive visual explainers, daily notes, algorithms, and curated readings."
   image="/og/sections/learning.png"
 >
   <div class="w-full">
     <!-- Editorial Monograph Header -->
-    <header data-reveal="" data-reveal-step="0" class="pb-8 mb-10 border-b border-[var(--border-subtle)]">
-      <div class="flex items-center gap-2 mb-3">
+    <header data-reveal="" data-reveal-step="0" class="pb-8 mb-8 border-b border-[var(--border-subtle)]">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
         <TextField type="label" tone="accent">
-          Knowledge &amp; Clippings
-        </TextField>
-        <TextField type="small">&middot;</TextField>
-        <TextField type="label" tone="accent">
-          {learningEntries.length} {learningEntries.length === 1 ? 'Item' : 'Items'}
+          {learningEntries.length} {learningEntries.length === 1 ? 'Entry' : 'Entries'}
         </TextField>
       </div>
       <TextField type="heading" size="hero" class="mb-3">
-        Learning Hub
+        Field Notes
       </TextField>
       <TextField type="subheading" as="p" class="max-w-2xl">
-        Curated engineering primitives, algorithms, and deep industry readings synchronized from technical vault notes and clippings.
+        An informal, ongoing log of visual explainers, notes, and readings — published as I learn them. Filter by format or search by tag.
       </TextField>
 
-      <!-- Declarative Category Filter Tabs -->
-      <div class="flex flex-wrap items-center gap-2 mt-6" id="filter-container">
-        {categories.map((cat) => (
-          <button
-            type="button"
-            data-filter={cat.toLowerCase()}
-            data-active={cat === 'All' ? 'true' : 'false'}
-            aria-pressed={cat === 'All' ? 'true' : 'false'}
-            class={btnVariants}
-          >
-            {cat === 'All' ? 'All' : cat + 's'}
-          </button>
-        ))}
+      <!-- Search, Sort, View Toggle & Format Filters -->
+      <div class="mt-6 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <!-- Search Bar -->
+          <div class="relative flex-1 max-w-md">
+            <label for="learning-search" class="sr-only">Search learning entries</label>
+            <input
+              id="learning-search"
+              type="search"
+              placeholder="Search visual guides, notes, clippings, or #tags..."
+              autocomplete="off"
+              class={inputVariants({ size: 'sm', className: 'pr-16' })}
+            />
+            <button
+              id="learning-search-clear"
+              type="button"
+              aria-label="Clear search"
+              class={buttonVariants({
+                variant: 'ghost',
+                size: 'xs',
+                className: 'hidden absolute right-1 top-1/2 -translate-y-1/2 text-[10px]',
+              })}
+            >
+              Clear
+            </button>
+          </div>
+
+          <!-- Sort + View Toggle + Live Count -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <TextField type="small" id="learning-count" class="shrink-0 mr-1">
+              Showing {learningEntries.length} of {learningEntries.length}
+            </TextField>
+
+            <div class="flex items-center gap-1.5">
+              <label for="learning-sort" class={textVariants({ type: 'label', size: 'sm', className: 'sr-only sm:not-sr-only' })}>
+                Sort
+              </label>
+              <select
+                id="learning-sort"
+                aria-label="Sort learning entries"
+                class={inputVariants({ size: 'sm', className: 'w-auto pr-7 text-xs cursor-pointer' })}
+              >
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="visual-first">Visual First</option>
+                <option value="quickest">Quickest Read</option>
+                <option value="title">Title (A–Z)</option>
+              </select>
+            </div>
+
+            <div
+              class="inline-flex items-center border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] p-0.5 gap-0.5"
+              role="group"
+              aria-label="Switch layout view"
+            >
+              <button
+                type="button"
+                data-view="list"
+                data-active="true"
+                aria-pressed="true"
+                class={viewBtnVariants}
+              >
+                List
+              </button>
+              <button
+                type="button"
+                data-view="cards"
+                data-active="false"
+                aria-pressed="false"
+                class={viewBtnVariants}
+              >
+                Cards
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Declarative Filter Tag Tabs -->
+        <div class="flex flex-wrap items-center gap-2" id="filter-container" role="group" aria-label="Filter learning entries">
+          {filterTabs.map((tab) => (
+            <button
+              type="button"
+              data-filter={tab.id}
+              data-active={tab.id === 'all' ? 'true' : 'false'}
+              aria-pressed={tab.id === 'all' ? 'true' : 'false'}
+              class={btnVariants}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
     </header>
 
-    <!-- Learning Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" id="learning-grid">
+    <!-- DEFAULT: LIST VIEW (Chronological Ledger) -->
+    <section
+      id="learning-list-container"
+      aria-label="Learning entries list"
+      class="border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+    >
+      <div class="hidden md:grid md:grid-cols-12 gap-4 px-5 py-2.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-alt)]">
+        <div class="md:col-span-2"><TextField type="label" size="sm">Published</TextField></div>
+        <div class="md:col-span-6"><TextField type="label" size="sm">Title &amp; Tags</TextField></div>
+        <div class="md:col-span-2"><TextField type="label" size="sm">Format</TextField></div>
+        <div class="md:col-span-2 text-right"><TextField type="label" size="sm">Read / Open</TextField></div>
+      </div>
+
+      <div id="learning-list" class="divide-y divide-[var(--border-subtle)]">
+        {learningEntries.map((item) => {
+          const domain = getSourceDomain(item.data.sourceUrl);
+          const visual = isVisualEntry(item);
+          const searchIndex = [
+            item.data.title,
+            item.data.description,
+            item.data.category,
+            visual ? 'visual interactive diagram' : '',
+            ['Concept', 'Algorithm', 'System'].includes(item.data.category) ? 'notes note' : '',
+            item.data.category === 'Clipping' ? 'clippings clipping' : '',
+            item.data.author ?? '',
+            ...item.data.tags,
+          ]
+            .join(' ')
+            .toLowerCase();
+
+          return (
+            <article
+              data-category={item.data.category.toLowerCase()}
+              data-visual={visual ? 'true' : 'false'}
+              data-date={item.data.publishedAt}
+              data-title={item.data.title.toLowerCase()}
+              data-read={String(item.data.readTimeMinutes ?? 999)}
+              data-search={searchIndex}
+              class="learning-item learning-row group grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 px-4 sm:px-5 py-4 hover:bg-[var(--bg-surface-subtle)] transition-colors items-start md:items-center"
+            >
+              <!-- Date -->
+              <div class="md:col-span-2 flex items-center justify-between md:block gap-2">
+                <TextField type="small" as="time" class="text-xs">
+                  {item.data.publishedAt}
+                </TextField>
+                <span class="md:hidden">
+                  <span class={badgeVariants({ variant: getCategoryBadgeVariant(item.data.category), size: 'xs' })}>
+                    {item.data.category}
+                  </span>
+                </span>
+              </div>
+
+              <!-- Title, Description & Tags -->
+              <div class="md:col-span-6 min-w-0 space-y-1.5">
+                <h2 class="leading-snug">
+                  <a
+                    href={url(`/learning/${item.id}`)}
+                    class={textVariants({
+                      type: 'heading',
+                      size: 'sm',
+                      className: 'group-hover:text-[var(--accent)] transition-colors no-underline block',
+                    })}
+                  >
+                    {item.data.title}
+                  </a>
+                </h2>
+                <TextField type="body" size="sm" tone="muted" class="line-clamp-2 text-xs sm:text-sm">
+                  {item.data.description}
+                </TextField>
+                <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  {item.data.tags.slice(0, 4).map((tag) => (
+                    <a
+                      href={url(`/learning?q=${encodeURIComponent(tag)}`)}
+                      data-tag-filter={tag.toLowerCase()}
+                      class={tagVariants({
+                        variant: tag.toLowerCase() === 'visual' ? 'active' : 'muted',
+                        className: 'no-underline text-[10px] py-0 px-1.5 hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]',
+                      })}
+                    >
+                      #{tag}
+                    </a>
+                  ))}
+                  {domain && (
+                    <TextField type="small" tone="subtle" class="ml-1 text-[10px]">
+                      {domain}
+                    </TextField>
+                  )}
+                </div>
+              </div>
+
+              <!-- Format Badge (Desktop) -->
+              <div class="hidden md:flex md:col-span-2 flex-wrap items-center gap-1.5">
+                <span class={badgeVariants({ variant: getCategoryBadgeVariant(item.data.category), size: 'sm' })}>
+                  {item.data.category}
+                </span>
+                {visual && item.data.category !== 'Visual' && (
+                  <span class={badgeVariants({ variant: 'orange', size: 'sm' })}>
+                    Visual
+                  </span>
+                )}
+              </div>
+
+              <!-- Read Time & CTA -->
+              <div class="md:col-span-2 flex items-center md:flex-col md:items-end justify-between gap-2">
+                {item.data.readTimeMinutes && (
+                  <TextField type="small" class="text-[11px]">
+                    {item.data.readTimeMinutes} min read
+                  </TextField>
+                )}
+                <a
+                  href={url(`/learning/${item.id}`)}
+                  class={buttonVariants({ variant: visual ? 'primary' : 'ghost', size: 'xs', className: visual ? '' : 'px-0 hover:bg-transparent hover:text-[var(--accent)]' })}
+                >
+                  {visual ? 'Explore →' : 'Read →'}
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- ALTERNATE: CARDS VIEW -->
+    <div id="learning-grid-container" class="hidden">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" id="learning-grid">
       {learningEntries.map((item) => {
         const domain = getSourceDomain(item.data.sourceUrl);
+        const visual = isVisualEntry(item);
+        const searchIndex = [
+          item.data.title,
+          item.data.description,
+          item.data.category,
+          visual ? 'visual interactive diagram' : '',
+          ['Concept', 'Algorithm', 'System'].includes(item.data.category) ? 'notes note' : '',
+          item.data.category === 'Clipping' ? 'clippings clipping' : '',
+          item.data.author ?? '',
+          ...item.data.tags,
+        ]
+          .join(' ')
+          .toLowerCase();
+
         return (
           <article
-            data-reveal=""
             data-category={item.data.category.toLowerCase()}
+            data-visual={visual ? 'true' : 'false'}
+            data-date={item.data.publishedAt}
+            data-title={item.data.title.toLowerCase()}
+            data-read={String(item.data.readTimeMinutes ?? 999)}
+            data-search={searchIndex}
             class={cardVariants({
               variant: 'interactive',
-              className: 'p-6 flex flex-col justify-between learning-card',
+              className: 'p-6 flex flex-col justify-between learning-item learning-card',
             })}
           >
             <div>
               <div class="flex items-center justify-between gap-2 mb-4">
-                <span class={badgeVariants({ variant: getCategoryBadgeVariant(item.data.category), size: 'sm' })}>
-                  {item.data.category}
-                </span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class={badgeVariants({ variant: getCategoryBadgeVariant(item.data.category), size: 'sm' })}>
+                    {item.data.category}
+                  </span>
+                  {visual && item.data.category !== 'Visual' && (
+                    <span class={badgeVariants({ variant: 'orange', size: 'sm' })}>
+                      Visual
+                    </span>
+                  )}
+                </div>
 
                 {item.data.readTimeMinutes && (
                   <span class={tagVariants({ variant: 'muted' })}>
@@ -135,9 +383,13 @@ const btnVariants = filterTabVariants({ size: 'sm', className: 'filter-btn' });
 
               <div class="flex flex-wrap gap-1.5 mb-6">
                 {item.data.tags.map((tag) => (
-                  <span class={tagVariants({ variant: 'muted' })}>
+                  <a
+                    href={url(`/learning?q=${encodeURIComponent(tag)}`)}
+                    data-tag-filter={tag.toLowerCase()}
+                    class={tagVariants({ variant: tag.toLowerCase() === 'visual' ? 'active' : 'muted', className: 'no-underline hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]' })}
+                  >
                     #{tag}
-                  </span>
+                  </a>
                 ))}
               </div>
             </div>
@@ -145,9 +397,9 @@ const btnVariants = filterTabVariants({ size: 'sm', className: 'filter-btn' });
             <div class="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
               <a
                 href={url(`/learning/${item.id}`)}
-                class={buttonVariants({ variant: 'secondary', size: 'sm' })}
+                class={buttonVariants({ variant: visual ? 'primary' : 'secondary', size: 'sm' })}
               >
-                Read {item.data.category} &rarr;
+                {visual ? 'Explore Visual →' : `Read ${item.data.category} →`}
               </a>
 
               <TextField type="small">
@@ -157,34 +409,251 @@ const btnVariants = filterTabVariants({ size: 'sm', className: 'filter-btn' });
           </article>
         );
       })}
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="learning-empty" class={panelVariants({ variant: 'muted', className: 'hidden p-10 text-center space-y-4 mt-6' })}>
+      <TextField type="heading" size="md">No matching learning items</TextField>
+      <TextField type="body" size="sm" tone="muted">
+        Try clearing your search or switching to another learning format tag.
+      </TextField>
+      <div>
+        <button id="learning-reset-all" type="button" class={buttonVariants({ variant: 'secondary', size: 'sm' })}>
+          Reset Filters
+        </button>
+      </div>
     </div>
   </div>
 
   <script>
-    function setupLearningFilters() {
+    function setupLearningHub() {
       const filterContainer = document.getElementById('filter-container');
-      const cards = document.querySelectorAll<HTMLElement>('.learning-card');
-      if (!filterContainer || cards.length === 0) return;
+      const searchInput = document.getElementById('learning-search') as HTMLInputElement | null;
+      const clearBtn = document.getElementById('learning-search-clear');
+      const sortSelect = document.getElementById('learning-sort') as HTMLSelectElement | null;
+      const countEl = document.getElementById('learning-count');
+      const emptyEl = document.getElementById('learning-empty');
+      const resetAllBtn = document.getElementById('learning-reset-all');
+      const listContainer = document.getElementById('learning-list-container');
+      const gridContainer = document.getElementById('learning-grid-container');
+      const listEl = document.getElementById('learning-list');
+      const gridEl = document.getElementById('learning-grid');
+      const viewButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.view-btn'));
+      if (!filterContainer || !listEl || !gridEl) return;
 
-      const buttons = filterContainer.querySelectorAll<HTMLButtonElement>('.filter-btn');
-      buttons.forEach((btn) => {
+      const filterButtons = Array.from(filterContainer.querySelectorAll<HTMLButtonElement>('.filter-btn'));
+      const listRows = Array.from(listEl.querySelectorAll<HTMLElement>('.learning-row'));
+      const gridCards = Array.from(gridEl.querySelectorAll<HTMLElement>('.learning-card'));
+      const total = listRows.length;
+      const validFilters = new Set(filterButtons.map((b) => b.dataset.filter || 'all'));
+      const validSorts = new Set(['newest', 'oldest', 'visual-first', 'quickest', 'title']);
+
+      const params = new URLSearchParams(window.location.search);
+      let activeFilter = params.get('filter')?.toLowerCase() || 'all';
+      if (!validFilters.has(activeFilter)) activeFilter = 'all';
+
+      let activeSort = params.get('sort')?.toLowerCase() || 'newest';
+      if (!validSorts.has(activeSort)) activeSort = 'newest';
+      if (sortSelect) sortSelect.value = activeSort;
+
+      let storedView: string | null = null;
+      try { storedView = localStorage.getItem('learning-view'); } catch {}
+      const paramView = params.get('view')?.toLowerCase();
+      let activeView: 'list' | 'cards' =
+        paramView === 'cards' || paramView === 'list'
+          ? paramView
+          : storedView === 'cards'
+            ? 'cards'
+            : 'list';
+
+      let query = (params.get('q') || '').trim().toLowerCase();
+      if (searchInput) searchInput.value = params.get('q') || '';
+
+      function syncUrl() {
+        const next = new URLSearchParams();
+        if (activeFilter !== 'all') next.set('filter', activeFilter);
+        if (query) next.set('q', query);
+        if (activeSort !== 'newest') next.set('sort', activeSort);
+        if (activeView !== 'list') next.set('view', activeView);
+        const qs = next.toString();
+        window.history.replaceState({}, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
+      }
+
+      function matchesFilter(el: HTMLElement, filter: string) {
+        const cat = el.dataset.category || '';
+        const isVisual = el.dataset.visual === 'true';
+        if (filter === 'all') return true;
+        if (filter === 'visual') return isVisual;
+        if (filter === 'notes') return ['concept', 'algorithm', 'system'].includes(cat);
+        return cat === filter;
+      }
+
+      function compareItems(a: HTMLElement, b: HTMLElement) {
+        const dateA = new Date(a.dataset.date || '1970-01-01').getTime();
+        const dateB = new Date(b.dataset.date || '1970-01-01').getTime();
+        const visualA = a.dataset.visual === 'true' ? 1 : 0;
+        const visualB = b.dataset.visual === 'true' ? 1 : 0;
+        const readA = Number(a.dataset.read || 999);
+        const readB = Number(b.dataset.read || 999);
+        const titleA = a.dataset.title || '';
+        const titleB = b.dataset.title || '';
+
+        if (activeSort === 'oldest') return dateA - dateB;
+        if (activeSort === 'visual-first') return visualB - visualA || dateB - dateA;
+        if (activeSort === 'quickest') return readA - readB || dateB - dateA;
+        if (activeSort === 'title') return titleA.localeCompare(titleB);
+        return dateB - dateA; // newest (default)
+      }
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let animCleanupTimer: number | null = null;
+
+      function animateVisible(items: HTMLElement[], container: HTMLElement | null) {
+        if (reducedMotion || !container) return;
+        if (animCleanupTimer !== null) {
+          window.clearTimeout(animCleanupTimer);
+          animCleanupTimer = null;
+        }
+        items.forEach((el) => {
+          el.classList.remove('learning-enter');
+          el.style.removeProperty('--item-delay');
+        });
+        // Restart animation cleanly for incoming view / reordered items
+        void container.offsetWidth;
+        const visible = items.filter((el) => el.style.display !== 'none');
+        visible.forEach((el, idx) => {
+          el.style.setProperty('--item-delay', `${Math.min(idx, 8) * 35}ms`);
+          el.classList.add('learning-enter');
+        });
+        animCleanupTimer = window.setTimeout(() => {
+          visible.forEach((el) => {
+            el.classList.remove('learning-enter');
+            el.style.removeProperty('--item-delay');
+          });
+        }, 380 + 8 * 35 + 40);
+      }
+
+      function applyState(updateHistory = true, shouldAnimate = false) {
+        // View toggle
+        viewButtons.forEach((b) => {
+          const active = b.dataset.view === activeView;
+          b.dataset.active = active ? 'true' : 'false';
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        listContainer?.classList.toggle('hidden', activeView !== 'list');
+        gridContainer?.classList.toggle('hidden', activeView !== 'cards');
+
+        // Filter buttons
+        filterButtons.forEach((b) => {
+          const active = (b.dataset.filter || 'all') === activeFilter;
+          b.dataset.active = active ? 'true' : 'false';
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        // Sort both containers identically
+        const sortedRows = [...listRows].sort(compareItems);
+        sortedRows.forEach((el) => listEl?.appendChild(el));
+
+        const sortedCards = [...gridCards].sort(compareItems);
+        sortedCards.forEach((el) => gridEl?.appendChild(el));
+
+        // Filter visibility
+        const normalizedQuery = query.replace(/^#/, '');
+        let visibleCount = 0;
+
+        sortedRows.forEach((row) => {
+          const haystack = row.dataset.search || '';
+          const visible = matchesFilter(row, activeFilter) && (!normalizedQuery || haystack.includes(normalizedQuery));
+          row.style.display = visible ? '' : 'none';
+          if (visible) visibleCount++;
+        });
+
+        sortedCards.forEach((card) => {
+          const haystack = card.dataset.search || '';
+          const visible = matchesFilter(card, activeFilter) && (!normalizedQuery || haystack.includes(normalizedQuery));
+          card.style.display = visible ? 'flex' : 'none';
+        });
+
+        if (countEl) countEl.textContent = `Showing ${visibleCount} of ${total}`;
+        if (clearBtn) clearBtn.classList.toggle('hidden', !query);
+        if (emptyEl) emptyEl.classList.toggle('hidden', visibleCount > 0);
+        if (visibleCount === 0) {
+          listContainer?.classList.add('hidden');
+          gridContainer?.classList.add('hidden');
+        } else if (shouldAnimate) {
+          if (activeView === 'list') {
+            animateVisible(sortedRows, listContainer);
+          } else {
+            animateVisible(sortedCards, gridContainer);
+          }
+        }
+        if (updateHistory) syncUrl();
+      }
+
+      viewButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
-          const filter = btn.dataset.filter || 'all';
-          buttons.forEach((b) => {
-            const active = b === btn;
-            b.dataset.active = active ? 'true' : 'false';
-            b.setAttribute('aria-pressed', active ? 'true' : 'false');
-          });
-          cards.forEach((card) => {
-            const cat = card.dataset.category || '';
-            const visible = filter === 'all' || cat === filter;
-            card.style.display = visible ? 'flex' : 'none';
-          });
+          const nextView = btn.dataset.view === 'cards' ? 'cards' : 'list';
+          if (nextView === activeView) return;
+          activeView = nextView;
+          try { localStorage.setItem('learning-view', activeView); } catch {}
+          applyState(true, true);
         });
       });
+
+      sortSelect?.addEventListener('change', () => {
+        activeSort = sortSelect.value || 'newest';
+        applyState(true, true);
+      });
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter || 'all';
+          applyState(true, true);
+        });
+      });
+
+      searchInput?.addEventListener('input', () => {
+        query = searchInput.value.trim().toLowerCase();
+        applyState();
+      });
+
+      clearBtn?.addEventListener('click', () => {
+        query = '';
+        if (searchInput) { searchInput.value = ''; searchInput.focus(); }
+        applyState();
+      });
+
+      resetAllBtn?.addEventListener('click', () => {
+        activeFilter = 'all';
+        activeSort = 'newest';
+        query = '';
+        if (searchInput) searchInput.value = '';
+        if (sortSelect) sortSelect.value = 'newest';
+        applyState(true, true);
+      });
+
+      document.querySelectorAll<HTMLAnchorElement>('[data-tag-filter]').forEach((tagLink) => {
+        tagLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          const tag = tagLink.dataset.tagFilter || '';
+          if (tag === 'visual') {
+            activeFilter = 'visual';
+            query = '';
+            if (searchInput) searchInput.value = '';
+          } else {
+            query = tag;
+            if (searchInput) searchInput.value = tag;
+          }
+          applyState(true, true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      applyState(false, true);
     }
 
-    setupLearningFilters();
-    document.addEventListener('astro:page-load', setupLearningFilters);
+    setupLearningHub();
+    document.addEventListener('astro:page-load', setupLearningHub);
   </script>
 </BaseLayout>

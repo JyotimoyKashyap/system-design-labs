@@ -238,8 +238,8 @@ test("Content Linter: All learning content files adhere strictly to Astro schema
     assert.ok(meta.publishedAt, `Learning ${file} must have a 'publishedAt' date`);
     assert.match(
       meta.category || "Concept",
-      /^(?:Concept|Algorithm|Clipping|System|General)$/,
-      `Learning ${file} category must be 'Concept', 'Algorithm', 'Clipping', 'System', or 'General'`
+      /^(?:Concept|Algorithm|Clipping|System|Visual|General)$/,
+      `Learning ${file} category must be 'Concept', 'Algorithm', 'Clipping', 'System', 'Visual', or 'General'`
     );
   }
 });

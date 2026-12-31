@@ -25,19 +25,19 @@ const { Content, headings } = await render(entry);
   readTimeMinutes={entry.data.readTimeMinutes}
   image={`/og/learning/${entry.id}.png`}
   backLink="/learning"
-  backLabel="Back to All Learning"
+  backLabel="Back to Field Notes"
   headings={headings}
 >
   {entry.data.sourceUrl && (
     <aside class={panelVariants({ variant: 'callout', className: 'mb-8 p-4' })}>
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <span class={badgeVariants({ variant: 'amber', size: 'xs' })}>
-            Source Clipping
+          <span class={badgeVariants({ variant: entry.data.interactive || entry.data.category === 'Visual' ? 'orange' : 'amber', size: 'xs' })}>
+            {entry.data.interactive || entry.data.category === 'Visual' ? 'Interactive Visual Guide' : 'Source Clipping'}
           </span>
           {entry.data.author && (
             <TextField type="body" size="sm" as="span" class="text-xs">
-              Curated from <strong class="text-[var(--ink-primary)]">{entry.data.author}</strong>
+              {entry.data.interactive || entry.data.category === 'Visual' ? 'Based on' : 'Curated from'} <strong class="text-[var(--ink-primary)]">{entry.data.author}</strong>
             </TextField>
           )}
         </div>
