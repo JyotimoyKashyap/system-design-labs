@@ -1,0 +1,96 @@
+---
+title: "Netflix Hystrix: How It Works (Visual Guide)"
+description: "An interactive, step-by-step visual walkthrough of Hystrix: cascading failure isolation, the 9-step command lifecycle, circuit breaker state machine, bulkheads, caching, and collapsing."
+publishedAt: "2026-12-31"
+category: "Visual"
+interactive: true
+tags: ["visual", "resilience", "distributed-systems", "circuit-breaker", "hystrix"]
+readTimeMinutes: 8
+sourceUrl: "https://github.com/Netflix/Hystrix/wiki/How-it-Works"
+author: "Netflix Hystrix Wiki"
+featured: true
+---
+
+import {
+  HystrixCascadingFailure,
+  HystrixFlowchart,
+  HystrixCircuitBreaker,
+  HystrixIsolationLab,
+  HystrixCacheCollapse,
+} from '../../components/learning/HystrixVisualGuide';
+
+In a distributed system, every remote call is a potential point of latency or failure. **Netflix Hystrix** wraps each dependency inside a `HystrixCommand` so one slow downstream service can never take down your entire application.
+
+This visual guide walks through the [Netflix Hystrix "How it Works" wiki](https://github.com/Netflix/Hystrix/wiki/How-it-Works) step by step from the basics.
+
+## Why Hystrix Exists: Cascading Failure
+
+Suppose your web server has **12 container threads** serving three dependencies: **User Profile**, **Recommendations**, and **Watchlist**. Without isolation, if *Recommendations* slows down to 3 seconds, incoming requests pile up and occupy every thread — starving completely healthy features.
+
+Toggle **With Hystrix** below and fire a burst of 12 mixed requests to see how a bulkhead contains the blast radius.
+
+<HystrixCascadingFailure client:load />
+
+## The 9-Step Execution Flow
+
+Every time a `HystrixCommand` or `HystrixObservableCommand` runs, it passes through the same predictable lifecycle. Pick a scenario below (*Happy Path*, *Cache Hit*, *Circuit Open*, *Pool Full*, *Timeout*, or *Exception*) and step through it with **Play** or **Next**.
+
+<HystrixFlowchart client:load />
+
+### Step 02: The Four Execution Methods
+
+All four entry points are built on RxJava `Observable` underneath (even `execute()` simply calls `queue().get()`):
+
+| Method | Style | What It Returns |
+| --- | --- | --- |
+| `execute()` | Blocking | Single response (or throws exception) |
+| `queue()` | Asynchronous | `Future<R>` for the single response |
+| `observe()` | Eager / Hot | `Observable<R>` that starts executing immediately |
+| `toObservable()` | Lazy / Cold | `Observable<R>` that executes only when subscribed |
+
+> **Subtle exception rule:** Throwing `HystrixBadRequestException` (for client-side errors like bad input) bypasses `getFallback()` and does **not** count against circuit breaker health.
+
+## Circuit Breaker State Machine
+
+Like your home's electrical breaker, Hystrix stops hammering a broken dependency once errors spike past a threshold. By default, a circuit trips from **CLOSED** to **OPEN** when both conditions hold inside a rolling 10-second window:
+
+1. **Volume gate:** At least **20 requests** (`requestVolumeThreshold`).
+2. **Error rate:** At least **50% failures** (`errorThresholdPercentage`).
+
+After tripping **OPEN**, it rejects calls straight to `getFallback()` for **5 seconds** (`sleepWindowInMilliseconds`), then enters **HALF-OPEN** to allow **one probe request** to test recovery.
+
+<HystrixCircuitBreaker client:load />
+
+## Bulkhead Isolation: Thread Pool vs Semaphore
+
+Ships divide their hull into watertight **bulkheads** so one breach cannot sink the entire vessel. Hystrix offers two isolation modes:
+
+<HystrixIsolationLab client:load />
+
+| Dimension | Thread Pool (Default) | Semaphore |
+| --- | --- | --- |
+| Execution thread | Separate Hystrix worker thread | Calling (Tomcat) thread |
+| True timeout interruption | Yes — caller walks away on timeout | No — caller blocks on slow I/O |
+| Overhead | Small (~1ms handoff / context switch) | Near-zero (atomic counter) |
+| Best suited for | Remote HTTP, RPC, DB, third-party APIs | Fast in-memory caches / non-network calls |
+
+> **Golden rule on queues:** Keep thread-pool queues tiny or disabled (`maxQueueSize = -1` uses a `SynchronousQueue`). Huge queues only hide latency and let requests expire while waiting in line.
+
+## Request Caching & Request Collapsing
+
+Beyond fault tolerance, Hystrix also eliminates redundant network traffic:
+
+- **Request Caching** deduplicates identical calls within a **single HTTP request** (`HystrixRequestContext`) — it is not a global shared cache.
+- **Request Collapsing** (`HystrixCollapser`) waits a short window (default **10ms**) and merges concurrent individual lookups into one batched dependency call.
+
+<HystrixCacheCollapse client:load />
+
+## One-Glance Cheat Sheet
+
+| Concept | Core Idea | Key Default / API |
+| --- | --- | --- |
+| **Command Wrapper** | Isolate every dependency call | `HystrixCommand` / `HystrixObservableCommand` |
+| **Circuit Breaker** | Stop calling failing services automatically | `20` req · `50%` errors · `5s` sleep |
+| **Bulkheads** | Limit blast radius per dependency | Thread pool (default) or Semaphore |
+| **Graceful Fallback** | Return safe defaults instead of crashing | `getFallback()` / `resumeWithFallback()` |
+| **Reuse & Batch** | Skip duplicates and merge concurrent calls | Request Cache & `HystrixCollapser` |

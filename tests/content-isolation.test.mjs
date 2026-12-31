@@ -26,7 +26,7 @@ test("Content Isolation: LLD pages strictly link only to LLD hierarchy and omit 
 
   const content = fs.readFileSync(lldSlugPage, "utf8");
   assert.match(content, /backLink="\/lld"/i, "LLD page backLink must point to /lld");
-  assert.match(content, /backLabel="Back to All LLD"/i, "LLD page backLabel must be 'Back to All LLD'");
+  assert.match(content, /backLabel="Back to Specs"/i, "LLD page backLabel must be 'Back to Specs'");
   assert.ok(!content.includes("/labs/"), "LLD page must not inject forced lab links");
   assert.ok(!content.includes("/notes/"), "LLD page must not inject forced note links");
   assert.ok(!content.includes("launchAppLink"), "LLD page must not include launchAppLink / Full Lab link");
@@ -38,7 +38,7 @@ test("Content Isolation: Learning pages strictly link only to learning hierarchy
 
   const content = fs.readFileSync(learningSlugPage, "utf8");
   assert.match(content, /backLink="\/learning"/i, "Learning page backLink must point to /learning");
-  assert.match(content, /backLabel="Back to All Learning"/i, "Learning page backLabel must be 'Back to All Learning'");
+  assert.match(content, /backLabel="Back to Field Notes"/i, "Learning page backLabel must be 'Back to Field Notes'");
   assert.ok(!content.includes("/labs/"), "Learning page must not inject forced lab links");
   assert.ok(!content.includes("/notes/"), "Learning page must not inject forced note links");
   assert.ok(!content.includes("/lld/"), "Learning page must not inject forced LLD links");

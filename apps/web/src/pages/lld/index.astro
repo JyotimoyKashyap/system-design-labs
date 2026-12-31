@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TextField from '../../components/TextField.astro';
 import { getCollection } from 'astro:content';
-import { buttonVariants, cardVariants, badgeVariants, tagVariants, textVariants } from '@repo/ui';
+import { buttonVariants, cardVariants, tagVariants, textVariants } from '@repo/ui';
 import { url } from '../../utils/url';
 
 const lldList = (await getCollection('lld')).sort(
@@ -11,8 +11,8 @@ const lldList = (await getCollection('lld')).sort(
 ---
 
 <BaseLayout
-  title="Low-Level Design (LLD) • Jyotimoy Kashyap"
-  description="Production-grade object-oriented low-level design patterns, thread-safe caches, and event-driven architectures."
+  title="Specs • Jyotimoy Kashyap"
+  description="Production-grade object-oriented design specs, thread-safe caches, and event-driven architectures."
   image="/og/sections/lld.png"
 >
   <div class="w-full">
@@ -28,7 +28,7 @@ const lldList = (await getCollection('lld')).sort(
         </TextField>
       </div>
       <TextField type="heading" size="hero" class="mb-3">
-        Low-Level Design (LLD)
+        Specs
       </TextField>
       <TextField type="subheading" as="p" class="max-w-2xl">
         Clean interfaces, extensible domain models, and high-concurrency patterns modeled from first principles in Java and TypeScript.
@@ -40,15 +40,6 @@ const lldList = (await getCollection('lld')).sort(
       {lldList.map((item) => (
         <article data-reveal="" class={cardVariants({ variant: 'interactive', className: 'p-6' })}>
           <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <span class={badgeVariants({ variant: 'secondary', size: 'sm' })}>
-                {item.data.language}
-              </span>
-              <span class={tagVariants({ variant: 'muted' })}>
-                {item.data.difficulty}
-              </span>
-            </div>
-
             <h2 class="mb-2.5">
               <a
                 href={url(`/lld/${item.id}`)}

@@ -49,11 +49,12 @@ const learning = defineCollection({
     title: z.string(),
     description: z.string(),
     publishedAt: z.string(),
-    category: z.enum(['Concept', 'Algorithm', 'Clipping', 'System', 'General']).default('Concept'),
+    category: z.enum(['Concept', 'Algorithm', 'Clipping', 'System', 'Visual', 'General']).default('Concept'),
     tags: z.array(z.string()).default([]),
     readTimeMinutes: z.number().optional(),
     sourceUrl: z.string().optional(),
     author: z.string().optional(),
+    interactive: z.boolean().default(false),
     featured: z.boolean().default(false),
   }),
 });

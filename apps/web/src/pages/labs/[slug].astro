@@ -45,12 +45,15 @@ const { lab } = Astro.props;
           <TextField type="heading" size="sm" as="h1" class="leading-none max-sm:truncate">
             {lab.data.title}
           </TextField>
+          <span class={badgeVariants({ variant: 'amber', size: 'xs', className: 'shrink-0' })}>
+            Experimental
+          </span>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
         <TextField type="small" class="hidden md:inline">
-          Interactive Simulation
+          Under Review
         </TextField>
         <a
           href={url(`/labs/${lab.data.id}/docs`)}
