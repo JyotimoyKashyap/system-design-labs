@@ -1,0 +1,36 @@
+---
+import { buildStampMatrix } from '../utils/hashStamp';
+
+interface Props {
+  slug: string;
+  size?: number;
+}
+
+const { slug, size = 24 } = Astro.props;
+const { cells, hue } = buildStampMatrix(slug);
+---
+
+<span
+  style={`--stamp-hue: ${hue};`}
+  class="hash-stamp-box inline-flex items-center justify-center w-9 h-9 p-1.5 rounded-none border shrink-0"
+  aria-hidden="true"
+>
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 100 100"
+    class="block shrink-0"
+    aria-hidden="true"
+  >
+    {cells.map((cell) => (
+      <rect
+        x={cell.x}
+        y={cell.y}
+        width={cell.size}
+        height={cell.size}
+        fill={cell.active ? hue : 'var(--border-subtle)'}
+        opacity={cell.active ? '0.9' : '0.38'}
+      />
+    ))}
+  </svg>
+</span>
