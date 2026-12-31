@@ -951,9 +951,11 @@ function discoverKnowledgeVault({ processedLearning }) {
       category = 'Algorithm';
     } else if (topFolder === 'concepts') {
       category = 'Concept';
+    } else if (topFolder === 'visual' || topFolder === 'visuals') {
+      category = 'Visual';
     } else if (topFolder === 'systems') {
       category = 'System';
-    } else if (metadata.category && ['Concept', 'Algorithm', 'Clipping', 'System'].includes(metadata.category)) {
+    } else if (metadata.category && ['Concept', 'Algorithm', 'Clipping', 'System', 'Visual'].includes(metadata.category)) {
       category = metadata.category;
     }
 
@@ -963,8 +965,9 @@ function discoverKnowledgeVault({ processedLearning }) {
       extractParagraph(content) ||
       `Exploration of ${title} in systems engineering.`;
 
-    // Target doc path
-    const targetDocPath = path.join(CONTENT_LEARNING_DIR, `${slug}.md`);
+    // Preserve source extension (.mdx for interactive visual essays)
+    const sourceExt = path.extname(filePath).toLowerCase() === '.mdx' ? '.mdx' : '.md';
+    const targetDocPath = path.join(CONTENT_LEARNING_DIR, `${slug}${sourceExt}`);
     const existingDate = getExistingPublishedAt(targetDocPath);
 
     // Published date helper to handle empty array/string fallbacks gracefully
@@ -1086,6 +1089,9 @@ function discoverKnowledgeVault({ processedLearning }) {
     }
     if (author) {
       frontmatterLines.push(`author: "${author.replace(/"/g, '\\"')}"`);
+    }
+    if (metadata.interactive || category === 'Visual') {
+      frontmatterLines.push(`interactive: true`);
     }
     frontmatterLines.push(`featured: ${Boolean(metadata.featured)}`);
     frontmatterLines.push('---');
