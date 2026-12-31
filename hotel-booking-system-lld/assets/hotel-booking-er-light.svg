@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 724" width="1200" height="724" role="img" aria-label="Hotel Booking System Domain ER Model (Light)">
+  <defs>
+    <marker id="er-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#302f2c" />
+    </marker>
+    <marker id="er-arr-r" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b43f3f" />
+    </marker>
+  </defs>
+
+  <!-- Warm Paper Canvas -->
+  <rect x="0" y="0" width="1200" height="724" fill="#faf9f5" />
+
+  <!-- Title -->
+  <text x="44" y="42" font-family="'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="600" fill="#181817">Domain ER Model — Core Tables &amp; Relationships</text>
+  <text x="44" y="64" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, monospace" font-size="11" fill="#5e5d58" letter-spacing="1.2">SUPPLY (1:N) · DEMAND &amp; OPTIMISTIC LOCKING · IMMUTABLE SNAPSHOTS &amp; AUDIT</text>
+
+  <!-- Subtle Row Zone Labels -->
+  <rect x="32" y="84" width="1136" height="186" rx="8" fill="#eef2f5" fill-opacity="0.5" stroke="#2f5d8c" stroke-width="1" stroke-dasharray="5 4" />
+  <rect x="32" y="286" width="1136" height="218" rx="8" fill="#f7f2e4" fill-opacity="0.45" stroke="#b8860b" stroke-width="1" stroke-dasharray="5 4" />
+  <rect x="32" y="520" width="1136" height="178" rx="8" fill="#edf4ef" fill-opacity="0.5" stroke="#2e6f57" stroke-width="1" stroke-dasharray="5 4" />
+
+  <!-- Table: owners -->
+  <rect x="52" y="106" width="276" height="132" rx="6" fill="#ffffff" stroke="#2f5d8c" stroke-width="1.8" />
+  <rect x="52" y="106" width="276" height="34" rx="6" fill="#eef2f5" />
+  <rect x="52" y="128" width="276" height="12" fill="#eef2f5" />
+  <line x1="52" y1="140" x2="328" y2="140" stroke="#2f5d8c" stroke-width="1.2" />
+  <text x="190" y="128" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="600" fill="#181817">owners</text>
+  <text x="68" y="164" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">id</text><text x="312" y="164" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#2f5d8c">VARCHAR · PK</text>
+  <text x="68" y="187" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">name</text><text x="312" y="187" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#5e5d58">VARCHAR</text>
+  <text x="68" y="210" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">email</text><text x="312" y="210" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#c2593f">VARCHAR · UK</text>
+
+  <!-- Table: properties -->
+  <rect x="438" y="100" width="304" height="154" rx="6" fill="#ffffff" stroke="#2f5d8c" stroke-width="1.8" />
+  <rect x="438" y="100" width="304" height="34" rx="6" fill="#eef2f5" />
+  <rect x="438" y="122" width="304" height="12" fill="#eef2f5" />
+  <line x1="438" y1="134" x2="742" y2="134" stroke="#2f5d8c" stroke-width="1.2" />
+  <text x="590" y="122" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="600" fill="#181817">properties</text>
+  <text x="454" y="157" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">id</text><text x="726" y="157" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#2f5d8c">VARCHAR · PK</text>
+  <text x="454" y="179" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">owner_id</text><text x="726" y="179" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#b8860b">FK → owners</text>
+  <text x="454" y="201" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">city · locality</text><text x="726" y="201" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#5e5d58">VARCHAR</text>
+  <text x="454" y="223" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">star_rating</text><text x="726" y="223" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#5e5d58">INT</text>
+
+  <!-- Table: room_types -->
+  <rect x="852" y="100" width="296" height="154" rx="6" fill="#ffffff" stroke="#2f5d8c" stroke-width="1.8" />
+  <rect x="852" y="100" width="296" height="34" rx="6" fill="#eef2f5" />
+  <rect x="852" y="122" width="296" height="12" fill="#eef2f5" />
+  <line x1="852" y1="134" x2="1148" y2="134" stroke="#2f5d8c" stroke-width="1.2" />
+  <text x="1000" y="122" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="600" fill="#181817">room_types</text>
+  <text x="868" y="157" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">id</text><text x="1132" y="157" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#2f5d8c">VARCHAR · PK</text>
+  <text x="868" y="179" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">property_id</text><text x="1132" y="179" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#b8860b">FK → properties</text>
+  <text x="868" y="201" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">max_guests · total_inv</text><text x="1132" y="201" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#5e5d58">INT</text>
+  <text x="868" y="223" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">base_price_per_night</text><text x="1132" y="223" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#5e5d58">DECIMAL</text>
+
+  <!-- Table: users -->
+  <rect x="52" y="328" width="276" height="132" rx="6" fill="#ffffff" stroke="#181817" stroke-width="1.8" />
+  <rect x="52" y="328" width="276" height="34" rx="6" fill="#f2f0e8" />
+  <rect x="52" y="350" width="276" height="12" fill="#f2f0e8" />
+  <line x1="52" y1="362" x2="328" y2="362" stroke="#181817" stroke-width="1.2" />
+  <text x="190" y="350" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="600" fill="#181817">users</text>
+  <text x="68" y="386" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">id</text><text x="312" y="386" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#2f5d8c">VARCHAR · PK</text>
+  <text x="68" y="409" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">name</text><text x="312" y="409" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#5e5d58">VARCHAR</text>
+  <text x="68" y="432" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">email</text><text x="312" y="432" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#c2593f">VARCHAR · UK</text>
+
+  <!-- Table: bookings -->
+  <rect x="438" y="298" width="304" height="194" rx="6" fill="#ffffff" stroke="#b8860b" stroke-width="2" />
+  <rect x="438" y="298" width="304" height="34" rx="6" fill="#f7f2e4" />
+  <rect x="438" y="320" width="304" height="12" fill="#f7f2e4" />
+  <line x1="438" y1="332" x2="742" y2="332" stroke="#b8860b" stroke-width="1.2" />
+  <text x="590" y="320" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="600" fill="#181817">bookings</text>
+  <text x="454" y="355" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">id</text><text x="726" y="355" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#2f5d8c">VARCHAR · PK</text>
+  <text x="454" y="376" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">user_id · room_type_id</text><text x="726" y="376" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#b8860b">FK</text>
+  <text x="454" y="397" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">check_in · check_out</text><text x="726" y="397" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#5e5d58">DATE [in, out)</text>
+  <text x="454" y="418" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">rooms_booked · total_amt</text><text x="726" y="418" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#5e5d58">INT · DECIMAL</text>
+  <text x="454" y="439" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">status</text><text x="726" y="439" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#5e5d58">VARCHAR</text>
+  <text x="454" y="460" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600" fill="#b43f3f">version</text><text x="726" y="460" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="600" fill="#b43f3f">BIGINT · @Version</text>
+
+  <!-- Table: room_inventory -->
+  <rect x="852" y="316" width="296" height="156" rx="6" fill="#f8ecec" stroke="#b43f3f" stroke-width="2" />
+  <rect x="852" y="316" width="296" height="34" rx="6" fill="#f2dada" />
+  <rect x="852" y="338" width="296" height="12" fill="#f2dada" />
+  <line x1="852" y1="350" x2="1148" y2="350" stroke="#b43f3f" stroke-width="1.2" />
+  <text x="1000" y="338" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="600" fill="#181817">room_inventory</text>
+  <text x="868" y="373" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">id</text><text x="1132" y="373" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#2f5d8c">VARCHAR · PK</text>
+  <text x="868" y="395" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">room_type_id · stay_date</text><text x="1132" y="395" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#c2593f">FK · UK pair</text>
+  <text x="868" y="417" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">booked_rooms</text><text x="1132" y="417" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#5e5d58">INT</text>
+  <text x="868" y="439" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600" fill="#b43f3f">version</text><text x="1132" y="439" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="600" fill="#b43f3f">BIGINT · @Version</text>
+
+  <!-- Table: booking_guests -->
+  <rect x="52" y="556" width="276" height="122" rx="6" fill="#ffffff" stroke="#2e6f57" stroke-width="1.8" />
+  <rect x="52" y="556" width="276" height="34" rx="6" fill="#edf4ef" />
+  <rect x="52" y="578" width="276" height="12" fill="#edf4ef" />
+  <line x1="52" y1="590" x2="328" y2="590" stroke="#2e6f57" stroke-width="1.2" />
+  <text x="190" y="578" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="600" fill="#181817">booking_guests</text>
+  <text x="68" y="614" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">id</text><text x="312" y="614" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#2f5d8c">VARCHAR · PK</text>
+  <text x="68" y="636" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">booking_id</text><text x="312" y="636" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#b8860b">FK → bookings</text>
+  <text x="68" y="658" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#5e5d58">1..N staying guest snapshot</text>
+
+  <!-- Table: payments -->
+  <rect x="438" y="544" width="304" height="142" rx="6" fill="#ffffff" stroke="#2e6f57" stroke-width="1.8" />
+  <rect x="438" y="544" width="304" height="34" rx="6" fill="#edf4ef" />
+  <rect x="438" y="566" width="304" height="12" fill="#edf4ef" />
+  <line x1="438" y1="578" x2="742" y2="578" stroke="#2e6f57" stroke-width="1.2" />
+  <text x="590" y="566" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="600" fill="#181817">payments</text>
+  <text x="454" y="601" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">id · booking_id</text><text x="726" y="601" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#2f5d8c">PK · FK</text>
+  <text x="454" y="623" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600" fill="#c2593f">idempotency_key</text><text x="726" y="623" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#c2593f">VARCHAR · UK</text>
+  <text x="454" y="645" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">method</text><text x="726" y="645" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#5e5d58">CARD|UPI|WALLET</text>
+  <text x="454" y="667" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">status</text><text x="726" y="667" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#5e5d58">VARCHAR</text>
+
+  <!-- Table: cancellations -->
+  <rect x="852" y="550" width="296" height="132" rx="6" fill="#ffffff" stroke="#2e6f57" stroke-width="1.8" />
+  <rect x="852" y="550" width="296" height="34" rx="6" fill="#edf4ef" />
+  <rect x="852" y="572" width="296" height="12" fill="#edf4ef" />
+  <line x1="852" y1="584" x2="1148" y2="584" stroke="#2e6f57" stroke-width="1.2" />
+  <text x="1000" y="572" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="600" fill="#181817">cancellations</text>
+  <text x="868" y="608" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">id · booking_id</text><text x="1132" y="608" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#c2593f">PK · FK, UK</text>
+  <text x="868" y="630" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">refund_amount</text><text x="1132" y="630" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#5e5d58">DECIMAL</text>
+  <text x="868" y="652" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">policy_applied</text><text x="1132" y="652" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#5e5d58">VARCHAR</text>
+
+  <!-- Relationship Arrows -->
+  <path d="M 328 172 L 434 172" fill="none" stroke="#302f2c" stroke-width="1.6" marker-end="url(#er-arr)" />
+  <rect x="352" y="153" width="60" height="16" rx="2" fill="#faf9f5" />
+  <text x="382" y="164" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#2f5d8c">1:N owns</text>
+
+  <path d="M 742 172 L 848 172" fill="none" stroke="#302f2c" stroke-width="1.6" marker-end="url(#er-arr)" />
+  <rect x="763" y="153" width="68" height="16" rx="2" fill="#faf9f5" />
+  <text x="797" y="164" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#2f5d8c">1:N offers</text>
+
+  <path d="M 1000 254 L 1000 312" fill="none" stroke="#b43f3f" stroke-width="1.8" marker-end="url(#er-arr-r)" />
+  <rect x="960" y="274" width="80" height="16" rx="2" fill="#faf9f5" />
+  <text x="1000" y="285" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="600" fill="#b43f3f">1:N tracks</text>
+
+  <path d="M 328 394 L 434 394" fill="none" stroke="#302f2c" stroke-width="1.6" marker-end="url(#er-arr)" />
+  <rect x="344" y="375" width="76" height="16" rx="2" fill="#faf9f5" />
+  <text x="382" y="386" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#302f2c">1:N creates</text>
+
+  <path d="M 852 232 L 802 232 Q 794 232 794 240 L 794 334 Q 794 342 786 342 L 746 342" fill="none" stroke="#302f2c" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#er-arr)" />
+  <text x="802" y="284" font-family="'JetBrains Mono', monospace" font-size="9" fill="#5e5d58">1:N</text>
+
+  <path d="M 500 492 L 500 508 Q 500 516 492 516 L 198 516 Q 190 516 190 524 L 190 552" fill="none" stroke="#302f2c" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#er-arr)" />
+  <rect x="294" y="507" width="84" height="16" rx="2" fill="#faf9f5" />
+  <text x="336" y="518" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#2e6f57">1:N includes</text>
+
+  <path d="M 590 492 L 590 540" fill="none" stroke="#302f2c" stroke-width="1.5" marker-end="url(#er-arr)" />
+  <rect x="542" y="507" width="96" height="16" rx="2" fill="#faf9f5" />
+  <text x="590" y="518" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#2e6f57">1:N settled_by</text>
+
+  <path d="M 680 492 L 680 508 Q 680 516 688 516 L 992 516 Q 1000 516 1000 524 L 1000 546" fill="none" stroke="#302f2c" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#er-arr)" />
+  <rect x="782" y="507" width="124" height="16" rx="2" fill="#faf9f5" />
+  <text x="844" y="518" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#2e6f57">1:0..1 cancelled_via</text>
+</svg>

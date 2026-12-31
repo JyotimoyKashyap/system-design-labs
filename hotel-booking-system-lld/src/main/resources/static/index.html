@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <title>Hotel Booking LLD · Flow Tester</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+
+    <!-- Masthead Header -->
+    <header class="masthead">
+      <div class="masthead-left">
+        <div class="brand-spine" aria-hidden="true"></div>
+        <div class="masthead-copy">
+          <div class="eyebrow">Hotel Booking System LLD · Interactive Workbench</div>
+          <h1 class="display-title">Flow Tester Console</h1>
+          <p class="masthead-deck">
+            Exercise all 8 REST endpoints end-to-end against Spring Boot (<span class="mono">:8080</span>) with live session tracking, idempotency replay, and concurrency race probes.
+          </p>
+        </div>
+      </div>
+
+      <div class="masthead-actions">
+        <button id="btnSeedData" class="btn btn-primary" type="button">Seed Sample Data</button>
+        <button id="btnThemeToggle" class="btn btn-outline icon-btn" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <span class="theme-icon-light" aria-hidden="true">☾ Dark</span>
+          <span class="theme-icon-dark" aria-hidden="true">☀ Light</span>
+        </button>
+        <button id="btnClearSession" class="btn btn-outline" type="button" title="Clear localStorage session ledger">Reset Ledger</button>
+      </div>
+    </header>
+
+    <!-- Primary Tab Strip -->
+    <nav class="tab-bar" aria-label="Workflow steps">
+      <div class="tablist" role="tablist" aria-label="Hotel booking workflow">
+        <button id="tab-setup" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panel-setup" tabindex="0">
+          <span class="tab-index">01</span> Setup
+        </button>
+        <button id="tab-search" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-search" tabindex="-1">
+          <span class="tab-index">02</span> Search
+        </button>
+        <button id="tab-book" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-book" tabindex="-1">
+          <span class="tab-index">03</span> Book
+        </button>
+        <button id="tab-pay" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-pay" tabindex="-1">
+          <span class="tab-index">04</span> Pay
+        </button>
+        <button id="tab-cancel" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-cancel" tabindex="-1">
+          <span class="tab-index">05</span> Cancel
+        </button>
+      </div>
+      <a class="tab-ext-link" href="/h2-console" target="_blank" rel="noopener noreferrer">H2 Console ↗</a>
+    </nav>
+
+    <!-- Live Status Banner -->
+    <div id="statusNotice" class="status-notice" role="status" aria-live="polite" hidden></div>
+
+    <!-- Main 2-Column Editorial Workspace -->
+    <div class="workspace-grid">
+      <main class="workspace-main">
+
+        <!-- 01 · SETUP -->
+        <section id="panel-setup" class="tab-panel" role="tabpanel" aria-labelledby="tab-setup">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">Step 01 · Supply &amp; Demand Onboarding</div>
+              <h2 class="section-title">Users, Owners &amp; Properties</h2>
+            </div>
+            <span class="mono-meta">POST /api/users · /owners · /properties</span>
+          </div>
+
+          <div class="two-col-cards">
+            <!-- Create User -->
+            <form id="formUser" class="card form-stack">
+              <div class="card-head">
+                <h3 class="card-title">Register Booker User</h3>
+                <span class="badge">Demand</span>
+              </div>
+              <label class="field">
+                <span class="field-label">Full Name</span>
+                <input name="name" type="text" required placeholder="Aarav Mehta" value="Aarav Mehta" />
+              </label>
+              <label class="field">
+                <span class="field-label">Email</span>
+                <input name="email" type="email" required placeholder="aarav@example.com" value="aarav@example.com" />
+              </label>
+              <label class="field">
+                <span class="field-label">Phone</span>
+                <input name="phone" type="tel" required placeholder="+91-9876543210" value="+91-9876543210" />
+              </label>
+              <button type="submit" class="btn btn-primary">Create User</button>
+            </form>
+
+            <!-- Create Owner -->
+            <form id="formOwner" class="card form-stack">
+              <div class="card-head">
+                <h3 class="card-title">Register Property Owner</h3>
+                <span class="badge badge-accent">Supply (1:N)</span>
+              </div>
+              <label class="field">
+                <span class="field-label">Owner / Chain Name</span>
+                <input name="name" type="text" required placeholder="Deccan Hospitality Group" value="Deccan Hospitality Group" />
+              </label>
+              <label class="field">
+                <span class="field-label">Email</span>
+                <input name="email" type="email" required placeholder="ops@deccanhotels.com" value="ops@deccanhotels.com" />
+              </label>
+              <label class="field">
+                <span class="field-label">Phone</span>
+                <input name="phone" type="tel" required placeholder="+91-9123456789" value="+91-9123456789" />
+              </label>
+              <button type="submit" class="btn btn-primary">Create Owner</button>
+            </form>
+          </div>
+
+          <!-- Add Property -->
+          <form id="formProperty" class="card form-stack">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Onboard Property &amp; Room Types</h3>
+                <p class="field-hint">Single hotel or multi-property chain share the same endpoint: <code class="inline-code">POST /api/owners/{ownerId}/properties</code>.</p>
+              </div>
+              <span class="badge">Address + Inventory</span>
+            </div>
+
+            <div class="grid-3">
+              <label class="field">
+                <span class="field-label">Owner</span>
+                <select id="propOwnerSelect" name="ownerId" required></select>
+              </label>
+              <label class="field">
+                <span class="field-label">Property Name</span>
+                <input name="name" type="text" required placeholder="The Banyan Courtyard" value="The Banyan Courtyard" />
+              </label>
+              <label class="field">
+                <span class="field-label">Star Rating (1–5)</span>
+                <input name="starRating" type="number" min="1" max="5" required value="5" />
+              </label>
+            </div>
+
+            <div class="grid-3">
+              <label class="field">
+                <span class="field-label">Street Address (street_address)</span>
+                <input name="streetAddress" type="text" required value="12 Road No. 1, Banjara Hills" />
+              </label>
+              <label class="field">
+                <span class="field-label">Landmark (optional)</span>
+                <input name="landmark" type="text" value="Near KBR Park" />
+              </label>
+              <label class="field">
+                <span class="field-label">Locality (normalized lowercase)</span>
+                <input name="locality" type="text" value="Banjara Hills" />
+              </label>
+            </div>
+
+            <div class="grid-2">
+              <label class="field">
+                <span class="field-label">City (normalized lowercase)</span>
+                <input name="city" type="text" required value="Hyderabad" />
+              </label>
+              <label class="field">
+                <span class="field-label">Pincode</span>
+                <input name="pincode" type="text" required value="500034" />
+              </label>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Property Amenities (normalized uppercase)</span>
+              <div class="chip-row" id="propAmenityChips">
+                <label class="chip-check"><input type="checkbox" value="WIFI" checked /> WIFI</label>
+                <label class="chip-check"><input type="checkbox" value="POOL" checked /> POOL</label>
+                <label class="chip-check"><input type="checkbox" value="PARKING" checked /> PARKING</label>
+                <label class="chip-check"><input type="checkbox" value="SPA" /> SPA</label>
+                <label class="chip-check"><input type="checkbox" value="GYM" /> GYM</label>
+                <label class="chip-check"><input type="checkbox" value="BREAKFAST" /> BREAKFAST</label>
+              </div>
+            </div>
+
+            <div class="sub-block">
+              <div class="sub-block-head">
+                <span class="field-label">Room Types</span>
+                <button id="btnAddRoomTypeRow" class="btn btn-outline btn-sm" type="button">+ Add Room Type</button>
+              </div>
+              <div id="roomTypeRows" class="stack-sm"></div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Onboard Property</button>
+              <span class="field-hint">Tip: Use <strong>Seed Sample Data</strong> above to create 1 booker, 2 owners, and 3 properties in one click.</span>
+            </div>
+          </form>
+        </section>
+
+        <!-- 02 · SEARCH -->
+        <section id="panel-search" class="tab-panel" role="tabpanel" aria-labelledby="tab-search" hidden>
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">Step 02 · Discovery &amp; Pluggable Filters</div>
+              <h2 class="section-title">Search Available Properties</h2>
+            </div>
+            <span class="mono-meta">GET /api/search</span>
+          </div>
+
+          <form id="formSearch" class="card form-stack">
+            <div class="grid-4">
+              <label class="field">
+                <span class="field-label">City or Locality (q)</span>
+                <input id="searchQ" name="q" type="text" required value="Hyderabad" placeholder="Hyderabad / Goa" />
+              </label>
+              <label class="field">
+                <span class="field-label">Check-in (from)</span>
+                <input id="searchFrom" name="from" type="date" required />
+              </label>
+              <label class="field">
+                <span class="field-label">Check-out (to)</span>
+                <input id="searchTo" name="to" type="date" required />
+              </label>
+              <label class="field">
+                <span class="field-label">Guests</span>
+                <input id="searchGuests" name="guests" type="number" min="1" required value="2" />
+              </label>
+            </div>
+
+            <div class="grid-4">
+              <label class="field">
+                <span class="field-label">Min Price / Night</span>
+                <input name="minPrice" type="number" min="0" step="0.01" placeholder="Optional" />
+              </label>
+              <label class="field">
+                <span class="field-label">Max Price / Night</span>
+                <input name="maxPrice" type="number" min="0" step="0.01" placeholder="Optional" />
+              </label>
+              <label class="field">
+                <span class="field-label">Min Star Rating</span>
+                <select name="starRating">
+                  <option value="">Any</option>
+                  <option value="5">5 Stars</option>
+                  <option value="4">4+ Stars</option>
+                  <option value="3">3+ Stars</option>
+                  <option value="2">2+ Stars</option>
+                  <option value="1">1+ Star</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Extra Filter (k=v)</span>
+                <input name="extraFilter" type="text" placeholder="e.g. minRooms=2" />
+              </label>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Required Property Amenities</span>
+              <div class="chip-row" id="searchAmenityChips">
+                <label class="chip-check"><input type="checkbox" value="WIFI" /> WIFI</label>
+                <label class="chip-check"><input type="checkbox" value="POOL" /> POOL</label>
+                <label class="chip-check"><input type="checkbox" value="PARKING" /> PARKING</label>
+                <label class="chip-check"><input type="checkbox" value="SPA" /> SPA</label>
+                <label class="chip-check"><input type="checkbox" value="GYM" /> GYM</label>
+                <label class="chip-check"><input type="checkbox" value="BREAKFAST" /> BREAKFAST</label>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Search Availability</button>
+              <span class="field-hint">Uses half-open <code class="inline-code">[from, to)</code> and bottleneck <code class="inline-code">MAX(booked_rooms)</code>.</span>
+            </div>
+          </form>
+
+          <div id="searchResults" class="stack-md">
+            <div class="empty-state">Run a search above to inspect available properties and per-night room inventory.</div>
+          </div>
+        </section>
+
+        <!-- 03 · BOOK -->
+        <section id="panel-book" class="tab-panel" role="tabpanel" aria-labelledby="tab-book" hidden>
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">Step 03 · Atomic Inventory Hold</div>
+              <h2 class="section-title">Create &amp; Inspect Bookings</h2>
+            </div>
+            <span class="mono-meta">POST /api/bookings · GET /api/bookings/{id}</span>
+          </div>
+
+          <form id="formBooking" class="card form-stack">
+            <div class="grid-3">
+              <label class="field">
+                <span class="field-label">Booker (userId)</span>
+                <select id="bookUserSelect" name="userId" required></select>
+              </label>
+              <label class="field">
+                <span class="field-label">Property</span>
+                <select id="bookPropertySelect" name="propertyId" required></select>
+              </label>
+              <label class="field">
+                <span class="field-label">Room Type</span>
+                <select id="bookRoomTypeSelect" name="roomTypeId" required></select>
+              </label>
+            </div>
+
+            <div class="grid-3">
+              <label class="field">
+                <span class="field-label">Check-in</span>
+                <input id="bookCheckIn" name="checkIn" type="date" required />
+              </label>
+              <label class="field">
+                <span class="field-label">Check-out (max 90 nights)</span>
+                <input id="bookCheckOut" name="checkOut" type="date" required />
+              </label>
+              <label class="field">
+                <span class="field-label">Rooms Requested</span>
+                <input id="bookRooms" name="roomsRequested" type="number" min="1" required value="1" />
+              </label>
+            </div>
+
+            <div class="sub-block">
+              <div class="sub-block-head">
+                <span class="field-label">Staying Guests Snapshot (<span id="bookCapacityMeta" class="mono">1 guest</span>)</span>
+                <button id="btnAddGuestRow" class="btn btn-outline btn-sm" type="button">+ Add Guest</button>
+              </div>
+              <div id="guestRows" class="stack-sm"></div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Create Booking (Hold Rooms)</button>
+              <button id="btnRaceBookings" class="btn btn-accent-outline" type="button">Race Test: 2× Concurrent Bookings</button>
+            </div>
+          </form>
+
+          <div id="bookRaceResult" class="race-grid" hidden></div>
+
+          <div class="card form-stack">
+            <div class="card-head">
+              <h3 class="card-title">Lookup Booking Status</h3>
+              <span class="mono-meta">GET /api/bookings/{bookingId}</span>
+            </div>
+            <div class="inline-form">
+              <input id="lookupBookingId" type="text" placeholder="Select from ledger or paste bookingId" />
+              <button id="btnLookupBooking" class="btn btn-outline" type="button">Fetch Booking</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 · PAY -->
+        <section id="panel-pay" class="tab-panel" role="tabpanel" aria-labelledby="tab-pay" hidden>
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">Step 04 · Two-Phase Claim &amp; Idempotency</div>
+              <h2 class="section-title">Process Payment</h2>
+            </div>
+            <span class="mono-meta">POST /api/bookings/{id}/payments</span>
+          </div>
+
+          <form id="formPayment" class="card form-stack">
+            <div class="grid-2">
+              <label class="field">
+                <span class="field-label">Booking</span>
+                <select id="payBookingSelect" name="bookingId" required></select>
+              </label>
+              <label class="field">
+                <span class="field-label">Payment Method (Strategy)</span>
+                <select id="payMethodSelect" name="method">
+                  <option value="CARD">CARD (cardToken)</option>
+                  <option value="UPI">UPI (upiId)</option>
+                  <option value="WALLET">WALLET (provider + account)</option>
+                </select>
+              </label>
+            </div>
+
+            <div id="payBookingSummary" class="meta-strip">Select a booking from the Session Ledger to pay.</div>
+
+            <!-- Dynamic Method Details -->
+            <div id="payDetailsFields" class="sub-block"></div>
+
+            <div class="grid-2">
+              <label class="field">
+                <span class="field-label">Idempotency Key</span>
+                <div class="input-with-btn">
+                  <input id="payIdempotencyKey" name="idempotencyKey" type="text" required />
+                  <button id="btnNewIdempKey" class="btn btn-outline btn-sm" type="button">New UUID</button>
+                </div>
+              </label>
+              <div class="field field-checkbox-align">
+                <label class="chip-check">
+                  <input id="paySimulateFailure" type="checkbox" />
+                  <span>simulateFailure=true (Mock decline &amp; release inventory)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Pay Now</button>
+              <button id="btnReplayPayment" class="btn btn-outline" type="button">Replay Last Key</button>
+              <button id="btnRacePayments" class="btn btn-accent-outline" type="button">Race: 2× Different Keys (SEC-03)</button>
+            </div>
+          </form>
+
+          <div id="payRaceResult" class="race-grid" hidden></div>
+        </section>
+
+        <!-- 05 · CANCEL -->
+        <section id="panel-cancel" class="tab-panel" role="tabpanel" aria-labelledby="tab-cancel" hidden>
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">Step 05 · Pluggable Refund Policy</div>
+              <h2 class="section-title">Cancel Booking &amp; Release Inventory</h2>
+            </div>
+            <span class="mono-meta">POST /api/bookings/{id}/cancel</span>
+          </div>
+
+          <form id="formCancel" class="card form-stack">
+            <label class="field">
+              <span class="field-label">Booking to Cancel</span>
+              <select id="cancelBookingSelect" name="bookingId" required></select>
+            </label>
+
+            <div id="cancelPolicyPreview" class="callout">
+              Select a booking to preview its expected <strong>TieredCancellationPolicy</strong> refund tier.
+            </div>
+
+            <label class="field">
+              <span class="field-label">Cancellation Reason (optional)</span>
+              <input id="cancelReason" name="reason" type="text" placeholder="Change of travel plans" value="Change of travel plans" />
+            </label>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-danger">Cancel Booking &amp; Release Rooms</button>
+              <button id="btnVerifySearchAfterCancel" class="btn btn-outline" type="button">Re-check Search →</button>
+            </div>
+          </form>
+
+          <div id="cancelResultCard" class="card form-stack" hidden></div>
+        </section>
+      </main>
+
+      <!-- Right Sticky Rail: Session Ledger -->
+      <aside class="ledger-rail" aria-label="Session Ledger">
+        <div class="ledger-head">
+          <div class="eyebrow">Session Ledger</div>
+          <span class="mono-meta">localStorage</span>
+        </div>
+
+        <div class="ledger-section">
+          <div class="ledger-label">Users (<span id="countUsers">0</span>)</div>
+          <div id="ledgerUsers" class="ledger-list"></div>
+        </div>
+
+        <div class="ledger-section">
+          <div class="ledger-label">Owners &amp; Properties (<span id="countProps">0</span>)</div>
+          <div id="ledgerOwners" class="ledger-list"></div>
+        </div>
+
+        <div class="ledger-section">
+          <div class="ledger-label">Bookings (<span id="countBookings">0</span>)</div>
+          <div id="ledgerBookings" class="ledger-list"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom HTTP Request / Response Inspector -->
+    <section class="inspector" aria-label="HTTP Inspector">
+      <div class="inspector-head">
+        <div class="inspector-title">
+          <span class="eyebrow">Live HTTP Inspector</span>
+          <span id="inspectorCount" class="mono-meta">0 request(s)</span>
+        </div>
+        <div class="inspector-actions">
+          <button id="btnCopyLastResponse" class="btn btn-outline btn-sm" type="button">Copy Last JSON</button>
+          <button id="btnClearLog" class="btn btn-outline btn-sm" type="button">Clear Log</button>
+        </div>
+      </div>
+
+      <div id="inspectorLatest" class="inspector-latest">
+        <div class="empty-state compact">Every API call made in the tabs above appears here with status code, latency, request body, and response JSON.</div>
+      </div>
+
+      <div id="inspectorHistory" class="inspector-history"></div>
+    </section>
+
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

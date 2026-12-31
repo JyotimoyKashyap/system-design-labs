@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 536" width="1140" height="536" role="img" aria-label="Search Filter Strategy Class Diagram (Dark)">
+  <defs>
+    <marker id="sf-arr-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#d4d2c9" />
+    </marker>
+    <marker id="sf-tri-d" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#232321" stroke="#82aadf" stroke-width="1.4" />
+    </marker>
+    <marker id="sf-tri-tcd" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#232321" stroke="#e07d5c" stroke-width="1.4" />
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="536" fill="#232321" />
+
+  <text x="40" y="42" font-family="'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="600" fill="#f2f1ec">Search Filter Strategy — Spring DI Pipeline</text>
+  <text x="40" y="64" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, monospace" font-size="11" fill="#aba9a0" letter-spacing="1.2">CHEAP PROPERTY FILTERS FIRST → BATCH INVENTORY QUERY → ROOM-LEVEL FILTERS</text>
+
+  <!-- Stage Zone -->
+  <rect x="32" y="218" width="464" height="290" rx="8" fill="#2a3846" fill-opacity="0.35" stroke="#82aadf" stroke-width="1.2" stroke-dasharray="5 4" />
+  <text x="264" y="240" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="600" fill="#82aadf" letter-spacing="1.3">STAGE 1 · PROPERTY FILTERS</text>
+
+  <rect x="516" y="218" width="592" height="290" rx="8" fill="#352a25" fill-opacity="0.4" stroke="#e07d5c" stroke-width="1.2" stroke-dasharray="5 4" />
+  <text x="812" y="240" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="600" fill="#e07d5c" letter-spacing="1.3">STAGE 3 · ROOM TYPE FILTERS (POST-BATCH LOOKUP)</text>
+
+  <!-- SearchService -->
+  <rect x="364" y="88" width="412" height="106" rx="6" fill="#2b2b28" stroke="#d4d2c9" stroke-width="2" />
+  <text x="570" y="114" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#f2f1ec">SearchService</text>
+  <line x1="364" y1="126" x2="776" y2="126" stroke="#44443f" stroke-width="1" />
+  <text x="382" y="146" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#aba9a0">- propertyFilters: List&lt;PropertyFilter&gt;</text>
+  <text x="382" y="164" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#aba9a0">- roomTypeFilters: List&lt;RoomTypeFilter&gt;</text>
+  <text x="382" y="182" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="600" fill="#f2f1ec">+ search(SearchCriteria): SearchResponse</text>
+
+  <!-- Interfaces -->
+  <rect x="86" y="258" width="356" height="82" rx="6" fill="#2b2b28" stroke="#82aadf" stroke-width="1.8" />
+  <text x="264" y="280" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#82aadf">«interface»</text>
+  <text x="264" y="300" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#f2f1ec">PropertyFilter</text>
+  <line x1="86" y1="310" x2="442" y2="310" stroke="#44443f" stroke-width="1" />
+  <text x="264" y="328" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#d4d2c9">+ matches(Property, SearchCriteria): boolean</text>
+
+  <rect x="572" y="258" width="480" height="82" rx="6" fill="#2b2b28" stroke="#e07d5c" stroke-width="1.8" />
+  <text x="812" y="280" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#e07d5c">«interface»</text>
+  <text x="812" y="300" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#f2f1ec">RoomTypeFilter</text>
+  <line x1="572" y1="310" x2="1052" y2="310" stroke="#44443f" stroke-width="1" />
+  <text x="812" y="328" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#d4d2c9">+ matches(RoomType, int avail, SearchCriteria): boolean</text>
+
+  <!-- Concrete PropertyFilters -->
+  <rect x="54" y="410" width="198" height="72" rx="6" fill="#2b2b28" stroke="#82aadf" stroke-width="1.5" />
+  <text x="153" y="442" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="14" font-weight="600" fill="#f2f1ec">StarRatingFilter</text>
+  <text x="153" y="464" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#aba9a0">@Component</text>
+
+  <rect x="276" y="410" width="198" height="72" rx="6" fill="#2b2b28" stroke="#82aadf" stroke-width="1.5" />
+  <text x="375" y="442" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="14" font-weight="600" fill="#f2f1ec">AmenitiesFilter</text>
+  <text x="375" y="464" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#aba9a0">@Component</text>
+
+  <!-- Concrete RoomTypeFilters -->
+  <rect x="536" y="410" width="174" height="72" rx="6" fill="#2b2b28" stroke="#e07d5c" stroke-width="1.5" />
+  <text x="623" y="442" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="13.5" font-weight="600" fill="#f2f1ec">AvailabilityFilter</text>
+  <text x="623" y="464" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#aba9a0">@Component</text>
+
+  <rect x="726" y="410" width="178" height="72" rx="6" fill="#2b2b28" stroke="#e07d5c" stroke-width="1.5" />
+  <text x="815" y="442" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="13.5" font-weight="600" fill="#f2f1ec">GuestCapacityFilter</text>
+  <text x="815" y="464" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#aba9a0">@Component</text>
+
+  <rect x="920" y="410" width="168" height="72" rx="6" fill="#2b2b28" stroke="#e07d5c" stroke-width="1.5" />
+  <text x="1004" y="442" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="13.5" font-weight="600" fill="#f2f1ec">PriceRangeFilter</text>
+  <text x="1004" y="464" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#aba9a0">@Component</text>
+
+  <!-- SearchService -> Interfaces -->
+  <path d="M 364 141 L 272 141 Q 264 141 264 149 L 264 254" fill="none" stroke="#d4d2c9" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#sf-arr-d)" />
+  <path d="M 776 141 L 804 141 Q 812 141 812 149 L 812 254" fill="none" stroke="#d4d2c9" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#sf-arr-d)" />
+
+  <!-- Concrete -> Interfaces (dashed implements) -->
+  <path d="M 153 410 L 153 382 Q 153 374 161 374 L 256 374 Q 264 374 264 366 L 264 344" fill="none" stroke="#82aadf" stroke-width="1.4" stroke-dasharray="5 3" stroke-linejoin="round" marker-end="url(#sf-tri-d)" />
+  <path d="M 375 410 L 375 382 Q 375 374 367 374 L 272 374 Q 264 374 264 366 L 264 344" fill="none" stroke="#82aadf" stroke-width="1.4" stroke-dasharray="5 3" stroke-linejoin="round" />
+
+  <path d="M 623 410 L 623 382 Q 623 374 631 374 L 804 374 Q 812 374 812 366 L 812 344" fill="none" stroke="#e07d5c" stroke-width="1.4" stroke-dasharray="5 3" stroke-linejoin="round" marker-end="url(#sf-tri-tcd)" />
+  <path d="M 815 410 L 815 374" fill="none" stroke="#e07d5c" stroke-width="1.4" stroke-dasharray="5 3" />
+  <path d="M 1004 410 L 1004 382 Q 1004 374 996 374 L 820 374 Q 812 374 812 366 L 812 344" fill="none" stroke="#e07d5c" stroke-width="1.4" stroke-dasharray="5 3" stroke-linejoin="round" />
+</svg>

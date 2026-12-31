@@ -1,0 +1,919 @@
+openapi: 3.0.3
+info:
+  title: Hotel Booking System API
+  version: 1.0.0
+  description: |
+    Low-Level Design REST API specification for the Hotel Booking Platform.
+    Covers property discovery, owner & property onboarding, date-range booking with
+    inventory holds, pluggable payment processing, and policy-driven cancellation.
+
+servers:
+  - url: http://localhost:8080
+    description: Local Spring Boot server
+
+tags:
+  - name: Discovery
+    description: Search and filter available properties
+  - name: Users
+    description: Register platform users who can create bookings
+  - name: Owners & Properties
+    description: Onboard standalone or multi-property owners and their properties
+  - name: Bookings
+    description: Create bookings and inspect booking lifecycle state
+  - name: Payments
+    description: Process booking payments through pluggable payment strategies
+  - name: Cancellations
+    description: Cancel bookings, calculate refunds, and release held inventory
+
+paths:
+  /api/search:
+    get:
+      tags:
+        - Discovery
+      summary: Search available properties
+      description: |
+        Searches properties by city or locality, stay dates, and guest count, with optional
+        extensible filters. Returns only properties and room types with available inventory
+        for the full `[from, to)` date range.
+      operationId: searchProperties
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: City or locality query string
+          schema:
+            type: string
+            example: Hyderabad
+        - name: from
+          in: query
+          required: true
+          description: Check-in date (yyyy-MM-dd)
+          schema:
+            type: string
+            format: date
+            example: "2026-12-10"
+        - name: to
+          in: query
+          required: true
+          description: Check-out date (yyyy-MM-dd)
+          schema:
+            type: string
+            format: date
+            example: "2026-12-13"
+        - name: guests
+          in: query
+          required: true
+          description: Number of guests
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            example: 2
+        - name: minPrice
+          in: query
+          required: false
+          description: Minimum nightly price filter
+          schema:
+            type: number
+            format: double
+            minimum: 0
+            example: 2000
+        - name: maxPrice
+          in: query
+          required: false
+          description: Maximum nightly price filter
+          schema:
+            type: number
+            format: double
+            minimum: 0
+            example: 8000
+        - name: starRating
+          in: query
+          required: false
+          description: Minimum star rating filter (1 to 5)
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 5
+            example: 4
+        - name: amenities
+          in: query
+          required: false
+          description: Required amenities (comma-separated or repeated query parameter)
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+            example:
+              - WIFI
+              - POOL
+      responses:
+        "200":
+          description: Matching available properties
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+        "400":
+          description: Invalid search criteria (e.g., invalid date range or guest count)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/users:
+    post:
+      tags:
+        - Users
+      summary: Register a user
+      description: Registers a platform user. A valid user is required to create bookings.
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateUserResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: User with this email already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/owners:
+    post:
+      tags:
+        - Owners & Properties
+      summary: Create a property owner
+      description: |
+        Registers an owner account. Both single standalone properties and multi-property
+        hospitality chains use this unified owner model (`1..N` properties per owner).
+      operationId: createOwner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOwnerRequest"
+      responses:
+        "201":
+          description: Owner created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateOwnerResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Owner with this email already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/owners/{ownerId}/properties:
+    post:
+      tags:
+        - Owners & Properties
+      summary: Onboard a new property
+      description: Adds a property with its address, amenities, and room types under an existing owner.
+      operationId: addProperty
+      parameters:
+        - name: ownerId
+          in: path
+          required: true
+          description: Existing owner ID
+          schema:
+            type: string
+            example: own_01
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddPropertyRequest"
+      responses:
+        "201":
+          description: Property onboarded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddPropertyResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Owner not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/bookings:
+    post:
+      tags:
+        - Bookings
+      summary: Create a booking
+      description: |
+        Checks availability for `[checkIn, checkOut)`, atomically holds the requested room
+        inventory to prevent double-booking, and creates a booking in `PENDING_PAYMENT` state.
+      operationId: createBooking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookingRequest"
+      responses:
+        "201":
+          description: Booking created and inventory held
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingResponse"
+        "400":
+          description: Validation error or invalid guest/date request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: User, property, or room type not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Insufficient inventory for overlapping dates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/bookings/{bookingId}:
+    get:
+      tags:
+        - Bookings
+      summary: Get booking status and details
+      description: Returns the current booking details and lifecycle state.
+      operationId: getBooking
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: bkg_9001
+      responses:
+        "200":
+          description: Booking found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingResponse"
+        "404":
+          description: Booking not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/bookings/{bookingId}/payments:
+    post:
+      tags:
+        - Payments
+      summary: Process payment for a booking
+      description: |
+        Processes payment via a pluggable payment method strategy (e.g. `CARD`, `UPI`, `WALLET`).
+        Successful payment transitions the booking to `CONFIRMED`; failed payment transitions
+        it to `PAYMENT_FAILED` and releases held inventory.
+      operationId: processPayment
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: bkg_9001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentRequest"
+            examples:
+              upi:
+                summary: UPI payment
+                value:
+                  method: UPI
+                  idempotencyKey: pay-req-12345
+                  details:
+                    upiId: aarav@okaxis
+              card:
+                summary: Card payment
+                value:
+                  method: CARD
+                  idempotencyKey: pay-req-67890
+                  details:
+                    cardToken: tok_visa_4242
+              wallet:
+                summary: Wallet payment
+                value:
+                  method: WALLET
+                  idempotencyKey: pay-req-54321
+                  details:
+                    walletProvider: PAYTM
+                    walletAccountId: w_123
+      responses:
+        "200":
+          description: Payment processed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentResponse"
+        "400":
+          description: Unsupported payment method or invalid payment details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Booking not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Booking is not in a payable state or idempotency conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/bookings/{bookingId}/cancel:
+    post:
+      tags:
+        - Cancellations
+      summary: Cancel an existing booking
+      description: |
+        Cancels the booking, evaluates the configured pluggable cancellation/refund policy,
+        updates booking status to `CANCELLED`, and releases held room inventory.
+      operationId: cancelBooking
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: bkg_9001
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelBookingRequest"
+      responses:
+        "200":
+          description: Booking cancelled and inventory released
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CancelBookingResponse"
+        "404":
+          description: Booking not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Booking is already cancelled or cannot be cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    AddressDto:
+      type: object
+      required:
+        - street_address
+        - city
+        - pincode
+      properties:
+        street_address:
+          type: string
+          example: X Marg, Connaught Place
+        landmark:
+          type: string
+          example: Near Gym
+        locality:
+          type: string
+          example: Banjara Hills
+        city:
+          type: string
+          example: Hyderabad
+        pincode:
+          type: string
+          example: "500049"
+
+    SearchQueryDto:
+      type: object
+      properties:
+        location:
+          type: string
+          example: Hyderabad
+        from:
+          type: string
+          format: date
+          example: "2026-12-10"
+        to:
+          type: string
+          format: date
+          example: "2026-12-13"
+        guests:
+          type: integer
+          format: int32
+          example: 2
+
+    AvailableRoomTypeDto:
+      type: object
+      properties:
+        roomTypeId:
+          type: string
+          example: rt_deluxe
+        name:
+          type: string
+          example: Deluxe King
+        maxGuests:
+          type: integer
+          format: int32
+          example: 3
+        availableRooms:
+          type: integer
+          format: int32
+          example: 4
+        pricePerNight:
+          type: number
+          format: double
+          example: 5500.00
+        totalPrice:
+          type: number
+          format: double
+          example: 16500.00
+
+    PropertySummaryDto:
+      type: object
+      properties:
+        propertyId:
+          type: string
+          example: prop_101
+        name:
+          type: string
+          example: Hotel Leela Palace
+        starRating:
+          type: integer
+          format: int32
+          example: 5
+        address:
+          $ref: "#/components/schemas/AddressDto"
+        amenities:
+          type: array
+          items:
+            type: string
+          example:
+            - WIFI
+            - POOL
+            - PARKING
+        availableRoomTypes:
+          type: array
+          items:
+            $ref: "#/components/schemas/AvailableRoomTypeDto"
+
+    SearchResponse:
+      type: object
+      properties:
+        query:
+          $ref: "#/components/schemas/SearchQueryDto"
+        totalResults:
+          type: integer
+          format: int32
+          example: 1
+        properties:
+          type: array
+          items:
+            $ref: "#/components/schemas/PropertySummaryDto"
+
+    CreateOwnerRequest:
+      type: object
+      required:
+        - name
+        - email
+        - phone
+      properties:
+        name:
+          type: string
+          example: Leela Hospitality Group
+        email:
+          type: string
+          format: email
+          example: onboarding@leela.example
+        phone:
+          type: string
+          example: +91-9876543210
+
+    CreateOwnerResponse:
+      type: object
+      properties:
+        ownerId:
+          type: string
+          example: own_01
+        name:
+          type: string
+          example: Leela Hospitality Group
+
+    CreateUserRequest:
+      type: object
+      required:
+        - name
+        - email
+        - phone
+      properties:
+        name:
+          type: string
+          example: Aarav Sharma
+        email:
+          type: string
+          format: email
+          example: aarav@example.com
+        phone:
+          type: string
+          example: +91-9988776655
+
+    CreateUserResponse:
+      type: object
+      properties:
+        userId:
+          type: string
+          example: usr_01
+        name:
+          type: string
+          example: Aarav Sharma
+        email:
+          type: string
+          format: email
+          example: aarav@example.com
+
+    RoomTypeRequest:
+      type: object
+      required:
+        - name
+        - maxGuests
+        - totalInventory
+        - basePricePerNight
+      properties:
+        name:
+          type: string
+          example: Deluxe King
+        maxGuests:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 3
+        totalInventory:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 10
+        basePricePerNight:
+          type: number
+          format: double
+          minimum: 0.01
+          example: 5500.00
+        amenities:
+          type: array
+          items:
+            type: string
+          example:
+            - AC
+            - TV
+            - BALCONY
+
+    AddPropertyRequest:
+      type: object
+      required:
+        - name
+        - starRating
+        - address
+        - roomTypes
+      properties:
+        name:
+          type: string
+          example: Hotel Leela Palace
+        starRating:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 5
+          example: 5
+        address:
+          $ref: "#/components/schemas/AddressDto"
+        amenities:
+          type: array
+          items:
+            type: string
+          example:
+            - WIFI
+            - POOL
+            - GYM
+            - PARKING
+        roomTypes:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/RoomTypeRequest"
+
+    RoomTypeSummaryDto:
+      type: object
+      properties:
+        roomTypeId:
+          type: string
+          example: rt_deluxe
+        name:
+          type: string
+          example: Deluxe King
+        totalInventory:
+          type: integer
+          format: int32
+          example: 10
+
+    AddPropertyResponse:
+      type: object
+      properties:
+        propertyId:
+          type: string
+          example: prop_101
+        ownerId:
+          type: string
+          example: own_01
+        name:
+          type: string
+          example: Hotel Leela Palace
+        roomTypes:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoomTypeSummaryDto"
+
+    GuestDetailsDto:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          example: Aarav Sharma
+        email:
+          type: string
+          format: email
+          nullable: true
+          description: Optional at DB level; required by business logic for at least the primary guest
+          example: aarav@example.com
+        phone:
+          type: string
+          nullable: true
+          description: Optional at DB level; required by business logic for at least the primary guest
+          example: +91-9988776655
+        isPrimary:
+          type: boolean
+          default: false
+          example: true
+
+    CreateBookingRequest:
+      type: object
+      required:
+        - userId
+        - propertyId
+        - roomTypeId
+        - checkIn
+        - checkOut
+        - roomsRequested
+        - guests
+      properties:
+        userId:
+          type: string
+          description: Valid registered user creating the booking
+          example: usr_01
+        propertyId:
+          type: string
+          example: prop_101
+        roomTypeId:
+          type: string
+          example: rt_deluxe
+        checkIn:
+          type: string
+          format: date
+          example: "2026-12-10"
+        checkOut:
+          type: string
+          format: date
+          example: "2026-12-13"
+        roomsRequested:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 1
+        guests:
+          type: array
+          minItems: 1
+          description: Staying guests; guest count for capacity checks is derived from guests.size()
+          items:
+            $ref: "#/components/schemas/GuestDetailsDto"
+
+    BookingResponse:
+      type: object
+      properties:
+        bookingId:
+          type: string
+          example: bkg_9001
+        userId:
+          type: string
+          example: usr_01
+        propertyId:
+          type: string
+          example: prop_101
+        roomTypeId:
+          type: string
+          example: rt_deluxe
+        status:
+          type: string
+          description: Booking lifecycle state
+          enum:
+            - PENDING_PAYMENT
+            - CONFIRMED
+            - PAYMENT_FAILED
+            - CANCELLED
+          example: PENDING_PAYMENT
+        checkIn:
+          type: string
+          format: date
+          example: "2026-12-10"
+        checkOut:
+          type: string
+          format: date
+          example: "2026-12-13"
+        roomsBooked:
+          type: integer
+          format: int32
+          example: 1
+        guests:
+          type: array
+          items:
+            $ref: "#/components/schemas/GuestDetailsDto"
+        totalAmount:
+          type: number
+          format: double
+          example: 16500.00
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-12-01T18:15:00Z"
+
+    PaymentRequest:
+      type: object
+      required:
+        - method
+        - idempotencyKey
+        - details
+      properties:
+        method:
+          type: string
+          description: Payment method identifier (e.g. CARD, UPI, WALLET)
+          example: UPI
+        idempotencyKey:
+          type: string
+          example: pay-req-12345
+        details:
+          type: object
+          additionalProperties: true
+          description: Method-specific payload consumed by the matching PaymentProcessor strategy
+          example:
+            upiId: aarav@okaxis
+
+    PaymentResponse:
+      type: object
+      properties:
+        paymentId:
+          type: string
+          example: pay_5001
+        bookingId:
+          type: string
+          example: bkg_9001
+        method:
+          type: string
+          example: UPI
+        amount:
+          type: number
+          format: double
+          example: 16500.00
+        paymentStatus:
+          type: string
+          enum:
+            - PENDING
+            - SUCCESS
+            - FAILED
+          example: SUCCESS
+        bookingStatus:
+          type: string
+          enum:
+            - PENDING_PAYMENT
+            - CONFIRMED
+            - PAYMENT_FAILED
+            - CANCELLED
+          example: CONFIRMED
+        gatewayReference:
+          type: string
+          example: mock_txn_8821
+        processedAt:
+          type: string
+          format: date-time
+          example: "2026-12-01T18:16:05Z"
+
+    CancelBookingRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          example: Change of travel plans
+
+    CancelBookingResponse:
+      type: object
+      properties:
+        bookingId:
+          type: string
+          example: bkg_9001
+        bookingStatus:
+          type: string
+          example: CANCELLED
+        refundAmount:
+          type: number
+          format: double
+          example: 13200.00
+        refundPercentage:
+          type: integer
+          format: int32
+          example: 80
+        policyApplied:
+          type: string
+          example: 20_PERCENT_FEE_WITHIN_7_DAYS
+        inventoryReleased:
+          type: boolean
+          example: true
+        cancelledAt:
+          type: string
+          format: date-time
+          example: "2026-12-01T18:20:00Z"
+
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          example: "2026-12-01T18:15:00Z"
+        status:
+          type: integer
+          format: int32
+          example: 400
+        error:
+          type: string
+          example: Bad Request
+        message:
+          type: string
+          example: Validation failed for request payload
+        path:
+          type: string
+          example: /api/bookings

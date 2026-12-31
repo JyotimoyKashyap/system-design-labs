@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 436" width="1120" height="436" role="img" aria-label="Booking Lifecycle State Machine (Light)">
+  <defs>
+    <marker id="st-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#302f2c" />
+    </marker>
+    <marker id="st-em" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2e6f57" />
+    </marker>
+    <marker id="st-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b43f3f" />
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="436" fill="#faf9f5" />
+
+  <text x="40" y="42" font-family="'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="600" fill="#181817">Booking Lifecycle State Machine</text>
+  <text x="40" y="64" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, monospace" font-size="11" fill="#5e5d58" letter-spacing="1.2">HOLD FIRST, CHARGE SECOND · RELEASE ROOMS ON FAILURE OR CANCELLATION</text>
+
+  <rect x="32" y="84" width="1056" height="320" rx="8" fill="#f2f0e8" fill-opacity="0.5" stroke="#dcd9ce" stroke-width="1" stroke-dasharray="5 4" />
+
+  <!-- Initial State -->
+  <circle cx="80" cy="244" r="14" fill="#181817" />
+  <circle cx="80" cy="244" r="20" fill="none" stroke="#181817" stroke-width="1.5" stroke-opacity="0.3" />
+
+  <!-- PENDING_PAYMENT -->
+  <rect x="172" y="196" width="248" height="96" rx="6" fill="#f7f2e4" stroke="#b8860b" stroke-width="2" />
+  <text x="296" y="236" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="600" fill="#181817">PENDING_PAYMENT</text>
+  <text x="296" y="260" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#5e5d58">holds room_inventory rows</text>
+
+  <!-- CONFIRMED -->
+  <rect x="548" y="110" width="224" height="86" rx="6" fill="#edf4ef" stroke="#2e6f57" stroke-width="2" />
+  <text x="660" y="147" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="600" fill="#181817">CONFIRMED</text>
+  <text x="660" y="170" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#2e6f57">payment settled</text>
+
+  <!-- PAYMENT_FAILED -->
+  <rect x="548" y="294" width="224" height="86" rx="6" fill="#f8ecec" stroke="#b43f3f" stroke-width="2" />
+  <text x="660" y="331" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="600" fill="#181817">PAYMENT_FAILED</text>
+  <text x="660" y="354" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#b43f3f">releases rooms</text>
+
+  <!-- CANCELLED -->
+  <rect x="854" y="196" width="206" height="96" rx="6" fill="#ffffff" stroke="#302f2c" stroke-width="2" />
+  <text x="957" y="236" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="600" fill="#181817">CANCELLED</text>
+  <text x="957" y="260" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#5e5d58">terminal · rooms released</text>
+
+  <!-- Transitions -->
+  <path d="M 100 244 L 168 244" fill="none" stroke="#302f2c" stroke-width="1.6" marker-end="url(#st-ink)" />
+  <text x="134" y="232" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#5e5d58">create</text>
+
+  <!-- PENDING_PAYMENT -> CONFIRMED -->
+  <path d="M 352 196 L 352 161 Q 352 153 360 153 L 544 153" fill="none" stroke="#2e6f57" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#st-em)" />
+  <rect x="384" y="142" width="128" height="20" rx="3" fill="#faf9f5" />
+  <text x="448" y="155" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="600" fill="#2e6f57">payment success</text>
+
+  <!-- PENDING_PAYMENT -> PAYMENT_FAILED -->
+  <path d="M 352 292 L 352 329 Q 352 337 360 337 L 544 337" fill="none" stroke="#b43f3f" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#st-rose)" />
+  <rect x="388" y="326" width="120" height="20" rx="3" fill="#faf9f5" />
+  <text x="448" y="339" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="600" fill="#b43f3f">payment failed</text>
+
+  <!-- PENDING_PAYMENT -> CANCELLED (direct horizontal through center) -->
+  <path d="M 420 244 L 850 244" fill="none" stroke="#302f2c" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#st-ink)" />
+  <rect x="546" y="233" width="228" height="22" rx="3" fill="#faf9f5" />
+  <text x="660" y="247" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#302f2c">cancel unpaid (0% refund)</text>
+
+  <!-- CONFIRMED -> CANCELLED -->
+  <path d="M 772 153 L 949 153 Q 957 153 957 161 L 957 192" fill="none" stroke="#302f2c" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#st-ink)" />
+  <rect x="812" y="138" width="136" height="22" rx="3" fill="#faf9f5" />
+  <text x="880" y="152" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#302f2c">cancel (policy refund)</text>
+</svg>

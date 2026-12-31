@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 880" width="1200" height="880" role="img" aria-label="Hotel Booking System High-Level Architecture (Light)">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#302f2c" />
+    </marker>
+    <marker id="arr-tc" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#c2593f" />
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b43f3f" />
+    </marker>
+  </defs>
+
+  <!-- Warm Paper Canvas -->
+  <rect x="0" y="0" width="1200" height="880" fill="#faf9f5" />
+
+  <!-- Title -->
+  <text x="36" y="42" font-family="'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="600" fill="#181817">Hotel Booking System — High-Level Architecture</text>
+  <text x="36" y="64" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, monospace" font-size="11" fill="#5e5d58" letter-spacing="1.2">ACTORS → SERVICES (ENDPOINTS NESTED) · @VERSION OPTIMISTIC LOCKING · IDEMPOTENT PAYMENTS</text>
+
+  <!-- Zone 1: Actors -->
+  <rect x="36" y="86" width="206" height="764" rx="8" fill="#eef2f5" fill-opacity="0.7" stroke="#2f5d8c" stroke-width="1.5" stroke-dasharray="6 4" />
+  <text x="139" y="112" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" font-weight="600" fill="#2f5d8c" letter-spacing="1.5">ACTORS</text>
+
+  <!-- Zone 2: Services & Endpoints -->
+  <rect x="282" y="86" width="594" height="764" rx="8" fill="#f3eae5" fill-opacity="0.45" stroke="#c2593f" stroke-width="1.5" stroke-dasharray="6 4" />
+  <text x="579" y="112" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" font-weight="600" fill="#c2593f" letter-spacing="1.5">SERVICES &amp; ENDPOINTS</text>
+
+  <!-- Zone 3: Storage & Gateway -->
+  <rect x="916" y="86" width="252" height="764" rx="8" fill="#edf4ef" fill-opacity="0.7" stroke="#2e6f57" stroke-width="1.5" stroke-dasharray="6 4" />
+  <text x="1042" y="112" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" font-weight="600" fill="#2e6f57" letter-spacing="1.5">STORAGE &amp; GATEWAY</text>
+
+  <!-- Actors -->
+  <rect x="56" y="282" width="166" height="104" rx="6" fill="#ffffff" stroke="#2f5d8c" stroke-width="2" />
+  <text x="139" y="324" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="16" font-weight="600" fill="#181817">Guest / Booker</text>
+  <text x="139" y="346" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#5e5d58">Search · Book</text>
+  <text x="139" y="363" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#5e5d58">Pay · Cancel</text>
+
+  <rect x="56" y="724" width="166" height="96" rx="6" fill="#ffffff" stroke="#2f5d8c" stroke-width="2" />
+  <text x="139" y="764" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="16" font-weight="600" fill="#181817">Owner / Chain</text>
+  <text x="139" y="786" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#5e5d58">1:N Properties</text>
+  <text x="139" y="803" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#5e5d58">&amp; Room Types</text>
+
+  <!-- Service 1: SearchService -->
+  <rect x="306" y="132" width="294" height="106" rx="6" fill="#ffffff" stroke="#181817" stroke-width="1.8" />
+  <text x="320" y="157" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#181817">SearchService</text>
+  <text x="586" y="156" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#5e5d58">Filter Strategy</text>
+  <rect x="320" y="172" width="266" height="50" rx="4" fill="#eef2f5" stroke="#2f5d8c" stroke-width="1.2" />
+  <text x="453" y="201" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="600" fill="#181817">GET /api/search</text>
+
+  <!-- Service 2: BookingService -->
+  <rect x="306" y="262" width="294" height="228" rx="6" fill="#ffffff" stroke="#b8860b" stroke-width="2" />
+  <text x="320" y="287" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#181817">BookingService</text>
+  <text x="586" y="286" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#b8860b">[checkIn, checkOut)</text>
+
+  <rect x="320" y="302" width="266" height="44" rx="4" fill="#f7f2e4" stroke="#b8860b" stroke-width="1.2" />
+  <text x="453" y="328" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="600" fill="#181817">POST /api/bookings</text>
+
+  <rect x="320" y="356" width="266" height="44" rx="4" fill="#f7f2e4" stroke="#b8860b" stroke-width="1.2" />
+  <text x="453" y="382" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="600" fill="#181817">GET /api/bookings/{id}</text>
+
+  <rect x="320" y="410" width="266" height="62" rx="4" fill="#f7f2e4" stroke="#b8860b" stroke-width="1.2" />
+  <text x="453" y="436" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="600" fill="#181817">POST /api/bookings/{id}/cancel</text>
+  <text x="453" y="456" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#5e5d58">(CancellationPolicy Strategy)</text>
+
+  <!-- Service 3: PaymentService -->
+  <rect x="306" y="514" width="294" height="110" rx="6" fill="#ffffff" stroke="#181817" stroke-width="1.8" />
+  <text x="320" y="539" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#181817">PaymentService</text>
+  <rect x="320" y="554" width="266" height="54" rx="4" fill="#f3eae5" stroke="#c2593f" stroke-width="1.2" />
+  <text x="453" y="577" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="600" fill="#181817">POST .../payments</text>
+  <text x="453" y="596" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#c2593f">(idempotencyKey)</text>
+
+  <!-- Service 4: User / Owner / Property -->
+  <rect x="306" y="648" width="294" height="176" rx="6" fill="#ffffff" stroke="#181817" stroke-width="1.8" />
+  <text x="320" y="673" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#181817">User / Owner / Property</text>
+
+  <rect x="320" y="688" width="266" height="36" rx="4" fill="#edf4ef" stroke="#2e6f57" stroke-width="1.2" />
+  <text x="453" y="710" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="600" fill="#181817">POST /api/users</text>
+
+  <rect x="320" y="732" width="266" height="36" rx="4" fill="#edf4ef" stroke="#2e6f57" stroke-width="1.2" />
+  <text x="453" y="754" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="600" fill="#181817">POST /api/owners</text>
+
+  <rect x="320" y="776" width="266" height="36" rx="4" fill="#edf4ef" stroke="#2e6f57" stroke-width="1.2" />
+  <text x="453" y="798" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600" fill="#181817">POST /owners/{id}/properties</text>
+
+  <!-- Internal Service: RoomInventoryService -->
+  <rect x="648" y="316" width="206" height="116" rx="6" fill="#f8ecec" stroke="#b43f3f" stroke-width="2" />
+  <text x="751" y="352" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#181817">RoomInventoryService</text>
+  <text x="751" y="376" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">hold / release</text>
+  <text x="751" y="398" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="600" fill="#b43f3f">@Version lock</text>
+
+  <!-- Internal Component: ProcessorFactory -->
+  <rect x="648" y="518" width="206" height="102" rx="6" fill="#f7f2e4" stroke="#b8860b" stroke-width="1.8" />
+  <text x="751" y="553" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#181817">ProcessorFactory</text>
+  <text x="751" y="576" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11" fill="#302f2c">CARD | UPI | WALLET</text>
+  <text x="751" y="597" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#5e5d58">Template Method + DI</text>
+
+  <!-- Storage: H2 / RDBMS -->
+  <rect x="936" y="236" width="190" height="192" rx="6" fill="#ffffff" stroke="#2e6f57" stroke-width="2" />
+  <text x="1031" y="266" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="16" font-weight="600" fill="#181817">H2 / RDBMS</text>
+  <line x1="954" y1="280" x2="1108" y2="280" stroke="#dcd9ce" stroke-width="1" />
+  <text x="1031" y="303" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#302f2c">owners · users</text>
+  <text x="1031" y="324" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#302f2c">properties · room_types</text>
+  <text x="1031" y="345" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="600" fill="#b43f3f">room_inventory (version)</text>
+  <text x="1031" y="366" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#302f2c">bookings · booking_guests</text>
+  <text x="1031" y="387" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#302f2c">payments (idempotency)</text>
+  <text x="1031" y="408" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#302f2c">cancellations (1:1 audit)</text>
+
+  <!-- External Gateway -->
+  <rect x="936" y="518" width="190" height="102" rx="6" fill="#f7f2e4" stroke="#b8860b" stroke-width="2" />
+  <text x="1031" y="555" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#181817">PaymentGateway</text>
+  <text x="1031" y="577" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#5e5d58">Mocked Interface</text>
+  <text x="1031" y="597" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#b8860b">Swappable adapter</text>
+
+  <!-- Arrows: Actors -> Services -->
+  <path d="M 222 304 L 302 185" fill="none" stroke="#302f2c" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr-ink)" />
+  <path d="M 222 330 L 302 376" fill="none" stroke="#302f2c" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr-ink)" />
+  <path d="M 222 354 L 302 569" fill="none" stroke="#302f2c" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr-ink)" />
+  <!-- Guest -> POST /api/users (routed cleanly down left of Owner / Chain) -->
+  <path d="M 139 386 L 139 698 Q 139 706 147 706 L 316 706" fill="none" stroke="#302f2c" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr-ink)" />
+  <!-- Owner -> User / Owner / Property -->
+  <path d="M 222 772 L 302 772" fill="none" stroke="#302f2c" stroke-width="1.6" marker-end="url(#arr-ink)" />
+
+  <!-- Arrows: Service -> Internal Services -->
+  <path d="M 600 374 L 644 374" fill="none" stroke="#b43f3f" stroke-width="1.8" marker-end="url(#arr-rose)" />
+  <path d="M 600 534 L 618 534 Q 624 534 624 528 L 624 410 Q 624 404 630 404 L 644 404" fill="none" stroke="#b43f3f" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round" marker-end="url(#arr-rose)" />
+  <rect x="604" y="458" width="40" height="28" rx="3" fill="#f3eae5" stroke="#b43f3f" stroke-width="0.6" stroke-opacity="0.5" />
+  <text x="624" y="470" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="8.2" font-weight="600" fill="#b43f3f">on fail</text>
+  <text x="624" y="481" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="8.2" font-weight="600" fill="#b43f3f">release</text>
+  <path d="M 600 569 L 644 569" fill="none" stroke="#302f2c" stroke-width="1.6" marker-end="url(#arr-ink)" />
+
+  <!-- Arrows: Services -> Storage & Gateway -->
+  <path d="M 600 185 L 888 185 Q 896 185 896 193 L 896 278 Q 896 286 904 286 L 932 286" fill="none" stroke="#302f2c" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arr-ink)" />
+  <path d="M 854 374 L 932 374" fill="none" stroke="#c2593f" stroke-width="1.8" marker-end="url(#arr-tc)" />
+  <path d="M 854 569 L 932 569" fill="none" stroke="#302f2c" stroke-width="1.6" marker-end="url(#arr-ink)" />
+  <!-- Onboarding -> H2 / RDBMS routed around PaymentGateway -->
+  <path d="M 600 736 L 1140 736 Q 1148 736 1148 728 L 1148 340 Q 1148 332 1140 332 L 1130 332" fill="none" stroke="#302f2c" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr-ink)" />
+</svg>

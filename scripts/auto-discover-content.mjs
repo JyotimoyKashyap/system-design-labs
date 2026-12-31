@@ -825,6 +825,22 @@ ${rewriteRelativeImages(cleanContent, relNoteDir)}
         const relLldDir = path.relative(ROOT_DIR, path.dirname(f)) || dirName;
         syncDirectoryAssets(path.dirname(f), relLldDir);
 
+        // Strip leading duplicate H1 (SpecLayout already renders the masthead <h1>)
+        let renderedLldBody = rewriteRelativeImages(cleanContent, relLldDir);
+        const bodyLines = renderedLldBody.split('\n');
+        const firstIdx = bodyLines.findIndex((l) => l.trim().length > 0);
+        if (firstIdx >= 0 && /^#\s+/.test(bodyLines[firstIdx].trim())) {
+          bodyLines.splice(firstIdx, 1);
+          renderedLldBody = bodyLines.join('\n').trim();
+        }
+
+        // Rewrite relative docs/ file links (e.g. [docs/schema.md](docs/schema.md)) to GitHub blob URLs
+        renderedLldBody = renderedLldBody.replace(
+          /\[([^\]]+)\]\((?:\.\/)?(docs\/[^\s)#]+)\)/g,
+          (match, label, relDocPath) =>
+            `[${label}](https://github.com/JyotimoyKashyap/system-design-labs/blob/main/${relLldDir}/${relDocPath})`
+        );
+
         const lldDoc = `---
 title: "${title.replace(/"/g, '\\"')}"
 description: "${description.replace(/"/g, '\\"')}"
@@ -835,7 +851,7 @@ githubRepo: "${githubRepo}"
 difficulty: "${difficulty}"
 ---
 
-${rewriteRelativeImages(cleanContent, relLldDir)}
+${renderedLldBody}
 `;
         const targetLldPath = path.join(CONTENT_LLD_DIR, `${lldSlug}.md`);
         const legacyMdx = path.join(CONTENT_LLD_DIR, `${lldSlug}.mdx`);

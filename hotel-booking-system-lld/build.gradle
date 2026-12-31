@@ -1,0 +1,73 @@
+plugins {
+    id 'java'
+    id 'jacoco'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'info.solidsoft.pitest' version '1.19.0'
+}
+
+group = 'com.jyotimoykashyap'
+version = '0.0.1-SNAPSHOT'
+description = 'HotelBookingSystemLLD'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-h2console'
+    runtimeOnly 'com.h2database:h2'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    finalizedBy tasks.named('jacocoTestReport')
+}
+
+tasks.register('syncJacocoReport', Sync) {
+    dependsOn tasks.named('jacocoTestReport')
+    from layout.buildDirectory.dir('reports/jacoco/test/html')
+    from layout.buildDirectory.file('reports/jacoco/test/jacocoTestReport.xml')
+    into layout.projectDirectory.dir('docs/reports/jacoco')
+}
+
+tasks.register('syncPitestReport', Sync) {
+    dependsOn tasks.named('pitest')
+    from layout.buildDirectory.dir('reports/pitest')
+    into layout.projectDirectory.dir('docs/reports/pitest')
+}
+
+tasks.named('jacocoTestReport') {
+    dependsOn tasks.named('test')
+    reports {
+        xml.required = true
+        html.required = true
+    }
+    finalizedBy tasks.named('syncJacocoReport')
+}
+
+pitest {
+    junit5PluginVersion = '1.2.1'
+    targetClasses = ['com.jyotimoykashyap.hotelbookingsystemlld.services.*']
+    targetTests = ['com.jyotimoykashyap.hotelbookingsystemlld.services.*Test']
+    mutators = ['DEFAULTS']
+    threads = 4
+    outputFormats = ['HTML', 'XML']
+    timestampedReports = false
+}
+
+tasks.named('pitest') {
+    finalizedBy tasks.named('syncPitestReport')
+}
