@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TextField from '../../components/TextField.astro';
+import HeroPacketGrid from '../../components/HeroPacketGrid.astro';
 import { getCollection } from 'astro:content';
 import { buttonVariants, cardVariants, badgeVariants, panelVariants, textVariants } from '@repo/ui';
 import { url } from '../../utils/url';
@@ -13,6 +14,8 @@ const labs = await getCollection('labs');
   description="In-browser visual simulations of distributed consensus, consistent hashing, append-only logs, and probabilistic data structures."
   image="/og/sections/labs.png"
 >
+  <HeroPacketGrid slot="page-backdrop" variant="header" />
+
   <div class="w-full">
     <!-- Header -->
     <header data-reveal="" data-reveal-step="0" class="pb-8 mb-10 border-b border-[var(--border-subtle)]">

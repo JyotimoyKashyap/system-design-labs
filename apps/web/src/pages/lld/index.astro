@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TextField from '../../components/TextField.astro';
+import HeroPacketGrid from '../../components/HeroPacketGrid.astro';
 import { getCollection } from 'astro:content';
 import { buttonVariants, cardVariants, tagVariants, textVariants } from '@repo/ui';
 import { url } from '../../utils/url';
@@ -15,6 +16,8 @@ const lldList = (await getCollection('lld')).sort(
   description="Production-grade object-oriented design specs, thread-safe caches, and event-driven architectures."
   image="/og/sections/lld.png"
 >
+  <HeroPacketGrid slot="page-backdrop" variant="header" />
+
   <div class="w-full">
     <!-- Header -->
     <header data-reveal="" data-reveal-step="0" class="pb-8 mb-10 border-b border-[var(--border-subtle)]">

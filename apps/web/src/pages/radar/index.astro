@@ -125,17 +125,14 @@ const sectionBtnClass = filterTabVariants({ size: 'xs', className: 'radar-sectio
           <TextField type="label" tone="accent">
             Vol. I &middot; {latestEdition ? formatEditionNo(latestEdition.editionNumber) : 'Pre-Issue'}
           </TextField>
-          <span class="text-[var(--border-muted)] hidden sm:inline">|</span>
+          <span class="text-[var(--border-strong)] hidden sm:inline">|</span>
           <TextField type="small" tone="muted" class="hidden sm:inline">
             Curated Engineering Radar
           </TextField>
         </div>
-        <TextField type="small" tone="muted">
-          {latestEdition ? formatLongDate(latestEdition.date) : 'Daily Morning Edition'}
-        </TextField>
         <div class="flex items-center gap-3">
-          <TextField type="small" tone="subtle" class="hidden md:inline">
-            Daily Morning Edition
+          <TextField type="small" tone="muted">
+            {latestEdition ? formatLongDate(latestEdition.date) : 'Daily Morning Edition'}
           </TextField>
           <a
             href="/radar/rss.xml"
@@ -150,23 +147,31 @@ const sectionBtnClass = filterTabVariants({ size: 'xs', className: 'radar-sectio
         </div>
       </div>
 
-      <!-- Newspaper Titleplate -->
-      <div class="py-7 sm:py-9 text-center border-b-2 border-[var(--ink-primary)]">
-        <TextField type="label" tone="muted" class="block mb-2.5 tracking-[0.22em]">
-          Daily Broadsheet &middot; Distributed Systems, Databases &amp; Reliability
-        </TextField>
-        <h1 class={textVariants({ type: 'heading', size: 'hero', className: 'text-4xl sm:text-6xl lg:text-[4.25rem] tracking-[-0.03em] leading-[1.02] mb-3' })}>
-          The Systems Dispatch
-        </h1>
-        {latestEdition ? (
-          <TextField type="heading" size="sm" as="p" tone="secondary" class="max-w-3xl mx-auto italic font-normal">
-            &ldquo;{latestEdition.editorNote}&rdquo;
+      <!-- Asymmetric Split Broadsheet Nameplate -->
+      <div class="py-6 sm:py-8 border-b-2 border-[var(--ink-primary)] grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-end">
+        <div class="lg:col-span-7">
+          <TextField type="label" tone="muted" class="block mb-2.5 tracking-[0.18em]">
+            Daily Broadsheet &middot; Distributed Systems &amp; Reliability
           </TextField>
-        ) : (
-          <TextField type="subheading" size="lg" as="p" tone="muted" class="max-w-2xl mx-auto">
-            High-signal postmortems, architecture write-ups, and systems engineering links curated each morning.
+          <h1 class={textVariants({ type: 'heading', size: 'hero', className: 'text-4xl sm:text-5xl lg:text-[3.75rem] tracking-[-0.03em] leading-[1.02]' })}>
+            The Systems Dispatch
+          </h1>
+        </div>
+
+        <div class="lg:col-span-5 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)] lg:pl-8 lg:pb-1">
+          <TextField type="label" tone="accent" as="p" class="mb-1.5 text-[10px]">
+            Editor&rsquo;s Note
           </TextField>
-        )}
+          {latestEdition ? (
+            <TextField type="heading" size="sm" as="p" tone="secondary" class="italic font-normal leading-snug">
+              &ldquo;{latestEdition.editorNote}&rdquo;
+            </TextField>
+          ) : (
+            <TextField type="subheading" size="md" as="p" tone="muted">
+              High-signal postmortems, architecture write-ups, and systems engineering links curated each morning.
+            </TextField>
+          )}
+        </div>
       </div>
 
       <!-- Double Hairline Closure -->
