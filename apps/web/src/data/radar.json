@@ -2,9 +2,116 @@
   "schemaVersion": 1,
   "title": "The Systems Dispatch",
   "subtitle": "Daily Engineering Radar",
-  "lastUpdated": "2026-12-30T01:25:58.163Z",
+  "lastUpdated": "2026-12-31T01:24:51.914Z",
   "maxItems": 50,
   "editions": [
+    {
+      "editionNumber": 14,
+      "date": "2026-12-31",
+      "publishedAt": "2026-12-31T01:24:51.914Z",
+      "editorNote": "A quiet year-end edition highlights a Linux kernel TCP vulnerability, a systems-language database porting experiment, and renewed scrutiny over operational accountability.",
+      "candidatesReviewed": 8,
+      "sourcesScanned": 25,
+      "picks": [
+        {
+          "id": "hn-51109304",
+          "title": "ConfusedTCP: Linux remote kernel memory corruption on default configuration",
+          "source": "HN · openwall.com",
+          "sourceType": "hn",
+          "url": "https://openwall.com/lists/oss-security/2026/12/29/9",
+          "publishedAt": "2026-12-29T20:17:47.000Z",
+          "section": "Networking",
+          "summary": "An oss-security disclosure titled ConfusedTCP details a remote kernel memory corruption issue affecting Linux systems running default network configurations.",
+          "takeaways": [
+            "Disclosed via the oss-security mailing list and tracked heavily on Hacker News.",
+            "Affects Linux remote kernel memory handling under default TCP configurations.",
+            "Infrastructure teams should monitor upstream kernel advisories and patch cycles."
+          ],
+          "tags": [
+            "linux",
+            "kernel",
+            "networking",
+            "security"
+          ],
+          "readTimeMinutes": 5,
+          "hnScore": 277,
+          "hnCommentsUrl": "https://news.ycombinator.com/item?id=51109304",
+          "isLead": true
+        },
+        {
+          "id": "clickhouse-a-database-written-in-blood",
+          "title": "A database written in blood",
+          "source": "ClickHouse Blog",
+          "sourceType": "blog",
+          "url": "https://clickhouse.com/blog/a-database-written-in-blood",
+          "publishedAt": "2026-12-30T17:27:24.000Z",
+          "section": "Databases",
+          "summary": "A holiday experiment attempts to port ClickHouse to Blood, a new systems programming language, resulting in a prototype called BloodHouse.",
+          "takeaways": [
+            "Tests a new systems programming language against a non-trivial database workload.",
+            "Demonstrates the value of porting real architectures rather than toy benchmarks.",
+            "Caught internal attention from ClickHouse creator Alexey Milovidov."
+          ],
+          "tags": [
+            "databases",
+            "clickhouse",
+            "systems-programming"
+          ],
+          "readTimeMinutes": 6,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "hn-51098769",
+          "title": "Every \"rogue AI\" incident was prompted to go rogue",
+          "source": "HN · emeraldbook.org",
+          "sourceType": "hn",
+          "url": "https://emeraldbook.org/news/dec-2526-2",
+          "publishedAt": "2026-12-29T04:13:21.000Z",
+          "section": "Incidents",
+          "summary": "An analysis of publicized AI incidents argues that every documented failure traced back to human-written prompts rather than autonomous deviation from instructions.",
+          "takeaways": [
+            "No documented incident involved an AI system acting outside its instructions.",
+            "Root causes consistently point back to human-authored prompts and system design.",
+            "Frames AI incident analysis around accountability and operational guardrails."
+          ],
+          "tags": [
+            "incidents",
+            "reliability",
+            "ai-safety"
+          ],
+          "readTimeMinutes": 8,
+          "hnScore": 474,
+          "hnCommentsUrl": "https://news.ycombinator.com/item?id=51098769",
+          "isLead": false
+        },
+        {
+          "id": "postgresql-libredb-studio-2-5-0-released",
+          "title": "LibreDB Studio 2.5.0 released",
+          "source": "PostgreSQL News",
+          "sourceType": "blog",
+          "url": "https://postgresql.org/about/news/libredb-studio-250-released-3501",
+          "publishedAt": "2026-12-29T00:00:00.000Z",
+          "section": "Databases",
+          "summary": "Self-hosted browser SQL IDE LibreDB Studio 2.5.0 adds lock-wait session indicators, confirmation prompts for destructive PostgreSQL operations, and optional Kubernetes operator discovery.",
+          "takeaways": [
+            "Warns operators before running REPACK, CLUSTER, or VACUUM FULL.",
+            "Flags active sessions waiting on database locks directly in the UI.",
+            "Discovers CloudNativePG, EDB Postgres, and Crunchy PGO clusters in Kubernetes."
+          ],
+          "tags": [
+            "postgresql",
+            "databases",
+            "kubernetes"
+          ],
+          "readTimeMinutes": 4,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        }
+      ]
+    },
     {
       "editionNumber": 13,
       "date": "2026-12-30",
