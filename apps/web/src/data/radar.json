@@ -2,9 +2,94 @@
   "schemaVersion": 1,
   "title": "The Systems Dispatch",
   "subtitle": "Daily Engineering Radar",
-  "lastUpdated": "2026-12-31T01:24:51.914Z",
+  "lastUpdated": "2027-01-01T01:25:01.855Z",
   "maxItems": 50,
   "editions": [
+    {
+      "editionNumber": 15,
+      "date": "2027-01-01",
+      "publishedAt": "2027-01-01T01:25:01.855Z",
+      "editorNote": "Year-end engineering notes highlight faster PostgreSQL diagnostics, higher database release velocity, and tighter operational review workflows.",
+      "candidatesReviewed": 5,
+      "sourcesScanned": 25,
+      "picks": [
+        {
+          "id": "postgresql-pgbadger-v14-0-has-been-released",
+          "title": "pgbadger v14.0 has been released",
+          "source": "PostgreSQL News",
+          "sourceType": "blog",
+          "url": "https://postgresql.org/about/news/pgbadger-v140-has-been-released-3506",
+          "publishedAt": "2026-12-29T00:00:00.000Z",
+          "section": "Databases",
+          "summary": "pgBadger 14.0 adds pgAudit reporting, query-history tracking for incremental runs, and parallel incremental report generation, alongside speed and memory improvements.",
+          "takeaways": [
+            "Adds pgAudit coverage across classes, users, databases, hosts, applications, and refused statements.",
+            "Tracks recurring or newly appearing queries across days using --query-history.",
+            "Parallelizes incremental report builds via -j or -J options."
+          ],
+          "tags": [
+            "postgresql",
+            "databases",
+            "observability",
+            "performance"
+          ],
+          "readTimeMinutes": 4,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": true
+        },
+        {
+          "id": "clickhouse-clickhouse-releases-in-numbers-2026",
+          "title": "ClickHouse releases in numbers: 2026",
+          "source": "ClickHouse Blog",
+          "sourceType": "blog",
+          "url": "https://clickhouse.com/blog/clickhouse-releases-in-numbers-2026",
+          "publishedAt": "2026-12-31T04:37:41.000Z",
+          "section": "Databases",
+          "summary": "A quantitative review of twelve 2026 ClickHouse releases shows 474 new-feature pull requests, up roughly 92 percent from 247 in 2025, alongside bug fixes and performance work.",
+          "takeaways": [
+            "Tracks features, bug fixes, and performance optimizations across all twelve 2026 releases.",
+            "Compares 2026 engineering throughput directly against full-year 2025 baselines.",
+            "Notes an acceleration in feature PRs following April adoption of coding agents."
+          ],
+          "tags": [
+            "clickhouse",
+            "databases",
+            "engineering-metrics",
+            "performance"
+          ],
+          "readTimeMinutes": 6,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "aws-architecture-best-practices-for-well-architected-optimization-with-aws-ops-ag",
+          "title": "Best practices for Well-Architected optimization with AWS Ops Agent – Part 3",
+          "source": "AWS Architecture",
+          "sourceType": "blog",
+          "url": "https://aws.amazon.com/blogs/architecture/best-practices-for-well-architected-optimization-with-aws-ops-agent-part-3",
+          "publishedAt": "2026-12-30T18:16:58.000Z",
+          "section": "Architecture",
+          "summary": "The concluding post outlines operationalizing Well-Architected recommendations by applying fixes through change control, sharing optimization profiles, and reviewing infrastructure as code before deployment.",
+          "takeaways": [
+            "Routes automated optimization fixes through standard change-control workflows.",
+            "Shares optimization profiles across workload teams with org-level reporting.",
+            "Shifts reviews left by checking infrastructure as code prior to shipping."
+          ],
+          "tags": [
+            "aws",
+            "architecture",
+            "infrastructure-as-code",
+            "reliability"
+          ],
+          "readTimeMinutes": 7,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        }
+      ]
+    },
     {
       "editionNumber": 14,
       "date": "2026-12-31",
@@ -1265,55 +1350,6 @@
             "databases"
           ],
           "readTimeMinutes": 7,
-          "hnScore": null,
-          "hnCommentsUrl": null,
-          "isLead": false
-        },
-        {
-          "id": "netflix-techblog-how-netflix-sees-inside-genai-requests",
-          "title": "How Netflix Sees Inside GenAI Requests",
-          "source": "Netflix TechBlog",
-          "sourceType": "blog",
-          "url": "https://netflixtechblog.com/how-netflix-sees-inside-genai-requests-09a835d6335a",
-          "publishedAt": "2026-12-15T18:05:43.000Z",
-          "section": "Distributed Systems",
-          "summary": "Netflix details how its centralized GenAI gateways capture large multimodal payloads and streaming responses for offline analysis without threatening serving availability.",
-          "takeaways": [
-            "Decouples analytical record capture from the critical serving path at centralized gateways.",
-            "Handles large multimodal bodies, long-lived streams, and heterogeneous provider formats.",
-            "Prioritizes serving availability so model requests complete even when capture is slow or over budget."
-          ],
-          "tags": [
-            "observability",
-            "distributed-systems",
-            "gateways",
-            "reliability"
-          ],
-          "readTimeMinutes": 9,
-          "hnScore": null,
-          "hnCommentsUrl": null,
-          "isLead": false
-        },
-        {
-          "id": "planetscale-go-vs-rust-what-happens-under-the-hood",
-          "title": "Go vs Rust: What happens under the hood",
-          "source": "PlanetScale Blog",
-          "sourceType": "blog",
-          "url": "https://planetscale.com/blog/go-vs-rust",
-          "publishedAt": "2026-12-16T00:00:00.000Z",
-          "section": "Systems",
-          "summary": "PlanetScale examines why engineering teams rewrite core infrastructure in Go or Rust and contrasts the underlying runtime mechanics of both languages.",
-          "takeaways": [
-            "Compares execution and runtime behavior under the hood in Go and Rust.",
-            "Frames the trade-offs driving infrastructure rewrites across both ecosystems."
-          ],
-          "tags": [
-            "go",
-            "rust",
-            "systems",
-            "performance"
-          ],
-          "readTimeMinutes": 10,
           "hnScore": null,
           "hnCommentsUrl": null,
           "isLead": false
