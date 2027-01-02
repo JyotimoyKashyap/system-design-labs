@@ -2,9 +2,114 @@
   "schemaVersion": 1,
   "title": "The Systems Dispatch",
   "subtitle": "Daily Engineering Radar",
-  "lastUpdated": "2027-01-01T01:25:01.855Z",
+  "lastUpdated": "2027-01-02T01:25:03.892Z",
   "maxItems": 50,
   "editions": [
+    {
+      "editionNumber": 16,
+      "date": "2027-01-02",
+      "publishedAt": "2027-01-02T01:25:03.892Z",
+      "editorNote": "Today's edition examines automated database administration on PostgreSQL 19, under-the-hood ClickHouse SQL additions, and practical patterns for tuning architecture reviews and developer tooling.",
+      "candidatesReviewed": 5,
+      "sourcesScanned": 25,
+      "picks": [
+        {
+          "id": "postgresql-dbblue-phase-1-released-a-postgresql-based-database-server-for-b",
+          "title": "DBblue Phase 1 Released - A PostgreSQL-Based Database Server for Business Applications",
+          "source": "PostgreSQL News",
+          "sourceType": "blog",
+          "url": "https://postgresql.org/about/news/dbblue-phase-1-released-a-postgresql-based-database-server-for-business-applications-3504",
+          "publishedAt": "2027-01-01T00:00:00.000Z",
+          "section": "Databases",
+          "summary": "Cybrosys Technologies released DBblue Phase 1, a database server built on PostgreSQL 19 that automates routine DBA tasks like hardware-based memory tuning, standby management, and index recommendations while preserving wire-protocol compatibility.",
+          "takeaways": [
+            "Built on PostgreSQL 19 while retaining full SQL, wire protocol, driver, and tool compatibility.",
+            "Automates configuration tuning (shared_buffers, work_mem), backup scheduling, standby management, and table caching.",
+            "Behavioral changes default to off and can be scoped to specific databases, roles, or tables."
+          ],
+          "tags": [
+            "postgresql",
+            "databases",
+            "automation",
+            "tuning"
+          ],
+          "readTimeMinutes": 4,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": true
+        },
+        {
+          "id": "clickhouse-new-functions-you-might-have-missed-in-2026",
+          "title": "New functions you might have missed in 2026",
+          "source": "ClickHouse Blog",
+          "sourceType": "blog",
+          "url": "https://clickhouse.com/blog/new-functions-2026",
+          "publishedAt": "2026-12-29T07:38:12.000Z",
+          "section": "Databases",
+          "summary": "ClickHouse highlights under-documented SQL functions introduced across its 2026 releases by querying the system.functions metadata table directly, including naturalSortKey added in version 26.3.",
+          "takeaways": [
+            "Uses system.functions to catalog newly introduced functions without relying on manual release note tracking.",
+            "Replaces a custom UDF with the native naturalSortKey function introduced in ClickHouse 26.3."
+          ],
+          "tags": [
+            "clickhouse",
+            "databases",
+            "sql",
+            "olap"
+          ],
+          "readTimeMinutes": 6,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "aws-architecture-best-practices-for-well-architected-optimization-with-aws-ops-ag",
+          "title": "Best practices for Well-Architected optimization with AWS Ops Agent – Part 2",
+          "source": "AWS Architecture",
+          "sourceType": "blog",
+          "url": "https://aws.amazon.com/blogs/architecture/best-practices-for-well-architected-optimization-with-aws-ops-agent-part-2",
+          "publishedAt": "2026-12-30T18:16:43.000Z",
+          "section": "Architecture",
+          "summary": "AWS details how to constrain automated Well-Architected reviews in AWS Ops Agent by defining application boundaries, selecting relevant pillars, and enabling targeted telemetry sources for more accurate recommendations.",
+          "takeaways": [
+            "Explicitly define application context and system boundaries before running automated architecture assessments.",
+            "Pair pillar selection and rankable goals with environment data sources to sharpen recommendations."
+          ],
+          "tags": [
+            "architecture",
+            "cloud-infrastructure",
+            "observability"
+          ],
+          "readTimeMinutes": 5,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        },
+        {
+          "id": "github-engineering-coding-agents-automation-and-git-under-the-hood-top-blog-posts-o",
+          "title": "Coding agents, automation, and Git under the hood: Top blog posts of 2026",
+          "source": "GitHub Engineering",
+          "sourceType": "blog",
+          "url": "https://blog.github.com/ai-and-ml/generative-ai/coding-agents-automation-and-git-under-the-hood-top-blog-posts-of-2026",
+          "publishedAt": "2026-12-30T16:00:00.000Z",
+          "section": "Infrastructure",
+          "summary": "A year-end index of GitHub Engineering's most-read articles covering Git internals, workflow automation, and practical systems design for coding agents.",
+          "takeaways": [
+            "Aggregates GitHub's most-read 2026 engineering posts on Git internals and developer automation.",
+            "Highlights recurring engineering interest in integrating coding agents into existing development workflows."
+          ],
+          "tags": [
+            "git",
+            "infrastructure",
+            "automation"
+          ],
+          "readTimeMinutes": 3,
+          "hnScore": null,
+          "hnCommentsUrl": null,
+          "isLead": false
+        }
+      ]
+    },
     {
       "editionNumber": 15,
       "date": "2027-01-01",
@@ -1240,116 +1345,6 @@
             "vectorized-execution"
           ],
           "readTimeMinutes": 6,
-          "hnScore": null,
-          "hnCommentsUrl": null,
-          "isLead": false
-        },
-        {
-          "id": "postgresql-pg-log-streamer-1-0-0-released",
-          "title": "pg_log_streamer 1.0.0 released",
-          "source": "PostgreSQL News",
-          "sourceType": "blog",
-          "url": "https://postgresql.org/about/news/pg_log_streamer-100-released-3490",
-          "publishedAt": "2026-12-15T00:00:00.000Z",
-          "section": "Databases",
-          "summary": "pg_log_streamer is a PostgreSQL extension that captures structured ErrorData via emit_log_hook, serializes records as MessagePack, and streams them from a background worker over QUIC.",
-          "takeaways": [
-            "Uses a lock-free shared-memory ring buffer to drop and count logs rather than blocking backends.",
-            "Enforces TLS 1.3 via QUIC with certificate verification and optional mutual TLS.",
-            "Background worker reconnects with backoff to survive remote receiver outages."
-          ],
-          "tags": [
-            "databases",
-            "postgresql",
-            "quic",
-            "observability"
-          ],
-          "readTimeMinutes": 5,
-          "hnScore": null,
-          "hnCommentsUrl": null,
-          "isLead": false
-        },
-        {
-          "id": "netflix-techblog-isolating-observing-and-controlling-ai-agents",
-          "title": "Isolating, observing and controlling AI agents",
-          "source": "Netflix TechBlog",
-          "sourceType": "blog",
-          "url": "https://netflixtechblog.com/isolating-observing-and-controlling-ai-agents-c8f6e4c505e7",
-          "publishedAt": "2026-12-15T18:05:53.000Z",
-          "section": "Infrastructure",
-          "summary": "Netflix outlines how it sandboxes AI agents acting on developers' behalf without restricting model or harness choice, addressing the security gap where agents inherit developer trust without judgment.",
-          "takeaways": [
-            "Agents inherit developer trust across an unbounded surface of internal harnesses and models.",
-            "Security controls cannot rely on single-harness integrations and must generalize across frameworks.",
-            "Assigning unique agent identities forms the baseline for isolation, observation, and control."
-          ],
-          "tags": [
-            "infrastructure",
-            "security",
-            "sandboxing",
-            "ai-agents"
-          ],
-          "readTimeMinutes": 8,
-          "hnScore": null,
-          "hnCommentsUrl": null,
-          "isLead": false
-        }
-      ]
-    },
-    {
-      "editionNumber": 2,
-      "date": "2026-12-20",
-      "publishedAt": "2026-12-20T08:08:38.864Z",
-      "editorNote": "Today's edition examines BGP resilience during an RPKI outage, site-aware PostgreSQL failover, isolated observability pipelines, and runtime trade-offs in core infrastructure.",
-      "candidatesReviewed": 10,
-      "sourcesScanned": 15,
-      "picks": [
-        {
-          "id": "cloudflare-observing-bgp-during-an-rpki-outage",
-          "title": "Observing BGP during an RPKI outage",
-          "source": "Cloudflare Blog",
-          "sourceType": "blog",
-          "url": "https://blog.cloudflare.com/bgp-during-rpki-outage",
-          "publishedAt": "2026-12-18T16:45:08.000Z",
-          "section": "Incidents",
-          "summary": "Cloudflare analyzes how the November 18, 2026 RIPE NCC renewed RPKI Trust Anchor certificate outage affected BGP routing, outlining practical mitigations for network operators.",
-          "takeaways": [
-            "Reviews real-world BGP behavior triggered by a renewed RPKI Trust Anchor certificate.",
-            "Details how an RPKI outage propagated impact across affected networks.",
-            "Proposes operational mitigations to limit routing disruption during future certificate failures."
-          ],
-          "tags": [
-            "bgp",
-            "rpki",
-            "incidents",
-            "networking"
-          ],
-          "readTimeMinutes": 8,
-          "hnScore": null,
-          "hnCommentsUrl": null,
-          "isLead": true
-        },
-        {
-          "id": "postgresql-patroni-5-0-0-released",
-          "title": "Patroni 5.0.0 released",
-          "source": "PostgreSQL News",
-          "sourceType": "blog",
-          "url": "https://postgresql.org/about/news/patroni-500-released-3494",
-          "publishedAt": "2026-12-16T00:00:00.000Z",
-          "section": "Databases",
-          "summary": "Patroni 5.0.0 introduces site-aware cluster management for PostgreSQL high availability, alongside expanded configuration options and updated synchronous replication and promotion behavior.",
-          "takeaways": [
-            "Uses per-member site values to prefer local clone sources during bootstrap and reinitialization.",
-            "Prefers the former leader's site during automatic failover when candidates are equally up to date.",
-            "Adds site preference flags to patronictl switchover and the REST API without enforcing strict placement guarantees."
-          ],
-          "tags": [
-            "postgresql",
-            "patroni",
-            "high-availability",
-            "databases"
-          ],
-          "readTimeMinutes": 7,
           "hnScore": null,
           "hnCommentsUrl": null,
           "isLead": false
